@@ -22,8 +22,10 @@ No cal instal·lar res ni connexió a internet. Baixa `index.html` i obre'l amb 
 - **Capítols de 6 minuts** amb tres caps (1:30, 3:20 i el gran cap als 5:00) i un portal al capítol següent.
 - **Temps afegit**: si et quedes quan s'acaba el rellotge, els enemics creixen de manera exponencial, però l'experiència i la tinta també.
 - **Vitalitat de la llengua** (0–100): llengua viva, estable, malmesa o en perill, amb efectes sobre la partida i sobre la tinta final.
-- **11 objectes de mapa**: 6 que ajuden la llengua i 5 tractes que donen poder a canvi de malmetre-la (es poden acceptar o rebutjar).
-- **9 autors**, **12 armes**, **16 toms**, **4 caps** amb patrons propis i segona fase.
+- **12 objectes de mapa**: 6 que ajuden la llengua, 5 tractes que donen poder a canvi de malmetre-la (es poden acceptar o rebutjar) i el Pacte amb el Follet.
+- **9 autors**, **12 armes** (fins al nivell 10), **16 toms** (fins a 10 vegades) i **6 caps del folklore català** amb patrons propis i segona fase.
+- **115 errors** en 10 categories (barbarismes, accents, dièresi, dobles consonants, guionets, B/V, anglicismes, mots francesos i italians, calcs), cadascuna amb un comportament propi.
+- **Pacte amb el Follet**: tres toms a canvi d'un espai d'arma.
 - **Progrés permanent**: Biblioteca de millores sense límit, glossari de correccions i desament al navegador amb codi d'exportació.
 
 ## Estat

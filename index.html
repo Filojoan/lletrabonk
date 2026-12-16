@@ -80,6 +80,8 @@ textarea{width:100%;min-height:96px;font:13px/1.4 ui-monospace,monospace;border:
 .chip.b{border-color:var(--bad);color:var(--bad)}
 #hudBtns{position:fixed;right:12px;top:16px;z-index:5;display:none}
 #touch{position:fixed;right:18px;bottom:26px;z-index:5;display:none;gap:14px;flex-direction:column;align-items:flex-end}
+.tg.on{background:var(--hi)}
+#fList{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
 .round{width:76px;height:76px;border-radius:50%;padding:0;font-size:13px}
 #bUlt{background:var(--hi)}
 ul.help{margin:0 0 10px;padding-left:20px}
@@ -164,6 +166,7 @@ ul.help li{margin:3px 0}
       <h3>Capítols, caps i portal</h3>
       <ul class="help">
         <li>Cada capítol dura <b>6 minuts</b>. Hi ha caps a l'<b>1:30</b>, als <b>3:20</b> i el <b>gran cap</b> als <b>5:00</b>.</li>
+        <li>Els caps són criatures del folklore català: el follet, la bruixa, el dimoni, la mòpia, el cíclop i el gegant. Cadascun lluita a la seva manera i canvia de fase a la meitat de la vida.</li>
         <li>Quan cau el gran cap s'obre un <b>portal</b>. Hi pots entrar quan vulguis: passes al capítol següent amb el nivell, les armes i els toms.</li>
         <li>Si el rellotge arriba a zero, comença el <b>temps afegit</b>: els enemics creixen de manera exponencial, però l'experiència i la tinta també. Fins on t'atreveixes a quedar-te?</li>
       </ul>
@@ -180,6 +183,13 @@ ul.help li{margin:3px 0}
       <ul class="help">
         <li><b style="color:var(--good)">Verds</b>: ajuden la llengua i s'activen en tocar-los. L'Ateneu demana que t'hi quedis 5 segons.</li>
         <li><b style="color:var(--bad)">Morats</b>: et donen poder a canvi de malmetre la llengua. En tocar-los, tries si acceptes el tracte o si el rebutges i el corregeixes.</li>
+        <li><b style="color:#9c6b00">Pacte amb el Follet</b>: si li dones tres toms diferents, et dona un espai d'arma més (fins a 9) i deixa una arma al mapa.</li>
+      </ul>
+      <h3>Límits</h3>
+      <ul class="help">
+        <li>Cada arma arriba com a màxim al <b>nivell 10</b> i cada tom es pot acumular <b>10 vegades</b>.</li>
+        <li>Quan ja ho tens tot al màxim, les cartes ofereixen recompenses a l'atzar: vida, tinta o vitalitat.</li>
+        <li>Com més nivell tens, més resistents són els errors.</li>
       </ul>
     </div>
   </div>
@@ -228,6 +238,15 @@ ul.help li{margin:3px 0}
   <p class="small" style="margin-top:10px">Tecles 1 i 2</p>
 </div></div>
 
+<!-- PACTE AMB EL FOLLET -->
+<div class="screen dim" id="sFollet"><div class="panel" style="max-width:680px">
+  <h2>Pacte amb el Follet</h2>
+  <p>El Follet et dona un <b>espai d'arma nou</b> si li entregues <b>tres toms diferents</b>. Cada tom que triïs perd un nivell. Després deixarà una arma al mapa perquè la recullis.</p>
+  <div id="fList"></div>
+  <p class="small" id="fCount"></p>
+  <div class="row" style="margin-top:12px"><button class="btn go" id="fYes" disabled>Segella el pacte</button><button class="btn" id="fNo">Ara no</button></div>
+</div></div>
+
 <!-- PAUSA -->
 <div class="screen dim" id="sPause"><div class="panel" style="max-width:680px">
   <h2>Pausa</h2>
@@ -268,22 +287,52 @@ function roman(n){const m=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // ================= DADES =================
+// Tipus d'error. beh: comportament; unlock: temps (s) a partir del qual apareix, accelerat als capítols alts.
 const ETYPES={
-  barb:{name:'Barbarisme',color:'#d8312b',hp:10,speed:70,dmg:6,xp:1,r:16,size:16,
-    words:{'bueno':'bé','vale':"d'acord",'pues':'doncs','entonces':'aleshores','luego':'després','hasta':'fins','o sea':'és a dir','sello':'segell','vaso':'got'}},
-  falta:{name:"Falta d'ortografia",color:'#c2560c',hp:6,speed:115,dmg:4,xp:1,r:13,size:14,
-    words:{'perque':'perquè','aixo':'això','tambe':'també','desde':'des de','ademés':'a més','haber':'haver','col.legi':'col·legi','il.lusió':'il·lusió'}},
-  calc:{name:'Calc',color:'#7a2e8f',hp:42,speed:45,dmg:11,xp:3,r:22,size:16,
-    words:{'a nivell de':'pel que fa a','tenir que':'haver de','donar-se compte':'adonar-se','en base a':'a partir de','dona igual':'tant se val'}},
-  angl:{name:'Anglicisme',color:'#0f6a8f',hp:16,speed:62,dmg:6,xp:2,r:16,size:16,ranged:true,
-    words:{'random':'aleatori','cringe':'vergonya aliena','hype':'expectació','fake':'fals','link':'enllaç'}}
+  barb:{name:'Barbarisme castellà',color:'#d8312b',beh:'chase',unlock:0,w:5,hp:10,speed:70,dmg:6,xp:1,r:16,size:16,
+    words:{'bueno':'bé','vale':"d'acord",'pues':'doncs','entonces':'aleshores','luego':'després','hasta':'fins','o sea':'és a dir','sello':'segell','vaso':'got',
+      'basura':'escombraries','sacacorxos':'llevataps','gafes':'ulleres','jefe':'cap','tiburó':'tauró','mantequilla':'mantega','rascacels':'gratacels',
+      'espalda':'esquena','buzó':'bústia','cumpleanys':'aniversari','ademés':'a més','desde':'des de'}},
+  falta:{name:"Falta d'accent",color:'#c2560c',beh:'swarm',unlock:20,w:3,hp:6,speed:115,dmg:4,xp:1,r:13,size:14,
+    words:{'perque':'perquè','aixo':'això','tambe':'també','cami':'camí','musica':'música','historia':'història','catala':'català','accio':'acció',
+      'rao':'raó','nomes':'només','café':'cafè','francés':'francès','anglés':'anglès','pagés':'pagès','cançò':'cançó'}},
+  calc:{name:'Calc del castellà',color:'#7a2e8f',beh:'tank',unlock:45,w:2,hp:42,speed:45,dmg:11,xp:3,r:22,size:16,
+    words:{'a nivell de':'pel que fa a','tenir que':'haver de','donar-se compte':'adonar-se','en base a':'a partir de','dona igual':'tant se val',
+      'en quant a':'pel que fa a','en cas de que':'en cas que','hi ha que':'cal'}},
+  doble:{name:'Dobles consonants i ela geminada',color:'#8d6e00',beh:'dup',unlock:65,w:1.6,hp:14,speed:72,dmg:6,xp:1,r:16,size:16,
+    words:{'novela':'novel·la','inteligent':'intel·ligent','pel.lícula':'pel·lícula','tranquilitat':'tranquil·litat','collecció':'col·lecció',
+      'col.legi':'col·legi','il.lusió':'il·lusió','pasar':'passar','clase':'classe','posible':'possible','interesant':'interessant',
+      'proffesor':'professor','ferocarril':'ferrocarril','aribar':'arribar','guera':'guerra'}},
+  angl:{name:'Anglicisme',color:'#0f6a8f',beh:'ranged',unlock:85,w:1.6,hp:16,speed:62,dmg:6,xp:2,r:16,size:16,
+    words:{'random':'aleatori','cringe':'vergonya aliena','hype':'expectació','fake':'fals','link':'enllaç','password':'contrasenya',
+      'online':'en línia','deadline':'data límit','meeting':'reunió','weekend':'cap de setmana','feedback':'comentaris'}},
+  dier:{name:'Falta de dièresi',color:'#c2185b',beh:'zigzag',unlock:110,w:1.5,hp:12,speed:95,dmg:6,xp:1,r:15,size:15,
+    words:{'veina':'veïna','raim':'raïm','pinguí':'pingüí','aigues':'aigües','paraigues':'paraigües','questió':'qüestió','diurn':'diürn',
+      'egoïsme':'egoisme','traduïr':'traduir','conduïr':'conduir'}},
+  guio:{name:'Guionet de més o de menys',color:'#37474f',beh:'charge',unlock:135,w:1.3,hp:18,speed:60,dmg:8,xp:2,r:16,size:16,
+    words:{'vint i un':'vint-i-un','trenta dos':'trenta-dos','rentar se':'rentar-se','nord americà':'nord-americà','para sol':'para-sol',
+      'gira sol':'gira-sol','extra-escolar':'extraescolar','anti-virus':'antivirus','escura-dents':'escuradents'}},
+  bv:{name:'Confusió entre B i V',color:'#6d4c41',beh:'split',unlock:160,w:1.3,hp:20,speed:68,dmg:7,xp:2,r:16,size:16,
+    words:{'baixell':'vaixell','trevall':'treball','gobern':'govern','probar':'provar','savata':'sabata','abogat':'advocat',
+      'mòvil':'mòbil','automòvil':'automòbil','haber':'haver'}},
+  gal:{name:'Mot francès sense adaptar',color:'#283593',beh:'armor',unlock:190,w:1.1,hp:30,speed:48,dmg:9,xp:3,r:18,size:16,
+    words:{'champagne':'xampany','boutique':'botiga','chef':'xef','bricolage':'bricolatge','garage':'garatge','élite':'elit',
+      'chalet':'xalet','menu':'menú','chauffeur':'xofer'}},
+  ital:{name:'Mot italià sense adaptar',color:'#00796b',beh:'orbit',unlock:220,w:1.2,hp:16,speed:100,dmg:7,xp:2,r:16,size:16,
+    words:{'spaghetti':'espaguetis','graffiti':'grafit','cappuccino':'caputxino','lasagna':'lasanya','maccheroni':'macarrons',
+      'mozzarella':'mossarel·la','tiramisu':'tiramisú','confetti':'confeti'}},
+  mini:{name:'Lletra solta',color:'#6d4c41',beh:'swarm',unlock:Infinity,w:0,hp:5,speed:125,dmg:4,xp:1,r:11,size:14,words:{'b':'','v':''},noGloss:true}
 };
+const BEH_INFO={chase:'Et persegueix',swarm:'Ràpid i fràgil',tank:'Lent i resistent',dup:'Es duplica una vegada',ranged:'Dispara de lluny',
+  zigzag:'Avança en zigzag',charge:'Fa envestides en línia recta',split:'En morir es parteix en una b i una v',armor:'Només rep la meitat del dany',orbit:"T'encercla i s'hi abalança"};
 for(const k in ETYPES) ETYPES[k].list=Object.keys(ETYPES[k].words);
-const CORR={};for(const k in ETYPES) Object.assign(CORR,ETYPES[k].words);
+const CORR={};for(const k in ETYPES)if(!ETYPES[k].noGloss)Object.assign(CORR,ETYPES[k].words);
 const CORR_KEYS=Object.keys(CORR);
 const GLOSS_TOTAL=CORR_KEYS.length;
-const BOSSK={calc:{name:'EL GRAN CALC',col:'#7a2e8f'},interf:{name:'LA INTERFERÈNCIA',col:'#0f6a8f'},barb:{name:'EL BARBARISME SUPREM',col:'#d8312b'},apos:{name:"L'APÒSTROF PERDUT",col:'#c2560c'}};
-const BK_ORDER=['calc','interf','barb','apos'];
+// Caps: criatures del folklore català (proposta de l'autor). Cada capítol en té tres; el tercer és el gran cap.
+const BOSSK={follet:{name:'EL FOLLET',col:'#1d7a5c',speed:85},bruixa:{name:'LA BRUIXA',col:'#6a1b9a',speed:50},dimoni:{name:'EL DIMONI',col:'#c62828',speed:58},
+  mopia:{name:'LA MÒPIA',col:'#455a64',speed:62},ciclop:{name:'EL CÍCLOP',col:'#5d4037',speed:55},gegant:{name:'EL GEGANT',col:'#8d5524',speed:42}};
+const FOLK=['follet','bruixa','dimoni','mopia','ciclop','gegant'];
 const ERES=[["Les Homilies d'Organyà",48],['El Llibre de les bèsties',30],["El Segle d'Or valencià",12],['La Decadència',200],['La Renaixença',95],['El Modernisme',160],['El Noucentisme',190],['Les Avantguardes',330],['La postguerra',220],["La literatura d'avui",120]];
 function chapterInfo(ch){const i=(ch-1)%ERES.length,ed=Math.floor((ch-1)/ERES.length);return {name:ERES[i][0]+(ed>0?' · reedició '+roman(ed+1):''),hue:ERES[i][1]};}
 const TARGETS=['FABRA','LLULL','TIRANT','CANIGÓ','RODOREDA','PARAULA','LLENGUA','ROSSINYOL','PAPALLONA','MALLORCA','VALÈNCIA','TINTA','PLOMA','POEMA','LLIBRE','ESTEL','AIGUA','VERDAGUER','MERCÈ','AUSIÀS','PLAÇA','DIAMANT','ALGUER','LLETRA','FORMENTOR','SOLITUD','ESPIGUES','VELES'];
@@ -332,8 +381,8 @@ const TOMES=[
   {id:'cadencia',name:'Tom de Cadència',base:8,u:'%',t:"de velocitat d'atac",ap:(p,v)=>{p.haste+=v/100;}},
   {id:'area',name:"Tom d'Àrea",base:10,u:'%',t:"d'àrea",ap:(p,v)=>{p.area+=v/100;}},
   {id:'rapidesa',name:'Tom de Rapidesa',base:7,u:'%',t:'de velocitat',ap:(p,v)=>{p.speedMul+=v/100;}},
-  {id:'imant',name:"Tom d'Imant",base:20,u:'%',t:'de radi de recollida',ap:(p,v)=>{p.magnet*=1+v/100;}},
-  {id:'vida',name:'Tom de Vida',base:20,u:'',t:'de vida màxima',ap:(p,v)=>{p.maxHp+=v;p.hp+=v;}},
+  {id:'imant',name:"Tom d'Imant",base:20,u:'%',t:'de radi de recollida',ap:(p,v)=>{p.magnetMul+=v/100;}},
+  {id:'vida',name:'Tom de Vida',base:20,u:'',t:'de vida màxima',ap:(p,v)=>{p.maxHp+=v;p.hp=Math.max(1,Math.min(p.maxHp,p.hp+v));}},
   {id:'regen',name:'Tom de Regeneració',base:.6,u:'',t:'de vida per segon',ap:(p,v)=>{p.regen+=v;}},
   {id:'saviesa',name:'Tom de Saviesa',base:10,u:'%',t:"d'experiència",ap:(p,v)=>{p.xpMul+=v/100;}},
   {id:'sort',name:'Tom de Sort',base:4,u:'%',t:'de crític i més raresa',ap:(p,v)=>{p.crit+=v/100;p.luck+=v/40;}},
@@ -342,8 +391,8 @@ const TOMES=[
   {id:'durada',name:'Tom de Durada',base:12,u:'%',t:'de durada dels efectes',ap:(p,v)=>{p.dur+=v/100;}},
   {id:'fortuna',name:'Tom de Fortuna',base:12,u:'%',t:"més objectes i enemics d'elit",ap:(p,v)=>{p.fortune+=v/100;}},
   {id:'malediccio',name:'Tom de Maledicció',base:10,u:'%',t:"més enemics, +15% d'experiència per cada 10%",ap:(p,v)=>{p.curse+=v/100;p.xpMul+=v/100*1.5;}},
-  {id:'copies',name:'Tom de Còpies',base:1,u:'',t:'projectil a les armes de tret',ap:p=>{p.extraProj+=1;},fixed:true,max:3,w:.35},
-  {id:'rebot',name:'Tom de Rebot',base:1,u:'',t:'rebot als diccionaris, accents i coloms',ap:p=>{p.bounce+=1;},fixed:true,max:3,w:.4}
+  {id:'copies',name:'Tom de Còpies',base:1,u:'',t:'projectil a les armes de tret',ap:(p,v)=>{p.extraProj+=v;},fixed:true,max:3,w:.35},
+  {id:'rebot',name:'Tom de Rebot',base:1,u:'',t:'rebot als diccionaris, accents i coloms',ap:(p,v)=>{p.bounce+=v;},fixed:true,max:3,w:.4}
 ];
 const tomeDesc=(T,v)=>`+${fmt1(v)}${T.u} ${T.t}`;
 
@@ -359,7 +408,9 @@ const OBJS={
   calcs:{name:'Cofre de calcs',good:false,w:.9,vit:-10,desc:'Un tom llegendari a l\'atzar',cost:'Els enemics van un 15% més ràpid'},
   publi:{name:'Publicitat amb faltes',good:false,w:1,vit:-8,desc:'Tinta ara mateix (no depèn de la vitalitat)',cost:'La falta queda escrita'},
   altaveu:{name:"Altaveu d'anglicismes",good:false,w:.8,vit:-10,desc:'+1 projectil a les armes de tret',cost:'Apareixen molts més anglicismes'},
-  pacte:{name:'Pacte del barbarisme',good:false,w:.6,vit:-20,desc:'Cura total i 3 nivells de cop',cost:'La llengua en surt molt malmesa'}
+  pacte:{name:'Pacte del barbarisme',good:false,w:.6,vit:-20,desc:'Cura total i 3 nivells de cop',cost:'La llengua en surt molt malmesa'},
+  follet:{name:'Pacte amb el Follet',good:null,w:.8,vit:0,desc:"Dona-li 3 toms diferents a canvi d'un espai d'arma"},
+  armanova:{name:'Arma del Follet',good:true,w:0,vit:0,desc:'Recull-la'}
 };
 const OBJ_KEYS=Object.keys(OBJS);
 
@@ -451,7 +502,7 @@ const WEAPONS={
       const a0=t?Math.atan2(t.y-G.p.y,t.x-G.p.x):G.p.face;const n=Math.min(8,s.n+G.p.extraProj);
       for(let i=0;i<n;i++)addProj('lance',a0+(i-(n-1)/2)*.12,900,s.dmg,9999,.9,10);sfx('slash');}}
 };
-const MAX_W=6;
+const BASE_SLOTS=6,MAX_SLOTS=9,WEAPON_MAX=10,TOME_MAX=10,DEAL_MAX=10;
 
 // ================= DESAMENT =================
 const SAVE_KEY='lletrabonk_v2',OLD_KEY='lletrabonk_v1';
@@ -569,7 +620,18 @@ function sfx(n){
 // ================= PARTIDA =================
 let state='menu';let G=null;
 const DASH_CD=2.2;
-const MAX_EN=isTouch?240:320,MAX_GEMS=320,MAX_PROJ=420,MAX_PART=320,MAX_EPROJ=500;
+const MAX_GEMS=360,MAX_PROJ=480,MAX_PART=320,MAX_EPROJ=600;
+// Límit d'enemics adaptatiu: puja si el dispositiu va sobrat i baixa si es satura.
+const PERF={cap:isTouch?240:340,min:160,max:isTouch?420:650,acc:0,n:0,t:0};
+const enCap=()=>PERF.cap;
+function perfTick(workMs,frameMs){
+  if(state!=='playing'||!G||frameMs>120)return;
+  PERF.acc+=workMs;PERF.n++;PERF.t+=frameMs;
+  if(PERF.t>=1000){const avg=PERF.acc/PERF.n;
+    if(avg<7&&G.enemies.length>=PERF.cap*.85)PERF.cap=Math.min(PERF.max,PERF.cap+40);
+    else if(avg>12)PERF.cap=Math.max(PERF.min,PERF.cap-50);
+    PERF.acc=0;PERF.n=0;PERF.t=0;}
+}
 const xpNeed=l=>Math.floor(5+4*l+.55*l*l);
 const overtime=()=>Math.max(0,G.ct-CH_TIME);
 const otMul=()=>1+overtime()/30;
@@ -577,15 +639,17 @@ const chMul=()=>Math.pow(1.35,G.chapter-1);
 function vitState(){const v=G.vit;return v>=70?'viva':(v<=10?'perill':(v<30?'malmesa':'estable'));}
 const VIT_LABEL={viva:'llengua viva',estable:'estable',malmesa:'llengua malmesa',perill:'llengua en perill'};
 function vitMods(){const s=vitState();return s==='perill'?{spawn:1.8,hp:1.5}:s==='malmesa'?{spawn:1.4,hp:1.25}:{spawn:1,hp:1};}
-const hpScale=()=>Math.pow(3.2,G.chapter-1)*(1+G.ct/110)*Math.pow(1.5,overtime()/20)*vitMods().hp*(1+G.p.curse*.5);
-const dmgScale=()=>Math.pow(1.6,G.chapter-1)*(1+G.ct/200)*Math.pow(1.3,overtime()/20);
+// Resistència segons el nivell del jugador: com més nivell, més vida tenen els enemics.
+const levelMul=()=>{const l=G.level-1;return 1+.035*l+.0006*l*l;};
+const hpScale=()=>Math.pow(3.2,G.chapter-1)*(1+G.ct/110)*Math.pow(1.5,overtime()/20)*vitMods().hp*(1+G.p.curse*.5)*levelMul();
+const dmgScale=()=>Math.pow(1.6,G.chapter-1)*(1+G.ct/200)*Math.pow(1.3,overtime()/20)*(1+.01*(G.level-1));
 const spawnDist=()=>Math.hypot(W,H)/2/ZOOM+50;
 
 function newRun(charId){
   const C=CHARS.find(c=>c.id===charId)||CHARS[0];const b=C.bonus;
   const p={x:0,y:0,r:17,face:0,moving:false,inv:1,dashT:0,dashCd:0,dashDx:1,dashDy:0,
     maxHp:C.hp+10*lv('vida'),dmg:1+(b.dmg||0)+.05*lv('dany'),speedMul:1+(b.speed||0)+.03*lv('vel'),
-    magnet:130*(1+(b.magnet||0)+.08*lv('iman')),xpMul:1+(b.xp||0)+.05*lv('xp'),regen:.2*lv('regen')+(b.regen||0),haste:1+(b.haste||0),area:1+(b.area||0),
+    magnetBase:130,magnetMul:1+(b.magnet||0)+.08*lv('iman'),xpMul:1+(b.xp||0)+.05*lv('xp'),regen:.2*lv('regen')+(b.regen||0),haste:1+(b.haste||0),area:1+(b.area||0),
     armor:b.armor||0,crit:.05+(b.crit||0),luck:0,extraProj:0,ultGain:1+.06*lv('ult'),evade:0,dur:1+(b.dur||0),fortune:0,curse:0,bounce:0};
   p.hp=p.maxHp;
   G={t:0,ct:0,p,char:C,chapter:1,enemies:[],projs:[],eprojs:[],gems:[],zones:[],chests:[],parts:[],floaters:[],slashes:[],deadFx:[],gusts:[],roots:[],bolts:[],objs:[],
@@ -593,7 +657,7 @@ function newRun(charId){
     bossIdx:0,bossOfIdx:[],bossWarned:false,bossGroup:0,groups:{},bossKills:0,finalDown:false,portal:null,portalBlock:false,portals:0,otAnnounced:false,
     ult:0,ultFx:null,ultCount:0,rerolls:1+lv('reroll'),word:pick(TARGETS),wi:0,wordsDone:0,disc:new Set(),banner:null,shake:0,eid:0,swing:0,
     choices:[],pickMode:'level',lvOpen:0,choice:null,vit:clamp(50+3*lv('vit'),0,100),vitPrev:'estable',deals:[],rejected:0,goodTaken:0,
-    tintaAcc:0,tintaFlat:0,dropMul:1,enemySpeed:1,anglBoost:0};
+    tintaAcc:0,tintaFlat:0,dropMul:1,enemySpeed:1,anglBoost:0,maxW:BASE_SLOTS,hazards:[],dealN:{},follet:null};
   G.vitPrev=vitState();
   addWeapon(C.weapon);
 }
@@ -630,26 +694,26 @@ function changeVit(d){
 
 // ----- enemics -----
 function pickType(){
-  const t=G.ct*(1+.35*(G.chapter-1));const o=[['barb',5]];
-  if(t>25)o.push(['falta',3]);if(t>50)o.push(['calc',2]);if(t>80||G.anglBoost>0)o.push(['angl',1.6*(1+2*G.anglBoost)]);
+  const t=G.ct*(1+.35*(G.chapter-1));const o=[];
+  for(const k in ETYPES){const T=ETYPES[k];if(!T.w)continue;if(t>=T.unlock||(k==='angl'&&G.anglBoost>0))o.push([k,k==='angl'?T.w*(1+2*G.anglBoost):T.w]);}
   let s=0;for(const x of o)s+=x[1];let r=Math.random()*s;for(const x of o){r-=x[1];if(r<=0)return x[0];}return 'barb';
 }
 function spawnEnemy(type,opt){
   opt=opt||{};const T=ETYPES[type];const elite=!!opt.elite;let x,y;
   if(opt.x!==undefined){x=opt.x;y=opt.y;}else{const a=rand(0,TAU),d=spawnDist();x=G.p.x+Math.cos(a)*d;y=G.p.y+Math.sin(a)*d;}
-  const e={id:++G.eid,type,word:pick(T.list),x,y,hp:T.hp*hpScale()*(elite?10:1),speed:T.speed*rand(.9,1.1)*(elite?.9:1),
-    dmg:T.dmg*dmgScale()*(elite?1.5:1),xp:T.xp*(elite?15:1),elite,boss:false,flash:0,kx:0,ky:0,slowT:0,rootT:0,shootT:rand(1,2.5),lastHit:{},ultId:0,dead:false,r:T.r};
+  const e={id:++G.eid,type,word:opt.word||pick(T.list),x,y,hp:T.hp*hpScale()*(elite?10:1),speed:T.speed*rand(.9,1.1)*(elite?.9:1),
+    dmg:T.dmg*dmgScale()*(elite?1.5:1),xp:T.xp*(elite?15:1),elite,boss:false,flash:0,kx:0,ky:0,slowT:0,rootT:0,shootT:rand(1,2.5),lastHit:{},ultId:0,dead:false,r:T.r,
+    beh:T.beh,ph:rand(0,TAU),st:'walk',tm:T.beh==='dup'?rand(2.5,4.5):rand(1,3),oa:0,ca:0,clone:!!opt.clone,dupDone:false};
   const s=enemySprite(e,false);e.r=clamp(Math.max(T.r*(elite?1.3:1),s.w*.34),10,MAXR-4);
   e.maxHp=e.hp;G.enemies.push(e);return e;
 }
 function makeBoss(kind,x,y,hp,final,group,word,r){
-  const e={id:++G.eid,type:'calc',bk:kind,word:word||BOSSK[kind].name,x,y,hp,maxHp:hp,speed:final?62:56,dmg:(final?26:20)*dmgScale(),xp:0,elite:false,boss:true,final,group,
-    flash:0,kx:0,ky:0,slowT:0,rootT:0,lastHit:{},ultId:0,dead:false,r:r||MAXR-4,t1:2.5,t2:5,t3:0,phase2:false,split:false,tele:null,charge:null,spA:0};
+  const e={id:++G.eid,type:'calc',bk:kind,word:word||BOSSK[kind].name,x,y,hp,maxHp:hp,speed:BOSSK[kind].speed*(final?1.1:1),dmg:(final?26:20)*dmgScale(),xp:0,elite:false,boss:true,final,group,
+    flash:0,kx:0,ky:0,slowT:0,rootT:0,lastHit:{},ultId:0,dead:false,r:r||MAXR-4,t1:2.5,t2:4,t3:0,phase2:false,split:false,tele:null,charge:null,slam:null,seen:0,invis:false,spA:0};
   G.enemies.push(e);return e;
 }
 function spawnBoss(idx){
-  const final=idx===2;const fk=BK_ORDER[(G.chapter-1)%BK_ORDER.length];
-  const kind=final?fk:pick(BK_ORDER.filter(k=>k!==fk));
+  const final=idx===2;const kind=FOLK[(3*(G.chapter-1)+idx)%FOLK.length];
   const a=rand(0,TAU);const hp=700*BOSS_MULT[idx]*hpScale();const group=++G.bossGroup;
   G.groups[group]={name:BOSSK[kind].name,max:hp,final,kind};G.bossOfIdx[idx]=group;
   makeBoss(kind,G.p.x+Math.cos(a)*440,G.p.y+Math.sin(a)*440,hp,final,group);
@@ -658,47 +722,68 @@ function spawnBoss(idx){
 }
 function eshoot(e,a,sp,dm){if(G.eprojs.length>=MAX_EPROJ)return;G.eprojs.push({x:e.x,y:e.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:8,dmg:e.dmg*dm,life:5,dead:false});}
 function ering(e,n,sp,dm){const off=rand(0,TAU);for(let i=0;i<n;i++)eshoot(e,off+i*TAU/n,sp,dm);sfx('boss');}
-function summon(e,type,n){for(let i=0;i<n;i++){const a=i*TAU/n;if(G.enemies.length<MAX_EN+20)spawnEnemy(type,{x:e.x+Math.cos(a)*90,y:e.y+Math.sin(a)*90});}}
+function summon(e,type,n){for(let i=0;i<n;i++){const a=i*TAU/n;if(G.enemies.length<enCap()+20)spawnEnemy(type,{x:e.x+Math.cos(a)*90,y:e.y+Math.sin(a)*90});}}
 // retorna true si el cap controla el seu propi moviment aquest fotograma
 function bossAI(e,dt,dx,dy,d){
-  if(!e.phase2&&e.bk!=='apos'&&e.hp<e.maxHp*.5){e.phase2=true;e.speed*=1.25;addFloater(e.x,e.y-e.r-24,'FASE 2','#b3261e',22,1.4,true);sfx('boss');}
+  if(!e.phase2&&!e.split&&e.hp<e.maxHp*.5){e.phase2=true;e.speed*=1.25;addFloater(e.x,e.y-e.r-24,'FASE 2','#b3261e',22,1.4,true);sfx('boss');if(e.bk==='follet')splitFollet(e);}
   const P2=e.phase2||(e.final&&G.ct>CH_TIME);
+  if(e.charge){const c=e.charge;c.t-=dt;
+    if(c.phase==='tele'){if(c.t<=0){c.phase='go';c.t=.7;sfx('dash');}}
+    else{e.x+=Math.cos(c.a)*560*dt;e.y+=Math.sin(c.a)*560*dt;if(c.t<=0)e.charge=null;}
+    return true;}
+  if(e.slam){e.slam.t-=dt;
+    if(e.slam.t<=0){const R=e.slam.r;e.slam=null;G.shake=14;sfx('boss');const px=G.p.x-e.x,py=G.p.y-e.y;
+      if(px*px+py*py<R*R)hurtPlayer(e.dmg*1.5);ering(e,P2?20:14,150,.5);for(let i=0;i<14;i++)addPart(e.x+rand(-R,R)*.7,e.y+rand(-R,R)*.7,BOSSK[e.bk].col);}
+    return true;}
   switch(e.bk){
-    case 'calc':
-      e.t1-=dt;if(e.t1<=0){e.t1=P2?2.8:4.2;ering(e,P2?18:14,190,.6);}
-      e.t2-=dt;if(e.t2<=0){e.t2=7;summon(e,e.final?'calc':'falta',6);}
+    case 'follet': // salta a prop del jugador i, a la meitat de la vida, es multiplica
+      if(e.tele){e.tele.t-=dt;if(e.tele.t<=0){e.x=e.tele.x;e.y=e.tele.y;e.tele=null;ering(e,8,210,.5);}}
+      else{e.t1-=dt;if(e.t1<=0){e.t1=P2?2.2:3.5;const a=rand(0,TAU);e.tele={x:G.p.x+Math.cos(a)*150,y:G.p.y+Math.sin(a)*150,t:.5};}}
       return false;
-    case 'interf':
+    case 'bruixa': // espiral de trets i invocacions
       e.t3-=dt;if(e.t3<=0){e.t3=P2?.1:.17;e.spA+=.45;eshoot(e,e.spA,170,.45);if(P2)eshoot(e,e.spA+Math.PI,170,.45);}
-      if(e.tele){e.tele.t-=dt;if(e.tele.t<=0){e.x=e.tele.x;e.y=e.tele.y;e.tele=null;ering(e,10,210,.6);}}
-      else{e.t1-=dt;if(e.t1<=0){e.t1=P2?3.5:5;const a=rand(0,TAU);e.tele={x:G.p.x+Math.cos(a)*210,y:G.p.y+Math.sin(a)*210,t:.9};}}
+      e.t2-=dt;if(e.t2<=0){e.t2=7;summon(e,e.final?'dier':'falta',6);}
       return false;
-    case 'barb':
-      if(e.charge){const c=e.charge;c.t-=dt;
-        if(c.phase==='tele'){if(c.t<=0){c.phase='go';c.t=.7;sfx('dash');}}
-        else{e.x+=Math.cos(c.a)*560*dt;e.y+=Math.sin(c.a)*560*dt;if(c.t<=0){e.charge=null;e.t1=P2?1.6:3;if(P2)ering(e,10,200,.5);}}
-        return true;}
-      e.t1-=dt;if(e.t1<=0){e.charge={phase:'tele',t:.75,a:Math.atan2(dy,dx)};return true;}
+    case 'dimoni': // anells de foc i fogueres sota el jugador
+      e.t1-=dt;if(e.t1<=0){e.t1=P2?2.8:4;ering(e,P2?16:12,190,.55);}
+      e.t2-=dt;if(e.t2<=0){e.t2=P2?3.2:4.5;const n=P2?2:1;
+        for(let i=0;i<n;i++){const a=rand(0,TAU),r=i?rand(70,150):0;G.hazards.push({x:G.p.x+Math.cos(a)*r,y:G.p.y+Math.sin(a)*r,r:72,arm:.9,life:3,tick:0,dmg:e.dmg*.45,dead:false});}}
       return false;
-    case 'apos':
-      e.t1-=dt;if(e.t1<=0){e.t1=P2?3:4.5;ering(e,8,200,.6);}
-      if(!e.split&&e.hp<e.maxHp*.5){
-        e.split=true;e.phase2=true;const hp=G.groups[e.group].max*.25;e.hp=hp;e.maxHp=hp;e.word="L'";e.r=36;e.speed*=1.15;
-        const o=makeBoss('apos',e.x+70,e.y,hp,e.final,e.group,'APÒSTROF',44);o.split=true;o.phase2=true;o.speed=e.speed*1.1;e.x-=70;
-        addFloater(e.x,e.y-60,'Es divideix!','#c2560c',22,1.4,true);sfx('boss');
-      }
+    case 'mopia': // invisible mentre es mou; apareix de cop a prop del jugador
+      if(e.tele){e.tele.t-=dt;if(e.tele.t<=0){e.x=e.tele.x;e.y=e.tele.y;e.tele=null;e.seen=1.3;ering(e,P2?14:10,210,.55);}}
+      else{e.t1-=dt;if(e.t1<=0){e.t1=P2?2.8:4;const a=rand(0,TAU);e.tele={x:G.p.x+Math.cos(a)*220,y:G.p.y+Math.sin(a)*220,t:.8};}}
+      e.seen=Math.max(0,e.seen-dt);e.invis=e.seen<=0&&!e.tele;
+      return false;
+    case 'ciclop': // ventalls de trets apuntats; a la fase 2, envestides
+      e.t1-=dt;if(e.t1<=0){e.t1=P2?2:2.6;const n=P2?7:5,a0=Math.atan2(dy,dx);for(let i=0;i<n;i++)eshoot(e,a0+(i-(n-1)/2)*.13,260,.5);sfx('boss');}
+      if(P2){e.t2-=dt;if(e.t2<=0){e.t2=5;e.charge={phase:'tele',t:.75,a:Math.atan2(dy,dx)};return true;}}
+      return false;
+    case 'gegant': // lent; cops de peu en cercle
+      e.t1-=dt;if(e.t1<=0){e.t1=P2?2.8:4;e.slam={t:1,r:190};return true;}
       return false;
   }
   return false;
 }
+function splitFollet(e){
+  const hp=G.groups[e.group].max*.5/3;e.hp=hp;e.maxHp=hp;e.split=true;e.word='follet';e.r=30;
+  for(let i=0;i<2;i++){const a=rand(0,TAU);const o=makeBoss('follet',e.x+Math.cos(a)*80,e.y+Math.sin(a)*80,hp,e.final,e.group,'follet',30);o.split=true;o.phase2=true;o.speed=e.speed;o.t1=rand(1,3);}
+  addFloater(e.x,e.y-60,'Es multiplica!','#1d7a5c',22,1.4,true);
+}
+function updateHazards(dt){
+  const p=G.p;
+  for(const h of G.hazards){if(h.dead)continue;
+    if(h.arm>0){h.arm-=dt;continue;}
+    h.life-=dt;if(h.life<=0){h.dead=true;continue;}
+    h.tick-=dt;if(h.tick<=0){const dx=p.x-h.x,dy=p.y-h.y;if(dx*dx+dy*dy<h.r*h.r){hurtPlayer(h.dmg);h.tick=.4;}}}
+}
 function spawnLogic(dt){
   const ch=G.chapter,p=G.p,ot=overtime(),vm=vitMods();
-  let rate=Math.min(14,.9+Math.min(G.ct,CH_TIME)/22)*(1+.1*(ch-1))*vm.spawn*(1+p.curse);
+  let rate=Math.min(14,.9+Math.min(G.ct,CH_TIME)/22)*(1+.1*(ch-1))*vm.spawn*(1+p.curse)*(1+.02*(G.level-1));
   if(ot>0)rate*=Math.pow(1.4,ot/15);
   if(G.enemies.some(e=>e.boss&&!e.dead))rate*=.6;
-  rate=Math.min(rate,80);
+  rate=Math.min(rate,150);
   G.spawnAcc+=rate*dt;
-  while(G.spawnAcc>=1){G.spawnAcc-=1;if(G.enemies.length>=MAX_EN){G.spawnAcc=0;break;}spawnEnemy(pickType());}
+  while(G.spawnAcc>=1){G.spawnAcc-=1;if(G.enemies.length>=enCap()){G.spawnAcc=0;break;}spawnEnemy(pickType());}
   if(G.ct>=G.nextElite){G.nextElite+=ot>0?10:45/(1+p.fortune);spawnEnemy(pickType(),{elite:true});}
   if(G.bossIdx<3){const at=BOSS_AT[G.bossIdx];
     if(!G.bossWarned&&G.ct>=at-5){G.bossWarned=true;banner('Compte!',G.bossIdx===2?'El gran cap s\'acosta…':'Un cap s\'acosta…','#b3261e',2.2);}
@@ -718,11 +803,22 @@ function updateEnemies(dt){
     if(!own){
       let sp=e.speed*G.enemySpeed*(e.slowT>0?.65:1);if(e.rootT>0){e.rootT-=dt;sp=0;}
       if(e.boss&&e.final&&G.ct>CH_TIME)sp*=1.3;
-      let mx=dx/d,my=dy/d;
-      if(ETYPES[e.type].ranged&&!e.boss){
+      let mx=dx/d,my=dy/d;const beh=e.boss?'':e.beh;
+      if(beh==='ranged'){
         if(d<230){mx=-mx;my=-my;}else if(d<330){const t=mx;mx=-my*.6;my=t*.6;}
         e.shootT-=dt;if(e.shootT<=0&&d<540&&G.eprojs.length<MAX_EPROJ){e.shootT=rand(2,3.2);G.eprojs.push({x:e.x,y:e.y,vx:dx/d*230,vy:dy/d*230,r:7,dmg:e.dmg*1.2,life:3.5,dead:false});}
-      }
+      }else if(beh==='zigzag'){const z=Math.sin(G.t*5+e.ph)*1.1;mx+=-dy/d*z;my+=dx/d*z;}
+      else if(beh==='charge'){e.tm-=dt;
+        if(e.st==='tele'){sp=0;if(e.tm<=0){e.st='dash';e.tm=.5;}}
+        else if(e.st==='dash'){mx=Math.cos(e.ca);my=Math.sin(e.ca);sp*=3.6;if(e.tm<=0){e.st='walk';e.tm=rand(2.5,4);}}
+        else if(e.tm<=0&&d<400){e.st='tele';e.tm=.55;e.ca=Math.atan2(dy,dx);}}
+      else if(beh==='orbit'){e.tm-=dt;
+        if(e.st==='lunge'){mx=Math.cos(e.ca);my=Math.sin(e.ca);sp*=2.6;if(e.tm<=0){e.st='walk';e.tm=rand(2.5,3.5);}}
+        else if(d<320){e.oa+=dt*1.6;const tx=p.x+Math.cos(e.oa)*210-e.x,ty=p.y+Math.sin(e.oa)*210-e.y,tl=Math.hypot(tx,ty)||1;mx=tx/tl;my=ty/tl;
+          if(e.tm<=0){e.st='lunge';e.tm=.6;e.ca=Math.atan2(dy,dx);}}
+        else e.oa=Math.atan2(-dy,-dx);}
+      else if(beh==='dup'&&!e.clone&&!e.dupDone){e.tm-=dt;
+        if(e.tm<=0){e.dupDone=true;if(G.enemies.length<enCap()){const c=spawnEnemy(e.type,{x:e.x+rand(-30,30),y:e.y+rand(-30,30),word:e.word,clone:true});c.hp=Math.min(c.hp,e.maxHp);c.maxHp=c.hp;addFloater(e.x,e.y-e.r-8,'×2','#8d6e00',16,.8,true);}}}
       e.x+=(mx*sp+e.kx)*dt;e.y+=(my*sp+e.ky)*dt;
     }else{e.x+=e.kx*dt;e.y+=e.ky*dt;}
     e.kx*=decay;e.ky*=decay;
@@ -732,7 +828,7 @@ function updateEnemies(dt){
   }
 }
 function hitEnemy(e,base,o){
-  if(e.dead)return;const p=G.p;let d=base*p.dmg;const crit=Math.random()<p.crit;if(crit)d*=2;
+  if(e.dead)return;const p=G.p;let d=base*p.dmg;const crit=Math.random()<p.crit;if(crit)d*=2;if(e.beh==='armor'&&!e.boss)d*=.5;
   e.hp-=d;e.flash=.07;G.dealt+=d;
   if(o&&o.kb&&(o.kx||o.ky)&&!e.boss){const l=Math.hypot(o.kx,o.ky)||1,k=o.kb*(e.elite?.35:1);e.kx+=o.kx/l*k;e.ky+=o.ky/l*k;}
   const lim=o&&o.quiet?18:45;
@@ -751,6 +847,7 @@ function killEnemy(e){
   const corr=CORR[e.word];
   if(corr){const fresh=!G.disc.has(e.word)&&!save.gloss.includes(e.word);G.disc.add(e.word);
     if(fresh||G.floaters.length<30)addFloater(e.x,e.y-e.r-10,(fresh?'nou! ':'')+'→ '+corr,'#1d7a46',fresh?20:16,fresh?1.6:1,true);}
+  if(e.beh==='split')for(const w of ['b','v'])if(G.enemies.length<enCap()+10)spawnEnemy('mini',{x:e.x+rand(-24,24),y:e.y+rand(-24,24),word:w});
   if(e.elite){G.chests.push({x:e.x,y:e.y,dead:false});dropGem(e.x,e.y,e.xp,true,true);}
   else if(Math.random()<G.dropMul)dropGem(e.x,e.y,e.xp,e.xp>=3);
 }
@@ -825,7 +922,7 @@ function dropGem(x,y,v,big){
   G.gems.push({x,y,v,ch,big:!!big,dead:false,pull:false,sp:0});
 }
 function updateGems(dt){
-  const p=G.p,mag=p.magnet;
+  const p=G.p,mag=p.magnetBase*p.magnetMul;
   for(const g of G.gems){if(g.dead)continue;const dx=p.x-g.x,dy=p.y-g.y,d=Math.hypot(dx,dy)||1;
     if(g.pull||d<mag){g.pull=true;g.sp=Math.min(1100,(g.sp||140)+1500*dt);const step=Math.min(d,g.sp*dt);g.x+=dx/d*step;g.y+=dy/d*step;}
     if(d<p.r+12){g.dead=true;collectGem(g);}}
@@ -849,21 +946,44 @@ function rollRarity(min){
   const L=G.p.luck+(vitState()==='viva'?.6:0);const ws=[60,25*(1+L),11*(1+L*1.5),4*(1+L*2)];let s=0;for(let i=min;i<4;i++)s+=ws[i];let r=Math.random()*s;
   for(let i=min;i<4;i++){r-=ws[i];if(r<=0)return i;}return 3;
 }
-function applyTome(T,v,ri){T.ap(G.p,v);G.tomes[T.id]=(G.tomes[T.id]||0)+1;if(!T.fixed)G.tomeLog.push({id:T.id,v,ri});}
-function availableTomes(){return TOMES.filter(t=>!(t.max&&(G.tomes[t.id]||0)>=t.max));}
+const tomeMax=T=>T.max||TOME_MAX;
+function applyTome(T,v,ri){T.ap(G.p,v);G.tomes[T.id]=(G.tomes[T.id]||0)+1;G.tomeLog.push({id:T.id,v,ri});}
+function availableTomes(){return TOMES.filter(t=>(G.tomes[t.id]||0)<tomeMax(t));}
+function removeTome(id){
+  let i=-1;for(let k=G.tomeLog.length-1;k>=0;k--)if(G.tomeLog[k].id===id){i=k;break;}if(i<0)return false;
+  const e=G.tomeLog.splice(i,1)[0];TOMES.find(t=>t.id===id).ap(G.p,-e.v);
+  G.tomes[id]--;if(G.tomes[id]<=0)delete G.tomes[id];
+  const p=G.p;p.hp=Math.max(1,Math.min(p.hp,p.maxHp));return true;
+}
+const upgradable=()=>G.weapons.filter(w=>w.lvl<WEAPON_MAX);
+// Cartes de recompensa quan armes i toms ja són al màxim
+const FILLERS=[
+  {id:'cura',name:'Repòs a la biblioteca',desc:()=>'Recuperes un 30% de la vida',ap:()=>{const p=G.p;p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.3);}},
+  {id:'tinta',name:'Gota de tinta',desc:()=>`+${fmt(15*chMul())} de tinta en acabar la partida`,ap:()=>{G.tintaFlat+=Math.round(15*chMul());}},
+  {id:'vit',name:'Lectura en veu alta',desc:()=>'+5 de vitalitat de la llengua',ap:()=>{changeVit(5);}}
+];
+function randomFiller(){const F=pick(FILLERS);F.ap();return F;}
+function fillOut(out){const ids=FILLERS.map(f=>f.id).sort(()=>Math.random()-.5);while(out.length<3&&ids.length)out.push({kind:'fill',id:ids.pop()});return out;}
 function updateChests(){
   const p=G.p;
   for(const c of G.chests){if(c.dead)continue;const dx=c.x-p.x,dy=c.y-p.y;if(dx*dx+dy*dy<(p.r+22)*(p.r+22)){c.dead=true;openChest();}}
 }
 function openChest(){
   sfx('chest');
-  if(G.weapons.length&&Math.random()<.4){const w=pick(G.weapons);w.lvl++;banner('Cofre de manuscrits',WEAPONS[w.id].name+' puja a Nv. '+w.lvl,'#c98a00',2.4);return;}
-  const T=pick(availableTomes());const ri=T.fixed?1:rollRarity(1);const v=T.fixed?1:T.base*RARITIES[ri].m;
+  const ups=upgradable(),av=availableTomes();
+  if(ups.length&&(Math.random()<.4||!av.length)){const w=pick(ups);w.lvl++;banner('Cofre de manuscrits',WEAPONS[w.id].name+' puja a Nv. '+w.lvl+(w.lvl>=WEAPON_MAX?' (màxim)':''),'#c98a00',2.4);return;}
+  if(!av.length){const F=randomFiller();banner('Cofre de manuscrits',F.name+': '+F.desc(),'#1d7a46',2.4);return;}
+  const T=pick(av);const ri=T.fixed?1:rollRarity(1);const v=T.fixed?1:T.base*RARITIES[ri].m;
   applyTome(T,v,ri);banner('Cofre de manuscrits',`${T.name} (${RARITIES[ri].name}): ${tomeDesc(T,v)}`,RARITIES[ri].c,2.6);
 }
 
 // ----- objectes del mapa -----
-function pickObjKind(){let s=0;for(const k of OBJ_KEYS)s+=OBJS[k].w;let r=Math.random()*s;for(const k of OBJ_KEYS){r-=OBJS[k].w;if(r<=0)return k;}return 'dicc';}
+const tomeTypes=()=>Object.keys(G.tomes).filter(id=>G.tomes[id]>0).length;
+const folletOk=()=>tomeTypes()>=3&&G.maxW<MAX_SLOTS;
+function pickObjKind(){
+  const ks=OBJ_KEYS.filter(k=>OBJS[k].w>0&&!(OBJS[k].good===false&&(G.dealN[k]||0)>=DEAL_MAX)&&!(k==='follet'&&(!folletOk()||G.objs.some(o=>o.kind==='follet'))));
+  let s=0;for(const k of ks)s+=OBJS[k].w;let r=Math.random()*s;for(const k of ks){r-=OBJS[k].w;if(r<=0)return k;}return 'dicc';
+}
 function spawnObject(){
   const kind=pickObjKind();const a=rand(0,TAU),d=rand(420,780);
   G.objs.push({kind,x:G.p.x+Math.cos(a)*d,y:G.p.y+Math.sin(a)*d,ph:rand(0,TAU),prog:0,word:pick(CORR_KEYS),dead:false});
@@ -879,6 +999,12 @@ function updateObjects(dt){
       if(o.prog>=5){o.dead=true;ateneuReward();}
       continue;
     }
+    if(o.kind==='follet'){
+      if(o.cool>0){o.cool-=dt;continue;}
+      if(d<p.r+26){if(folletOk()){openFollet(o);return;}o.cool=2.5;addFloater(o.x,o.y-52,G.maxW>=MAX_SLOTS?'Ja no et puc donar més espais!':'Porta-me 3 toms diferents!','#9c6b00',16,1.8,true);}
+      continue;
+    }
+    if(o.kind==='armanova'){if(d<p.r+26){o.dead=true;takeFolletWeapon(o);}continue;}
     if(d<p.r+26){
       if(OBJS[o.kind].good){o.dead=true;applyGood(o);}
       else{openBadChoice(o);return;}
@@ -887,8 +1013,9 @@ function updateObjects(dt){
 }
 function ateneuReward(){
   const p=G.p;G.goodTaken++;p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.3);
-  const w=pick(G.weapons);w.lvl++;changeVit(OBJS.ateneu.vit);sfx('good');
-  banner('Ateneu popular','La gent s\'hi aplega: '+WEAPONS[w.id].name+' puja a Nv. '+w.lvl,'#1d7a46',2.8);
+  changeVit(OBJS.ateneu.vit);sfx('good');const ups=upgradable();
+  if(ups.length){const w=pick(ups);w.lvl++;banner('Ateneu popular','La gent s\'hi aplega: '+WEAPONS[w.id].name+' puja a Nv. '+w.lvl,'#1d7a46',2.8);}
+  else{const F=randomFiller();banner('Ateneu popular',F.name+': '+F.desc(),'#1d7a46',2.8);}
 }
 function applyGood(o){
   const p=G.p,O=OBJS[o.kind];G.goodTaken++;sfx('good');
@@ -896,8 +1023,10 @@ function applyGood(o){
     case 'dicc':changeVit(O.vit);openPick('dict');return;
     case 'rosa':for(const g of G.gems)g.pull=true;p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.2);banner('Rosa i llibre','Totes les lletres vénen cap a tu','#1d7a46',2.2);break;
     case 'mestre':{let txt;
-      if(G.tomeLog.length){const e=pick(G.tomeLog);const T=TOMES.find(t=>t.id===e.id);applyTome(T,e.v,e.ri);txt=`Duplica ${T.name}: ${tomeDesc(T,e.v)}`;}
-      else{const T=pick(availableTomes().filter(t=>!t.fixed));const v=T.base*RARITIES[1].m;applyTome(T,v,1);txt=`Et regala ${T.name}: ${tomeDesc(T,v)}`;}
+      const dup=G.tomeLog.filter(e=>{const T=TOMES.find(t=>t.id===e.id);return !T.fixed&&G.tomes[e.id]<tomeMax(T);});const fresh=availableTomes().filter(t=>!t.fixed);
+      if(dup.length){const e=pick(dup);const T=TOMES.find(t=>t.id===e.id);applyTome(T,e.v,e.ri);txt=`Duplica ${T.name}: ${tomeDesc(T,e.v)}`;}
+      else if(fresh.length){const T=pick(fresh);const v=T.base*RARITIES[1].m;applyTome(T,v,1);txt=`Et regala ${T.name}: ${tomeDesc(T,v)}`;}
+      else{const F=randomFiller();txt=F.name+': '+F.desc();}
       banner("Mestre d'escola",txt,'#1d7a46',2.8);break;}
     case 'retol':{const c=CORR[o.word];G.disc.add(o.word);addXP(G.xpNeed*.25/xpFactor());
       addFloater(o.x,o.y-40,o.word+' → '+c,'#1d7a46',20,1.8,true);banner('Rètol corregit',`On deia «${o.word}» ara diu «${c}»`,'#1d7a46',2.6);break;}
@@ -917,17 +1046,47 @@ function openBadChoice(o){
   openChoice();
 }
 function applyBad(o){
-  const p=G.p,O=OBJS[o.kind];G.deals.push(O.name);sfx('evil');
+  const p=G.p,O=OBJS[o.kind];G.deals.push(O.name);G.dealN[o.kind]=(G.dealN[o.kind]||0)+1;sfx('evil');
   switch(o.kind){
     case 'traductor':p.dmg+=.35;G.dropMul*=.8;break;
-    case 'calcs':{const T=pick(availableTomes().filter(t=>!t.fixed));const v=T.base*RARITIES[3].m;applyTome(T,v,3);G.enemySpeed*=1.15;
-      addFloater(p.x,p.y-70,T.name+' llegendari','#c98a00',18,1.8,true);break;}
+    case 'calcs':{const av=availableTomes().filter(t=>!t.fixed);G.enemySpeed*=1.15;
+      if(av.length){const T=pick(av);const v=T.base*RARITIES[3].m;applyTome(T,v,3);addFloater(p.x,p.y-70,T.name+' llegendari','#c98a00',18,1.8,true);}
+      else{G.tintaFlat+=Math.round(40*chMul());addFloater(p.x,p.y-70,'Toms plens: +'+fmt(40*chMul())+' tinta','#c98a00',18,1.8,true);}break;}
     case 'publi':G.tintaFlat+=Math.round(30*chMul());addFloater(p.x,p.y-70,'+'+fmt(30*chMul())+' tinta','#c98a00',18,1.6,true);break;
     case 'altaveu':p.extraProj+=1;G.anglBoost+=1;break;
     case 'pacte':p.hp=p.maxHp;for(let i=0;i<3;i++){G.level++;G.xpNeed=xpNeed(G.level);G.pending++;}G.xp=0;break;
   }
   banner(O.name,O.desc+' · '+O.cost,'#5b2a6e',2.6);
   changeVit(O.vit);
+}
+
+// ----- Pacte amb el Follet -----
+function openFollet(o){
+  G.follet={o,sel:[]};state='choice';keys.clear();joy.active=false;G.lvOpen=performance.now();renderFollet();showScreen('sFollet');setHud(false);
+}
+function renderFollet(){
+  const f=G.follet;const ids=Object.keys(G.tomes).filter(id=>G.tomes[id]>0);
+  $('fList').innerHTML=ids.map(id=>{const T=TOMES.find(t=>t.id===id);const on=f.sel.includes(id);
+    return `<button class="btn tg${on?' on':''}" data-tg="${id}" aria-pressed="${on}">${esc(T.name)} <span class="small">×${G.tomes[id]}</span></button>`;}).join('');
+  $('fCount').textContent=`Triats: ${f.sel.length} de 3 · Espais d'arma: ${G.maxW} → ${G.maxW+1}`;
+  $('fYes').disabled=f.sel.length!==3;
+}
+function toggleFollet(id){const f=G.follet;if(!f)return;const i=f.sel.indexOf(id);if(i>=0)f.sel.splice(i,1);else if(f.sel.length<3)f.sel.push(id);renderFollet();}
+function closeFollet(accept){
+  const f=G.follet;if(!f||performance.now()-G.lvOpen<250)return;G.follet=null;
+  if(accept&&f.sel.length===3){
+    for(const id of f.sel)removeTome(id);G.maxW++;f.o.dead=true;G.deals.push('Pacte amb el Follet');
+    const free=Object.keys(WEAPONS).filter(id=>!G.weapons.some(w=>w.id===id));const a=rand(0,TAU);
+    G.objs.push({kind:'armanova',wid:pick(free),x:G.p.x+Math.cos(a)*170,y:G.p.y+Math.sin(a)*170,ph:0,prog:0,word:'',dead:false});
+    sfx('portal');banner('Pacte segellat',`Ara tens ${G.maxW} espais d'arma. Recull l'arma que t'ha deixat el Follet`,'#9c6b00',3);
+  }else f.o.cool=3;
+  backToPlay();
+}
+function takeFolletWeapon(o){
+  let id=o.wid;const free=Object.keys(WEAPONS).filter(k=>!G.weapons.some(w=>w.id===k));if(!free.includes(id))id=free.length?pick(free):null;
+  if(id&&G.weapons.length<G.maxW){addWeapon(id);sfx('chest');banner('Arma del Follet',WEAPONS[id].name+' · '+WEAPONS[id].desc,'#9c6b00',2.8);return;}
+  const ups=upgradable();if(ups.length){const w=pick(ups);w.lvl++;banner('Arma del Follet',WEAPONS[w.id].name+' puja a Nv. '+w.lvl,'#9c6b00',2.4);return;}
+  const F=randomFiller();banner('Arma del Follet',F.name+': '+F.desc(),'#9c6b00',2.4);
 }
 
 // ----- portal i capítols -----
@@ -946,7 +1105,7 @@ function updatePortal(){
 function nextChapter(){
   const p=G.p;
   let xpLeft=0;for(const g of G.gems)if(!g.dead)xpLeft+=g.v;
-  G.chapter++;G.ct=0;G.portals++;G.enemies=[];G.eprojs=[];G.projs=[];G.gems=[];G.zones=[];G.chests=[];G.objs=[];G.roots=[];G.gusts=[];G.bolts=[];G.deadFx=[];G.slashes=[];
+  G.chapter++;G.ct=0;G.portals++;G.enemies=[];G.eprojs=[];G.projs=[];G.gems=[];G.zones=[];G.chests=[];G.objs=[];G.roots=[];G.gusts=[];G.bolts=[];G.deadFx=[];G.slashes=[];G.hazards=[];
   G.portal=null;G.portalBlock=false;G.bossIdx=0;G.bossOfIdx=[];G.bossWarned=false;G.groups={};G.finalDown=false;G.otAnnounced=false;G.spawnAcc=0;G.nextElite=45;G.nextObj=8;G.ultFx=null;
   p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.5);p.inv=2;
   save.portals++;persist();
@@ -980,7 +1139,7 @@ function updateFx(dt){
   G.shake=Math.max(0,G.shake-dt*30);
 }
 function compact(a){let j=0;for(let i=0;i<a.length;i++){const o=a[i];if(!o.dead)a[j++]=o;}a.length=j;}
-const ARRS=['enemies','projs','eprojs','gems','zones','chests','parts','floaters','slashes','deadFx','gusts','roots','bolts','objs'];
+const ARRS=['enemies','projs','eprojs','gems','zones','chests','parts','floaters','slashes','deadFx','gusts','roots','bolts','objs','hazards'];
 function cleanup(){for(const k of ARRS)compact(G[k]);}
 
 // ----- bucle de joc -----
@@ -1006,7 +1165,7 @@ function update(dt){
   if(wantUlt){wantUlt=false;tryUlt();}
   buildGrid();spawnLogic(dt);updateEnemies(dt);
   for(const w of G.weapons)WEAPONS[w.id].update(w,dt);
-  updateProjs(dt);updateEProjs(dt);updateZones(dt);updateGems(dt);updateChests();updateUlt(dt);updateFx(dt);
+  updateProjs(dt);updateEProjs(dt);updateZones(dt);updateHazards(dt);updateGems(dt);updateChests();updateUlt(dt);updateFx(dt);
   if(p.hp<=0){cleanup();p.hp=0;gameOver(false);return;}
   updateObjects(dt);if(state!=='playing'){cleanup();return;}
   updatePortal();cleanup();if(state!=='playing')return;
@@ -1017,20 +1176,20 @@ function update(dt){
 function wpick(arr){let s=0;for(const a of arr)s+=a.w;let r=Math.random()*s;for(let i=0;i<arr.length;i++){r-=arr[i].w;if(r<=0)return i;}return arr.length-1;}
 function genChoices(){
   const pool=[];
-  for(const w of G.weapons)pool.push({kind:'up',id:w.id,w:2.5});
-  if(G.weapons.length<MAX_W)for(const id in WEAPONS)if(!G.weapons.some(w=>w.id===id))pool.push({kind:'new',id,w:1.2});
+  for(const w of upgradable())pool.push({kind:'up',id:w.id,w:2.5});
+  if(G.weapons.length<G.maxW)for(const id in WEAPONS)if(!G.weapons.some(w=>w.id===id))pool.push({kind:'new',id,w:1.2});
   for(const T of availableTomes())pool.push({kind:'tome',id:T.id,w:T.w||1});
   const out=[];
   for(let k=0;k<3&&pool.length;k++){const c=pool.splice(wpick(pool),1)[0];
     if(c.kind==='tome'){const T=TOMES.find(t=>t.id===c.id);c.ri=T.fixed?1:rollRarity(0);c.v=T.fixed?1:T.base*RARITIES[c.ri].m;}
     out.push(c);}
-  if(!out.some(c=>c.kind!=='tome')){const wp=pool.filter(c=>c.kind!=='tome');if(wp.length)out[out.length-1]=pick(wp);}
-  return out;
+  if(out.length&&!out.some(c=>c.kind!=='tome')){const wp=pool.filter(c=>c.kind!=='tome');if(wp.length)out[out.length-1]=pick(wp);}
+  return fillOut(out);
 }
 function genDict(){
   const pool=availableTomes().slice();const out=[];
   for(let k=0;k<3&&pool.length;k++){const T=pool.splice(Math.floor(Math.random()*pool.length),1)[0];const ri=T.fixed?1:rollRarity(1);out.push({kind:'tome',id:T.id,ri,v:T.fixed?1:T.base*RARITIES[ri].m});}
-  return out;
+  return fillOut(out);
 }
 function openLevelUp(){
   if(state!=='playing')return;G.pickMode='level';state='levelup';G.choices=genChoices();G.lvOpen=performance.now();keys.clear();joy.active=false;
@@ -1045,11 +1204,12 @@ function renderLevel(){
   $('lvTitle').textContent=dict?'Diccionari obert':'Nivell '+(G.level-G.pending+1)+'!';
   $('lvCards').innerHTML=G.choices.map((c,i)=>{
     let tag,col,title,body;
-    if(c.kind==='tome'){const T=TOMES.find(t=>t.id===c.id),R=RARITIES[c.ri];tag=T.fixed?'Especial':R.name;col=T.fixed?'#1d7a5c':R.c;title=T.name;body=esc(tomeDesc(T,c.v))+(G.tomes[c.id]?` · en tens ${G.tomes[c.id]}`:'');}
+    if(c.kind==='fill'){const F=FILLERS.find(f=>f.id===c.id);tag='Recompensa';col='#1d7a46';title=F.name;body=esc(F.desc());}
+    else if(c.kind==='tome'){const T=TOMES.find(t=>t.id===c.id),R=RARITIES[c.ri];tag=T.fixed?'Especial':R.name;col=T.fixed?'#1d7a5c':R.c;title=T.name;body=esc(tomeDesc(T,c.v))+` · ${G.tomes[c.id]||0}/${tomeMax(T)}`;}
     else{const Wd=WEAPONS[c.id];col=Wd.color;
       if(c.kind==='new'){tag='Arma nova';title=Wd.name;body=esc(Wd.desc)+'<br><span class="small">'+esc(Wd.info(Wd.st(1)))+'</span>';}
-      else{const w=G.weapons.find(x=>x.id===c.id);tag='Millora · Nv. '+w.lvl+' → '+(w.lvl+1);title=Wd.name;body=esc(Wd.info(Wd.st(w.lvl+1)));}}
-    const ico=c.kind==='tome'?'TOM':WEAPONS[c.id].ab;
+      else{const w=G.weapons.find(x=>x.id===c.id);tag='Millora · Nv. '+w.lvl+' → '+(w.lvl+1)+(w.lvl+1>=WEAPON_MAX?' (màxim)':'');title=Wd.name;body=esc(Wd.info(Wd.st(w.lvl+1)));}}
+    const ico=c.kind==='fill'?'+':(c.kind==='tome'?'TOM':WEAPONS[c.id].ab);
     return `<button class="card" data-i="${i}" style="border-color:${col}"><div class="row between"><span class="ico" style="background:${col}">${esc(ico)}</span><span class="key">${i+1}</span></div><span class="tag" style="color:${col}">${esc(tag)}</span><h3>${esc(title)}</h3><div>${body}</div></button>`;
   }).join('');
   $('bReroll').style.display=dict?'none':'';
@@ -1059,7 +1219,8 @@ function renderLevel(){
 function choose(i){
   if(state!=='levelup'||performance.now()-G.lvOpen<220)return;const c=G.choices[i];if(!c)return;
   if(c.kind==='new')addWeapon(c.id);
-  else if(c.kind==='up'){const w=G.weapons.find(x=>x.id===c.id);if(w)w.lvl++;}
+  else if(c.kind==='up'){const w=G.weapons.find(x=>x.id===c.id);if(w&&w.lvl<WEAPON_MAX)w.lvl++;}
+  else if(c.kind==='fill'){FILLERS.find(f=>f.id===c.id).ap();}
   else{applyTome(TOMES.find(t=>t.id===c.id),c.v,c.ri);}
   if(G.pickMode==='dict'){G.pickMode='level';backToPlay();return;}
   G.pending--;
@@ -1086,8 +1247,8 @@ function resolveChoice(which){
 // ================= PAUSA I FINAL =================
 function pauseGame(){
   if(state!=='playing')return;state='paused';keys.clear();joy.active=false;setHud(false);
-  const ws=G.weapons.map(w=>`<div class="stat"><span>${esc(WEAPONS[w.id].name)}</span><b>Nv. ${w.lvl}</b></div>`).join('');
-  const ts=Object.keys(G.tomes).map(id=>`<span class="chip">${esc(TOMES.find(t=>t.id===id).name)} ×${G.tomes[id]}</span>`).join(' ');
+  const ws=`<div class="small">Espais d'arma: ${G.weapons.length} de ${G.maxW}</div>`+G.weapons.map(w=>`<div class="stat"><span>${esc(WEAPONS[w.id].name)}</span><b>Nv. ${w.lvl}/${WEAPON_MAX}</b></div>`).join('');
+  const ts=Object.keys(G.tomes).map(id=>{const T=TOMES.find(t=>t.id===id);return `<span class="chip">${esc(T.name)} ${G.tomes[id]}/${tomeMax(T)}</span>`;}).join(' ');
   const dl=G.deals.map(n=>`<span class="chip b">${esc(n)}</span>`).join(' ');
   const p=G.p;
   $('pauseBuild').innerHTML=`<p><b>${esc(G.char.name)}</b> · capítol ${roman(G.chapter)} · ${G.ct>CH_TIME?'temps afegit +'+fmtTime(overtime()):'queden '+fmtTime(CH_TIME-G.ct)} · nivell ${G.level}</p>
@@ -1159,7 +1320,7 @@ function drawObj(o){
     ctx.save();ctx.fillStyle='rgba(29,122,70,.08)';ctx.beginPath();ctx.arc(x,y,88,0,TAU);ctx.fill();ctx.setLineDash([6,8]);ctx.lineWidth=2;ctx.strokeStyle='rgba(29,122,70,.6)';ctx.stroke();ctx.restore();
     if(o.prog>0){ctx.lineWidth=7;ctx.strokeStyle='#1d7a46';ctx.beginPath();ctx.arc(x,y,88,-Math.PI/2,-Math.PI/2+TAU*o.prog/5);ctx.stroke();}
   }
-  ctx.fillStyle=O.good?'rgba(29,122,70,.16)':'rgba(91,42,110,.2)';ctx.beginPath();ctx.arc(x,y,30+Math.sin(G.t*4+o.ph)*2,0,TAU);ctx.fill();
+  ctx.fillStyle=O.good===null?'rgba(201,138,0,.2)':(O.good?'rgba(29,122,70,.16)':'rgba(91,42,110,.2)');ctx.beginPath();ctx.arc(x,y,30+Math.sin(G.t*4+o.ph)*2,0,TAU);ctx.fill();
   ctx.save();ctx.translate(x,y+b);ctx.lineWidth=2;ctx.strokeStyle='#1a1d2e';ctx.lineJoin='round';
   switch(o.kind){
     case 'dicc':
@@ -1197,11 +1358,22 @@ function drawObj(o){
       ctx.fillStyle='#efe3c4';ctx.fillRect(-16,-17,32,32);ctx.strokeRect(-16,-17,32,32);ctx.strokeStyle='#5b2a6e';ctx.lineWidth=1.2;
       for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(-11,-11+i*6);ctx.lineTo(11,-11+i*6);ctx.stroke();}
       ctx.fillStyle='#b3261e';ctx.beginPath();ctx.arc(8,10,7,0,TAU);ctx.fill();ctx.strokeStyle='#1a1d2e';ctx.lineWidth=1.5;ctx.stroke();break;
+    case 'follet':
+      ctx.fillStyle='#2e7d32';ctx.beginPath();ctx.ellipse(0,12,11,8,0,0,TAU);ctx.fill();ctx.stroke();
+      ctx.fillStyle='#f1c27d';ctx.beginPath();ctx.arc(0,-2,10,0,TAU);ctx.fill();ctx.stroke();
+      ctx.fillStyle='#c62828';ctx.beginPath();ctx.moveTo(-11,-6);ctx.quadraticCurveTo(2,-34,14,-26);ctx.lineTo(9,-8);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle='#1a1d2e';ctx.beginPath();ctx.arc(-4,-2,1.8,0,TAU);ctx.arc(4,-2,1.8,0,TAU);ctx.fill();
+      ctx.beginPath();ctx.arc(0,3,4,.2,Math.PI-.2);ctx.stroke();
+      ctx.fillStyle='#ffe14d';const tw=Math.sin(G.t*6)*2;ctx.beginPath();ctx.arc(18,-18+tw,2.5,0,TAU);ctx.arc(-17,-12-tw,2,0,TAU);ctx.fill();break;
+    case 'armanova':{const Wd=WEAPONS[o.wid]||WEAPONS.dicc;const gl=6+Math.sin(G.t*6)*3;
+      ctx.fillStyle='rgba(255,225,77,.5)';ctx.beginPath();ctx.arc(0,0,22+gl,0,TAU);ctx.fill();
+      ctx.fillStyle=Wd.color;rrect(ctx,-18,-16,36,32,7);ctx.fill();ctx.stroke();
+      ctx.fillStyle='#fff';ctx.font='800 12px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(Wd.ab,0,1);break;}
   }
   ctx.restore();
-  const col=O.good?'#1d7a46':'#5b2a6e';
-  wtext(O.name,x,y-42,12,col,800);
-  if(near)wtext(o.kind==='ateneu'?`${O.desc} · ${fmt1(o.prog)}/5 s`:(O.good?O.desc:'Toca\'l per veure el tracte'),x,y+40,12,'#1a1d2e',700);
+  const col=O.good===null?'#9c6b00':(O.good?'#1d7a46':'#5b2a6e');
+  wtext(o.kind==='armanova'?(WEAPONS[o.wid]||WEAPONS.dicc).name:O.name,x,y-42,12,col,800);
+  if(near)wtext(o.kind==='ateneu'?`${O.desc} · ${fmt1(o.prog)}/5 s`:(O.good===false?'Toca\'l per veure el tracte':O.desc),x,y+40,12,'#1a1d2e',700);
 }
 function render(dt){
   if(state==='menu'||!G){drawMenuBg(dt);return;}
@@ -1240,8 +1412,16 @@ function render(dt){
   for(const c of G.chests){if(!vis(c.x,c.y))continue;const b=Math.sin(G.t*4)*3;
     ctx.fillStyle='#ffe14d';ctx.strokeStyle='#1a1d2e';ctx.lineWidth=2.5;rrect(ctx,c.x-18,c.y-14+b,36,28,5);ctx.fill();ctx.stroke();
     ctx.beginPath();ctx.moveTo(c.x-18,c.y-4+b);ctx.lineTo(c.x+18,c.y-4+b);ctx.stroke();ctx.fillStyle='#1a1d2e';ctx.fillRect(c.x-3,c.y-7+b,6,8);}
+  // fogueres del dimoni
+  for(const h of G.hazards){if(!vis(h.x,h.y,h.r))continue;ctx.save();
+    if(h.arm>0){ctx.strokeStyle='rgba(198,40,40,.8)';ctx.setLineDash([8,6]);ctx.lineWidth=3;ctx.beginPath();ctx.arc(h.x,h.y,h.r*(1-h.arm*.3),0,TAU);ctx.stroke();ctx.fillStyle='rgba(198,40,40,.08)';ctx.fill();}
+    else{ctx.globalAlpha=clamp(h.life/3,0,1)*.9+.1;ctx.fillStyle='rgba(198,40,40,.3)';ctx.beginPath();ctx.arc(h.x,h.y,h.r,0,TAU);ctx.fill();ctx.fillStyle='#c62828';
+      for(let i=0;i<7;i++){const an=i*TAU/7+G.t,rx=h.x+Math.cos(an)*h.r*.6,ry=h.y+Math.sin(an)*h.r*.6,hg=12+7*Math.sin(G.t*14+i);ctx.beginPath();ctx.moveTo(rx-7,ry+6);ctx.quadraticCurveTo(rx,ry-hg*1.4,rx+7,ry+6);ctx.closePath();ctx.fill();}}
+    ctx.restore();}
   // avisos dels caps
   for(const e of G.enemies){if(e.dead||!e.boss)continue;
+    if(e.slam){const k=1-e.slam.t;ctx.save();ctx.strokeStyle='rgba(141,85,36,.85)';ctx.setLineDash([10,8]);ctx.lineWidth=4;ctx.beginPath();ctx.arc(e.x,e.y,e.slam.r,0,TAU);ctx.stroke();
+      ctx.fillStyle='rgba(141,85,36,.14)';ctx.beginPath();ctx.arc(e.x,e.y,e.slam.r*k,0,TAU);ctx.fill();ctx.restore();}
     if(e.charge&&e.charge.phase==='tele'){ctx.save();ctx.translate(e.x,e.y);ctx.rotate(e.charge.a);ctx.fillStyle='rgba(216,49,43,.16)';ctx.fillRect(0,-e.r,392,e.r*2);ctx.strokeStyle='rgba(216,49,43,.6)';ctx.setLineDash([10,8]);ctx.lineWidth=2;ctx.strokeRect(0,-e.r,392,e.r*2);ctx.restore();}
     if(e.tele){ctx.save();ctx.strokeStyle='rgba(15,106,143,.7)';ctx.setLineDash([6,6]);ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.tele.x,e.tele.y,e.r*(1+e.tele.t),0,TAU);ctx.stroke();ctx.restore();}}
   // enemics morts (ratllats)
@@ -1251,7 +1431,10 @@ function render(dt){
   // enemics
   for(const e of G.enemies){if(e.dead||!vis(e.x,e.y,e.boss?200:0))continue;const s=enemySprite(e,e.flash>0);const by=e.boss?Math.sin(G.t*3)*4:0;
     if(e.rootT>0){ctx.strokeStyle='#2e7d32';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(e.x,e.y+s.h/2,s.w*.4,6,0,0,TAU);ctx.stroke();}
-    ctx.drawImage(s.c,e.x-s.w/2,e.y-s.h/2+by,s.w,s.h);
+    const sh=e.st==='tele'?rand(-2.5,2.5):0;
+    if(e.invis)ctx.globalAlpha=e.flash>0?.6:.2;
+    ctx.drawImage(s.c,e.x-s.w/2+sh,e.y-s.h/2+by,s.w,s.h);ctx.globalAlpha=1;
+    if(e.st==='tele'&&!e.boss){ctx.fillStyle='#d8312b';ctx.font='900 18px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',e.x,e.y-s.h/2-10);}
     if(e.elite&&e.hp<e.maxHp){const bw=s.w*.7;ctx.fillStyle='rgba(26,29,46,.25)';ctx.fillRect(e.x-bw/2,e.y+s.h/2+2,bw,4);ctx.fillStyle='#d8312b';ctx.fillRect(e.x-bw/2,e.y+s.h/2+2,bw*clamp(e.hp/e.maxHp,0,1),4);}}
   // projectils enemics
   ctx.textAlign='center';ctx.textBaseline='middle';
@@ -1324,7 +1507,8 @@ function drawHUD(){
   hudText('Nv. '+G.level,14,50,16,'#1f3fbf');
   // armes
   let x=14;for(const w of G.weapons){const Wd=WEAPONS[w.id];ctx.fillStyle=Wd.color;rrect(ctx,x,64,34,28,6);ctx.fill();ctx.strokeStyle='#1a1d2e';ctx.lineWidth=2;ctx.stroke();
-    ctx.fillStyle='#fff';ctx.font='800 10px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(Wd.ab,x+17,74);ctx.font='800 9px system-ui,sans-serif';ctx.fillText(w.lvl,x+17,85);x+=38;}
+    ctx.fillStyle='#fff';ctx.font='800 10px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(Wd.ab,x+17,74);ctx.font='800 9px system-ui,sans-serif';ctx.fillText(w.lvl>=WEAPON_MAX?'MÀX':w.lvl,x+17,85);x+=38;}
+  for(let i=G.weapons.length;i<G.maxW;i++){ctx.save();ctx.setLineDash([3,3]);ctx.strokeStyle='rgba(26,29,46,.35)';ctx.lineWidth=1.5;rrect(ctx,x,64,34,28,6);ctx.stroke();ctx.restore();x+=38;}
   // rellotge
   if(ot>0){const pulse=.75+.25*Math.sin(G.t*6);ctx.globalAlpha=pulse;hudText('+'+fmtTime(ot),W/2,28,narrow?24:30,'#d8312b','center');ctx.globalAlpha=1;}
   else hudText(fmtTime(CH_TIME-G.ct),W/2,28,narrow?24:30,'#1a1d2e','center');
@@ -1377,7 +1561,7 @@ function drawHUD(){
 }
 
 // ================= PANTALLES =================
-const SCREENS=['sMenu','sSelect','sShop','sGloss','sHelp','sSave','sCredits','sLevel','sChoice','sPause','sOver'];
+const SCREENS=['sMenu','sSelect','sShop','sGloss','sHelp','sSave','sCredits','sLevel','sChoice','sFollet','sPause','sOver'];
 const MENU_SCREENS=['sMenu','sSelect','sShop','sGloss','sHelp','sSave','sCredits'];
 function hideScreens(){for(const s of SCREENS)$(s).classList.remove('on');}
 function showScreen(id){
@@ -1415,8 +1599,8 @@ function renderShop(){
 }
 function renderGloss(){
   $('glossCount').textContent=save.gloss.length+' / '+GLOSS_TOTAL;
-  $('glossList').innerHTML=Object.keys(ETYPES).map(k=>{const T=ETYPES[k];
-    return `<h3 style="color:${T.color};margin-top:12px">${esc(T.name)}</h3><div class="gloss">${T.list.map(w=>save.gloss.includes(w)?`<div><s>${esc(w)}</s> → <span class="ok">${esc(T.words[w])}</span></div>`:`<div class="small">· · · → · · ·</div>`).join('')}</div>`;}).join('');
+  $('glossList').innerHTML=Object.keys(ETYPES).filter(k=>!ETYPES[k].noGloss).map(k=>{const T=ETYPES[k];
+    return `<h3 style="color:${T.color};margin-top:12px">${esc(T.name)} <span class="small">· ${esc(BEH_INFO[T.beh])}</span></h3><div class="gloss">${T.list.map(w=>save.gloss.includes(w)?`<div><s>${esc(w)}</s> → <span class="ok">${esc(T.words[w])}</span></div>`:`<div class="small">· · · → · · ·</div>`).join('')}</div>`;}).join('');
 }
 function startRun(){
   audioInit();if(!save.unlocked[selChar])return;save.lastChar=selChar;persist();
@@ -1429,6 +1613,7 @@ function startRun(){
 document.addEventListener('click',e=>{
   const t=e.target.closest('button,[data-c]');if(!t)return;audioInit();
   if(t.dataset.go){showScreen(t.dataset.go);return;}
+  if(t.dataset.tg){toggleFollet(t.dataset.tg);return;}
   if(t.dataset.buy){e.stopPropagation();const c=CHARS.find(x=>x.id===t.dataset.buy);if(c&&!save.unlocked[c.id]&&save.tinta>=c.cost){save.tinta-=c.cost;save.unlocked[c.id]=true;selChar=c.id;persist();sfx('buy');renderSelect();}return;}
   if(t.dataset.shop){const s=SHOP.find(x=>x.id===t.dataset.shop);const l=lv(s.id),c=shopCost(s,l);if(save.tinta>=c){save.tinta-=c;save.shop[s.id]=l+1;persist();sfx('buy');renderShop();}return;}
   if(t.dataset.c){if(save.unlocked[t.dataset.c]){selChar=t.dataset.c;renderSelect();}return;}
@@ -1443,6 +1628,8 @@ $('bPause').onclick=()=>pauseGame();
 $('bResume').onclick=()=>resume();
 $('bQuit').onclick=()=>{if(state==='paused'){state='playing';gameOver(true);}};
 $('bReroll').onclick=()=>reroll();
+$('fYes').onclick=()=>closeFollet(true);
+$('fNo').onclick=()=>closeFollet(false);
 $('chA').onclick=()=>resolveChoice(0);
 $('chB').onclick=()=>resolveChoice(1);
 $('bCopy').onclick=()=>{const v=$('exportBox').value;const fail=()=>{$('exportBox').select();$('copyMsg').textContent='Selecciona i copia el text manualment.';};
@@ -1465,6 +1652,8 @@ addEventListener('keydown',e=>{
   }else if(state==='levelup'){
     const m={Digit1:0,Digit2:1,Digit3:2,Numpad1:0,Numpad2:1,Numpad3:2}[c];
     if(m!==undefined){e.preventDefault();choose(m);}else if(c==='KeyR'){e.preventDefault();reroll();}
+  }else if(state==='choice'&&G&&G.follet){
+    if(c==='Escape'){e.preventDefault();closeFollet(false);}
   }else if(state==='choice'){
     const m={Digit1:0,Digit2:1,Numpad1:0,Numpad2:1}[c];if(m!==undefined){e.preventDefault();resolveChoice(m);}
   }else if(state==='paused'){if(c==='Escape'||c==='KeyP'){e.preventDefault();resume();}}
@@ -1482,8 +1671,9 @@ addEventListener('resize',resize);
 // ================= BUCLE =================
 let last=performance.now();
 function loop(ts){
-  let dt=(ts-last)/1000;last=ts;if(!(dt>0))dt=0;dt=Math.min(dt,.05);
-  try{if(state==='playing'&&G)update(dt);render(dt);}
+  const frameMs=ts-last;let dt=frameMs/1000;last=ts;if(!(dt>0))dt=0;dt=Math.min(dt,.05);
+  const w0=performance.now();
+  try{if(state==='playing'&&G)update(dt);render(dt);perfTick(performance.now()-w0,frameMs);}
   catch(err){console.error(err);}
   requestAnimationFrame(loop);
 }
@@ -1493,7 +1683,7 @@ renderMenu();
 requestAnimationFrame(loop);
 
 // Ganxo de proves (inofensiu)
-window.__lb={get state(){return state;},get G(){return G;},save:()=>save,start:c=>{selChar=c||'fabra';startRun();},choose,resolveChoice,pause:pauseGame,resume,keys,gameOver,spawnObject,nextChapter};
+window.__lb={get state(){return state;},get G(){return G;},save:()=>save,start:c=>{selChar=c||'fabra';startRun();},choose,resolveChoice,pause:pauseGame,resume,keys,gameOver,spawnObject,nextChapter,spawnEnemy,makeBoss,spawnBoss,genChoices,openChest,applyTome,removeTome,TOMES,WEAPONS,PERF,ETYPES};
 }
 </script>
 </body>

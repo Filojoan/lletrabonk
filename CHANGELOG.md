@@ -2,6 +2,15 @@
 
 ## [0.2.0-dev] · en desenvolupament
 
+Decisions de disseny de l'autor (vegeu `docs/disseny.md`):
+
+- Armes fins al nivell 10 i toms fins a 10 vegades; recompenses a l'atzar (vida, tinta o vitalitat) quan tot és al màxim.
+- Pacte amb el Follet: tres toms diferents a canvi d'un espai d'arma (fins a 9) i una arma nova al mapa.
+- Més enemics en pantalla segons la capacitat del dispositiu, més resistents com més nivell té el jugador.
+- Sis comportaments d'enemic nous.
+- Caps del folklore català: follet, bruixa, dimoni, mòpia, cíclop i gegant.
+- 115 paraules en 10 categories d'error (abans 27).
+
 - Retrats a les cartes de selecció i a la pantalla final: Fabra, Llull, Tirant i Rodoreda.
 - Sprites animats al camp de joc en lloc del cercle amb inicials (mussol, guineu, ermini i colom): caminar, repòs, cop rebut i atac especial, amb gir cap a l'esquerra.
 - Tots els cossos es mostren a la mateixa alçada, encara que l'atac especial tingui efectes per sobre del cap.
