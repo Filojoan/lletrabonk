@@ -1,5 +1,13 @@
 # Registre de canvis
 
+## [0.2.0-dev] · en desenvolupament
+
+- Retrats a les cartes de selecció i a la pantalla final: Fabra, Llull, Tirant i Rodoreda.
+- Sprites animats al camp de joc en lloc del cercle amb inicials (mussol, guineu, ermini i colom): caminar, repòs, cop rebut i atac especial, amb gir cap a l'esquerra.
+- Tots els cossos es mostren a la mateixa alçada, encara que l'atac especial tingui efectes per sobre del cap.
+- Eina `tools/sprites.py` per processar fulls de fotogrames i retrats (també amb fons magenta).
+- Si un autor encara no té gràfics, el joc fa servir el cercle de sempre.
+
 ## [0.1.0-alpha] · 2026-12-16
 
 Primera versió pública.

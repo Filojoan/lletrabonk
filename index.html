@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Lletrabonk · versió alfa 0.1.0
+  Lletrabonk · versió 0.2.0-dev
   Copyright (c) 2026 Joan González Sastre (https://github.com/Filojoan)
   Llicència: PolyForm Noncommercial 1.0.0 (vegeu LICENSE.md)
   https://polyformproject.org/licenses/noncommercial/1.0.0
@@ -9,7 +9,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Lletrabonk · alfa 0.1.0</title>
+<title>Lletrabonk · 0.2.0-dev</title>
 <meta name="author" content="Joan González Sastre">
 <style>
 :root{color-scheme:light;--paper:#fdfdf7;--ink:#1a1d2e;--pen:#1f3fbf;--red:#d8312b;--hi:#ffe14d;--line:rgba(31,63,191,.16);--mute:#55607d;--good:#1d7a46;--bad:#5b2a6e;--hand:"Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS",cursive}
@@ -61,6 +61,9 @@ button{font:inherit}
 .card.sel{box-shadow:0 0 0 3px var(--pen),5px 5px 0 var(--ink)}
 .card.locked{background:#f3f3ee}
 .tag{font-size:12px;font-weight:800;letter-spacing:.02em}
+.por{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:2px solid var(--ink);background:#f3ebdd;display:block}
+.card.locked .por{filter:grayscale(1) opacity(.7)}
+#overPic{width:96px;height:96px;border-radius:12px;border:2px solid var(--ink);object-fit:cover;background:#f3ebdd;float:right;margin:0 0 8px 12px}
 .pic{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:400 26px var(--hand);border:2px solid var(--ink)}
 .key{display:inline-block;border:1.5px solid currentColor;border-radius:5px;padding:0 6px;font-size:12px;font-weight:800;opacity:.75}
 .ico{display:inline-flex;width:40px;height:40px;flex:none;border-radius:9px;align-items:center;justify-content:center;font:800 12px system-ui,sans-serif;color:#fff;border:2px solid var(--ink)}
@@ -96,7 +99,7 @@ ul.help li{margin:3px 0}
 <div class="screen on" id="sMenu"><div class="panel">
   <div class="two">
     <div>
-      <div class="small">Versió alfa 0.1.0 · un <i>bonk</i> de la llengua catalana</div>
+      <div class="small">Versió 0.2.0 en desenvolupament · un <i>bonk</i> de la llengua catalana</div>
       <h1>Lletra<span>bonk</span> <sup>2</sup></h1>
       <p class="lead">Venç tres caps per capítol, travessa el portal i fes créixer el teu autor sense límit. Però vigila: cada objecte que reculls pot cuidar la llengua o malmetre-la.</p>
       <div class="col" style="max-width:340px">
@@ -197,10 +200,11 @@ ul.help li{margin:3px 0}
 <!-- CRÈDITS -->
 <div class="screen" id="sCredits"><div class="panel" style="max-width:760px">
   <h2>Crèdits i llicència</h2>
-  <p><b>Lletrabonk</b> · versió alfa 0.1.0</p>
+  <p><b>Lletrabonk</b> · versió 0.2.0 en desenvolupament</p>
   <div class="stat"><span>Creació, concepte i direcció</span><b>Joan González Sastre</b></div>
   <div class="stat"><span>Perfil i codi font</span><b><a href="https://github.com/Filojoan/lletrabonk" target="_blank" rel="noopener">github.com/Filojoan/lletrabonk</a></b></div>
   <div class="stat"><span>Programació</span><b>Amb l'assistència de Claude (Anthropic), sota la direcció de l'autor</b></div>
+  <div class="stat"><span>Retrats i sprites</span><b>Direcció artística de Joan González Sastre, generats amb Nano Banana 3 (Google)</b></div>
   <div class="stat"><span>Tipografies</span><b>Les del sistema; el joc no inclou tipografies de tercers</b></div>
   <p class="small" style="margin-top:12px">Els autors de la literatura catalana que hi apareixen són un homenatge. Cap institució ni hereu no està vinculat amb aquest joc.</p>
   <h3 style="margin-top:14px">Llicència</h3>
@@ -234,7 +238,7 @@ ul.help li{margin:3px 0}
 <!-- FI -->
 <div class="screen dim" id="sOver"><div class="panel" style="max-width:640px">
   <h2 id="overTitle">Fi de la partida</h2>
-  <p class="small" id="overSub"></p>
+  <img id="overPic" alt="" hidden><p class="small" id="overSub"></p>
   <div id="overStats"></div>
   <div class="row" style="margin-top:18px"><button class="btn go" id="bAgain">Torna-hi</button><button class="btn" data-go="sShop">Biblioteca</button><button class="btn" data-go="sMenu">Menú</button></div>
 </div></div>
@@ -298,6 +302,15 @@ const CHARS=[
   {id:'salva',name:'Maria Antònia Salvà',tag:'La veu del camp',ini:'MS',color:'#8a3bd1',weapon:'rima',hp:100,cost:1800,bonus:{dur:.15,xp:.10},passive:"+15% de durada, +10% d'experiència",ult:'Espigues en flor'},
   {id:'catala',name:'Víctor Català',tag:'La de Solitud',ini:'VC',color:'#9c4a12',weapon:'apos',hp:100,cost:2300,bonus:{crit:.08},passive:'+8% de crític',ult:'Solitud'}
 ];
+
+// ================= ART DELS AUTORS =================
+// Fulls de 8 fotogrames en una fila: 0-3 caminar, 4-5 repòs, 6 cop rebut, 7 atac especial.
+// fw/fh: mida del fotograma en píxels; body: alçada del cos (sense els efectes de l'atac especial); cx: centre del cos (0-1).
+const SPRITES={"fabra":{"fw":105,"fh":125,"body":112,"frames":8,"cx":0.488},"llull":{"fw":120,"fh":118,"body":112,"frames":8,"cx":0.472},"tirant":{"fw":121,"fh":114,"body":112,"frames":8,"cx":0.432},"rodoreda":{"fw":132,"fh":126,"body":112,"frames":8,"cx":0.461}};
+const PORTRAITS={fabra:'assets/retrats/fabra.webp',llull:'assets/retrats/llull.webp',tirant:'assets/retrats/tirant.webp',rodoreda:'assets/retrats/rodoreda.webp'};
+const ART={};
+for(const id in SPRITES){const img=new Image();ART[id]={img,ok:false};img.onload=()=>{ART[id].ok=true;};img.onerror=()=>{ART[id].ok=false;};img.src='assets/sprites/'+id+'.png';}
+for(const id in PORTRAITS){if(!ART[id])ART[id]={ok:false};const im=new Image();im.onerror=()=>{ART[id].por=false;};im.src=PORTRAITS[id];}
 
 const SHOP=[
   {id:'vida',name:'Pell de pergamí',fx:l=>`+${l*10} de vida màxima`,base:20,g:1.45},
@@ -758,7 +771,7 @@ function bossDown(e){
 function hurtPlayer(dmg){
   const p=G.p;if(p.inv>0||p.hp<=0)return;
   if(Math.random()<Math.min(.6,p.evade)){p.inv=.3;addFloater(p.x,p.y-p.r-8,'esquivat!','#1f3fbf',15,.7,true);return;}
-  const d=Math.max(1,dmg-p.armor);p.hp-=d;p.inv=.6;G.shake=Math.min(12,G.shake+6);sfx('hurt');
+  const d=Math.max(1,dmg-p.armor);p.hp-=d;p.inv=.6;p.hurtT=.3;G.shake=Math.min(12,G.shake+6);sfx('hurt');
   addFloater(p.x,p.y-p.r-8,'-'+fmt(Math.max(1,d)),'#d8312b',16,.7);
 }
 
@@ -943,7 +956,7 @@ function nextChapter(){
 
 // ----- ultimate -----
 function tryUlt(){
-  if(G.ult<100||G.ultFx)return;G.ult=0;G.ultCount++;
+  if(G.ult<100||G.ultFx)return;G.ult=0;G.ultCount++;G.p.ultPose=.8;
   G.ultFx={x:G.p.x,y:G.p.y,r:0,max:Math.hypot(W,H)/ZOOM*.75,id:G.ultCount};G.p.inv=Math.max(G.p.inv,1);G.shake=14;sfx('ult');
   banner(G.char.ult.toUpperCase(),'',G.char.color,1.3);
 }
@@ -987,7 +1000,7 @@ function update(dt){
   const sp=playerSpeed();
   if(p.dashT>0){p.dashT-=dt;p.x+=p.dashDx*sp*3.4*dt;p.y+=p.dashDy*sp*3.4*dt;addPart(p.x,p.y,'#1f3fbf');}
   else{p.x+=mx*sp*dt;p.y+=my*sp*dt;}
-  p.inv=Math.max(0,p.inv-dt);
+  p.inv=Math.max(0,p.inv-dt);p.hurtT=Math.max(0,(p.hurtT||0)-dt);p.ultPose=Math.max(0,(p.ultPose||0)-dt);if(mx<-.1)p.flip=true;else if(mx>.1)p.flip=false;
   const regen=p.regen+(vitState()==='viva'?.5:0);
   if(regen>0)p.hp=Math.min(p.maxHp,p.hp+regen*dt);
   if(wantUlt){wantUlt=false;tryUlt();}
@@ -1097,6 +1110,7 @@ function gameOver(abandon){
   save.maxChapter=Math.max(save.maxChapter,G.chapter);
   const before=save.gloss.length;for(const w of G.disc)if(!save.gloss.includes(w))save.gloss.push(w);const newGloss=save.gloss.length-before;
   persist();
+  {const op=$('overPic');if(PORTRAITS[G.char.id]&&ART[G.char.id]&&ART[G.char.id].por!==false){op.src=PORTRAITS[G.char.id];op.alt='Retrat de '+G.char.name;op.hidden=false;}else op.hidden=true;}
   $('overTitle').textContent=abandon?'Partida abandonada':'T\'han corregit a tu';
   $('overSub').textContent=pick(QUIPS);
   const rows=[['Autor',esc(G.char.name)],['Capítol assolit',roman(G.chapter)+' · '+esc(chapterInfo(G.chapter).name)],['Portals travessats',G.portals],['Temps total',fmtTime(G.t)+(newBest?' · rècord!':'')],['Nivell',G.level],
@@ -1268,8 +1282,17 @@ function render(dt){
   for(const s of G.slashes){const k=s.t/s.dur;ctx.globalAlpha=1-k;ctx.strokeStyle='#b3261e';ctx.lineWidth=10*(1-k)+2;ctx.beginPath();
     ctx.arc(p.x,p.y,s.R*(.75+.25*k),s.a-s.arc/2,s.a+s.arc/2);ctx.stroke();ctx.lineWidth=2;ctx.strokeStyle='#1a1d2e';ctx.beginPath();ctx.arc(p.x,p.y,s.R*(.6+.3*k),s.a-s.arc/2*.8,s.a+s.arc/2*.8);ctx.stroke();ctx.globalAlpha=1;}
   // jugador
-  const blink=p.inv>0&&p.dashT<=0&&Math.floor(G.t*20)%2===0;
-  if(!blink){ctx.fillStyle='rgba(26,29,46,.18)';ctx.beginPath();ctx.ellipse(p.x,p.y+p.r*.9,p.r*.9,p.r*.35,0,0,TAU);ctx.fill();
+  const blink=p.inv>0&&p.dashT<=0&&!(p.ultPose>0)&&Math.floor(G.t*20)%2===0;
+  const art=ART[G.char.id],sp=SPRITES[G.char.id];
+  if(!blink&&art&&art.ok&&sp){
+    ctx.fillStyle='rgba(26,29,46,.18)';ctx.beginPath();ctx.ellipse(p.x,p.y+p.r*.9,p.r*1.1,p.r*.38,0,0,TAU);ctx.fill();
+    const fr=p.ultPose>0?7:(p.hurtT>0?6:(p.moving?Math.floor(G.t*9)%4:4+Math.floor(G.t*2)%2));
+    const BODY_H=58,k=BODY_H/sp.body,DH=sp.fh*k,DW=sp.fw*k,feet=p.y+p.r*.95;
+    ctx.save();ctx.translate(p.x,feet);if(p.flip)ctx.scale(-1,1);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+    ctx.drawImage(art.img,fr*sp.fw,0,sp.fw,sp.fh,-sp.cx*DW,-DH,DW,DH);ctx.restore();
+    const fx=p.x+Math.cos(p.face)*(p.r+16),fy=p.y+Math.sin(p.face)*(p.r+16);ctx.save();ctx.translate(fx,fy);ctx.rotate(p.face);ctx.fillStyle='rgba(26,29,46,.55)';ctx.beginPath();ctx.moveTo(6,0);ctx.lineTo(-4,-5);ctx.lineTo(-4,5);ctx.closePath();ctx.fill();ctx.restore();
+  }
+  else if(!blink){ctx.fillStyle='rgba(26,29,46,.18)';ctx.beginPath();ctx.ellipse(p.x,p.y+p.r*.9,p.r*.9,p.r*.35,0,0,TAU);ctx.fill();
     ctx.fillStyle=G.char.color;ctx.strokeStyle='#1a1d2e';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,TAU);ctx.fill();ctx.stroke();
     ctx.fillStyle='#fff';ctx.font=`18px ${HAND}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(G.char.ini,p.x,p.y+1);
     const fx=p.x+Math.cos(p.face)*(p.r+9),fy=p.y+Math.sin(p.face)*(p.r+9);ctx.save();ctx.translate(fx,fy);ctx.rotate(p.face);ctx.fillStyle='#1a1d2e';ctx.beginPath();ctx.moveTo(6,0);ctx.lineTo(-4,-5);ctx.lineTo(-4,5);ctx.closePath();ctx.fill();ctx.restore();}
@@ -1379,7 +1402,7 @@ function renderSelect(){
   $('selTinta').textContent=fmt(save.tinta);
   $('charCards').innerHTML=CHARS.map(c=>{const un=!!save.unlocked[c.id];const Wd=WEAPONS[c.weapon];
     return `<div class="card ${un?'':'locked'} ${c.id===selChar?'sel':''}" data-c="${c.id}" tabindex="0" role="button" aria-label="${esc(c.name)}">
-      <div class="pic" style="background:${un?c.color:'#9aa0b4'}">${c.ini}</div><h3>${esc(c.name)}</h3><div class="small">${esc(c.tag)}</div>
+      ${PORTRAITS[c.id]?`<img class="por" src="${PORTRAITS[c.id]}" alt="Retrat de ${esc(c.name)}">`:`<div class="pic" style="background:${un?c.color:'#9aa0b4'}">${c.ini}</div>`}<h3>${esc(c.name)}</h3><div class="small">${esc(c.tag)}</div>
       <div><b>Arma:</b> ${esc(Wd.name)}</div><div><b>Passiva:</b> ${esc(c.passive)}</div><div><b>Ultimate:</b> ${esc(c.ult)}</div>
       ${un?'':`<button class="btn" data-buy="${c.id}" ${save.tinta>=c.cost?'':'disabled'}>Desbloqueja · ${fmt(c.cost)} tinta</button>`}</div>`;}).join('');
   $('selInfo').textContent=`Les partides comencen al capítol I i avancen travessant portals. Rècord: capítol ${roman(save.maxChapter)}.`;
