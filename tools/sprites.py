@@ -5,8 +5,20 @@
   python tools/sprites.py full <imatge.png> <id> [--magenta]
       Processa un full de 4 x 2 fotogrames (fons transparent o, amb --magenta, fons #FF00FF)
       i desa assets/sprites/<id>.png. Escriu la línia que cal posar a SPRITES dins index.html.
+      Amb --salt, els fotogrames de caminar (1-4) conserven l'alçada relativa entre ells
+      (per a personatges que caminen a salts) i l'alçada del cos es mesura amb els fotogrames 5-7.
   python tools/sprites.py retrat <imatge.jpg> <id>
       Redueix un retrat a 384 x 384 i desa assets/retrats/<id>.webp.
+  python tools/sprites.py arma <imatge.png> <id> <amplada> [--graella CxF] [--sense-retall] [--separa-esquerra <amplada>]
+      Treu el fons magenta d'un sprite d'arma, el retalla i el desa a assets/armes/<id>.png.
+      <amplada> és l'amplada de cada fotograma al fitxer final (en general, el doble de la que
+      tindrà al joc; més si l'efecte creix amb el nivell).
+      --graella CxF: la imatge és un full de C columnes per F files; els fotogrames es llegeixen
+        per files (d'esquerra a dreta i de dalt a baix) i es desen en una sola fila. Tots es
+        retallen amb la mateixa caixa perquè no es moguin.
+      --sense-retall: conserva cada cel·la sencera (per exemple, el llamp, que ha de tocar les vores).
+      --separa-esquerra <amplada>: treu de tots els fotogrames l'objecte de l'esquerra del primer
+        (el ventall de Veles e vents) i el desa a part com a <id>-objecte.png.
 
 Requereix: pip install pillow numpy scipy
 """
@@ -41,7 +53,7 @@ def treu_magenta(img):
     return Image.fromarray(np.dstack([np.clip(out, 0, 255).astype(np.uint8), al]))
 
 
-def full(ruta, ident, magenta):
+def full(ruta, ident, magenta, salt=False):
     img = Image.open(ruta)
     img = treu_magenta(img) if magenta else img.convert('RGBA')
     a = np.array(img)
@@ -58,9 +70,10 @@ def full(ruta, ident, magenta):
         if xs.min() == 0 or ys.min() == 0 or xs.max() == cw - 1 or ys.max() == ch - 1:
             print(f'Avís: el fotograma {i + 1} toca la vora de la seva cel·la.')
     base = max(b[3] for b in caixes)
+    terra_salt = max(b[3] for b in caixes[:4])
     alineats = []
-    for c, b in zip(cel, caixes):
-        dy = base - b[3]
+    for i, (c, b) in enumerate(zip(cel, caixes)):
+        dy = base - (terra_salt if salt and i < 4 else b[3])
         n = np.zeros_like(c)
         if dy > 0:
             n[dy:] = c[:-dy]
@@ -69,7 +82,7 @@ def full(ruta, ident, magenta):
         alineats.append(n)
     x0 = min(b[0] for b in caixes); x1 = max(b[2] for b in caixes)
     dalt = min(np.nonzero(s[..., 3] > 0)[0].min() for s in alineats)
-    dalt7 = min(np.nonzero(s[..., 3] > 0)[0].min() for s in alineats[:7])
+    dalt7 = min(np.nonzero(s[..., 3] > 0)[0].min() for s in (alineats[4:7] if salt else alineats[:7]))
     m = 4
     retalls = [Image.fromarray(s[max(0, dalt - m):base + 1, max(0, x0 - m):x1 + m + 1]) for s in alineats]
     w0, h0 = retalls[0].size
@@ -87,6 +100,56 @@ def full(ruta, ident, magenta):
     print('Afegeix a SPRITES:', json.dumps({ident: {'fw': fw, 'fh': fh, 'body': BODY, 'frames': 8, 'cx': round(cx, 3)}}, separators=(',', ':'))[1:-1])
 
 
+def arma(ruta, ident, amplada, cols=1, files=1, retall=True, separa=0):
+    img = np.array(treu_magenta(Image.open(ruta)))
+    H, W = img.shape[:2]
+    cw, ch = W // cols, H // files
+    cel = [img[r * ch:(r + 1) * ch, c * cw:(c + 1) * cw].copy() for r in range(files) for c in range(cols)]
+    desti_dir = os.path.join(ARREL, 'assets', 'armes')
+    os.makedirs(desti_dir, exist_ok=True)
+    if separa:
+        lab, n = ndimage.label(cel[0][..., 3] > 0)
+        mides = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
+        grans = [k + 1 for k in range(n) if mides[k] > 0.002 * cw * ch]
+        esq = min(grans, key=lambda k: np.nonzero(lab == k)[1].min())
+        ys, xs = np.nonzero(lab == esq)
+        caixa = (xs.min(), ys.min(), xs.max(), ys.max())
+        obj = cel[0][caixa[1]:caixa[3] + 1, caixa[0]:caixa[2] + 1].copy()
+        obj[lab[caixa[1]:caixa[3] + 1, caixa[0]:caixa[2] + 1] != esq] = 0
+        o = Image.fromarray(obj)
+        oh = round(o.size[1] * separa / o.size[0])
+        o.resize((separa, oh), Image.LANCZOS).save(os.path.join(desti_dir, ident + '-objecte.png'), optimize=True)
+        print(f'Objecte separat: caixa a la cel·la {caixa}; desat {ident}-objecte.png ({separa} x {oh} px)')
+        for c in cel:
+            lb, m = ndimage.label(c[..., 3] > 0)
+            for k in range(1, m + 1):
+                yy, xx = np.nonzero(lb == k)
+                if caixa[0] <= xx.mean() <= caixa[2] and caixa[1] <= yy.mean() <= caixa[3]:
+                    c[lb == k] = 0
+    if retall:
+        caixes = []
+        for i, c in enumerate(cel):
+            ys, xs = np.nonzero(c[..., 3] > 0)
+            if not len(xs):
+                sys.exit(f'El fotograma {i + 1} és buit.')
+            caixes.append((xs.min(), ys.min(), xs.max(), ys.max()))
+            if xs.min() == 0 or ys.min() == 0 or xs.max() == cw - 1 or ys.max() == ch - 1:
+                print(f'Avís: el fotograma {i + 1} toca la vora de la seva cel·la.')
+        x0 = max(0, min(b[0] for b in caixes) - 2); y0 = max(0, min(b[1] for b in caixes) - 2)
+        x1 = min(cw, max(b[2] for b in caixes) + 3); y1 = min(ch, max(b[3] for b in caixes) + 3)
+    else:
+        x0, y0, x1, y1 = 0, 0, cw, ch
+    print(f'Caixa de retall dins la cel·la: x {x0}-{x1}, y {y0}-{y1} (cel·la {cw} x {ch})')
+    w = amplada
+    h = round((y1 - y0) * w / (x1 - x0))
+    sortida = Image.new('RGBA', (w * len(cel), h))
+    for i, c in enumerate(cel):
+        sortida.paste(Image.fromarray(c[y0:y1, x0:x1]).resize((w, h), Image.LANCZOS), (i * w, 0))
+    desti = os.path.join(desti_dir, ident + '.png')
+    sortida.save(desti, optimize=True)
+    print('Desat', desti, f'({len(cel)} fotogrames de {w} x {h} px)')
+
+
 def retrat(ruta, ident):
     os.makedirs(os.path.join(ARREL, 'assets', 'retrats'), exist_ok=True)
     desti = os.path.join(ARREL, 'assets', 'retrats', ident + '.webp')
@@ -95,9 +158,15 @@ def retrat(ruta, ident):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) < 4 or sys.argv[1] not in ('full', 'retrat'):
+    if len(sys.argv) < 4 or sys.argv[1] not in ('full', 'retrat', 'arma') or (sys.argv[1] == 'arma' and len(sys.argv) < 5):
         sys.exit(__doc__)
     if sys.argv[1] == 'full':
-        full(sys.argv[2], sys.argv[3], '--magenta' in sys.argv)
+        full(sys.argv[2], sys.argv[3], '--magenta' in sys.argv, '--salt' in sys.argv)
+    elif sys.argv[1] == 'arma':
+        cols = files = 1
+        if '--graella' in sys.argv:
+            cols, files = (int(v) for v in sys.argv[sys.argv.index('--graella') + 1].lower().split('x'))
+        separa = int(sys.argv[sys.argv.index('--separa-esquerra') + 1]) if '--separa-esquerra' in sys.argv else 0
+        arma(sys.argv[2], sys.argv[3], int(sys.argv[4]), cols, files, '--sense-retall' not in sys.argv, separa)
     else:
         retrat(sys.argv[2], sys.argv[3])

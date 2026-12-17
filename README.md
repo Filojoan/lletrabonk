@@ -1,13 +1,18 @@
 # Lletrabonk
 
 **Un joc de supervivència per onades sobre la llengua catalana.**
-Versió alfa 0.1.0 · © 2026 Joan González Sastre · [github.com/Filojoan](https://github.com/Filojoan)
+Versió 0.2.0 en desenvolupament (darrera versió publicada: 0.1.0-alpha) · © 2026 Joan González Sastre · [github.com/Filojoan](https://github.com/Filojoan)
 
-Els barbarismes, les faltes, els calcs i els anglicismes envaeixen la llibreta. Tries un autor de la literatura catalana, les armes ataquen soles i tu et mous, recols lletres i tries millores. Cada capítol té tres caps; quan cau el gran cap s'obre un portal al capítol següent. Pel camí, cada objecte que trobes pot cuidar la llengua o malmetre-la.
+Els barbarismes, les faltes, els calcs i els anglicismes envaeixen la llibreta. Tries un autor de la literatura catalana, les armes ataquen soles i tu et mous, reculls lletres i tries millores. Cada capítol té tres caps; quan cau el gran cap s'obre un portal al capítol següent. Pel camí, cada objecte que trobes pot cuidar la llengua o malmetre-la.
 
 ## Com s'hi juga
 
-No cal instal·lar res ni connexió a internet. Baixa `index.html` i obre'l amb un navegador modern (Chrome, Firefox, Safari o Edge).
+No cal instal·lar res ni connexió a internet.
+
+1. Baixa el joc sencer: a GitHub, botó verd **Code** → **Download ZIP**, i descomprimeix-lo.
+2. Obre `index.html` amb un navegador modern (Chrome, Firefox, Safari o Edge).
+
+El fitxer `index.html` ha d'estar al costat de la carpeta `assets/`, que conté els retrats i els sprites dels autors. Si obres `index.html` tot sol, el joc funciona igualment, però els autors es dibuixen com un cercle amb les inicials.
 
 | Acció | Teclat | Pantalla tàctil |
 |---|---|---|
@@ -26,6 +31,8 @@ No cal instal·lar res ni connexió a internet. Baixa `index.html` i obre'l amb 
 - **9 autors**, **12 armes** (fins al nivell 10), **16 toms** (fins a 10 vegades) i **6 caps del folklore català** amb patrons propis i segona fase.
 - **115 errors** en 10 categories (barbarismes, accents, dièresi, dobles consonants, guionets, B/V, anglicismes, mots francesos i italians, calcs), cadascuna amb un comportament propi.
 - **Pacte amb el Follet**: tres toms a canvi d'un espai d'arma.
+- **Retrats i sprites animats** de Pompeu Fabra, Ramon Llull, Tirant lo Blanc, Mercè Rodoreda, Jacint Verdaguer i Ausiàs March, i retrat de Miquel Costa i Llobera. Els autors sense sprite encara es dibuixen com un cercle amb les inicials.
+- **Sprites de les armes** dissenyats per l'autor: onze de les dotze armes ja tenen dibuix propi en pixel art (el Guionet, de moment, es dibuixa amb una forma simple).
 - **Progrés permanent**: Biblioteca de millores sense límit, glossari de correccions i desament al navegador amb codi d'exportació.
 
 ## Estat
@@ -36,7 +43,9 @@ No cal instal·lar res ni connexió a internet. Baixa `index.html` i obre'l amb 
 
 Concepte, disseny del joc i direcció: **Joan González Sastre**. La programació s'ha fet amb l'assistència de Claude (Anthropic), sota la direcció de l'autor. El registre de les decisions de disseny és a [`docs/disseny.md`](docs/disseny.md).
 
-El joc no inclou tipografies, imatges ni sons de tercers: fa servir les tipografies del sistema i els sons es generen al moment.
+Els retrats i els sprites dels autors i de les armes s'han generat amb Nano Banana 3 (Google), amb direcció artística de l'autor. El registre de cada imatge és a [`assets/README.md`](assets/README.md).
+
+El joc no inclou tipografies ni sons de tercers: fa servir les tipografies del sistema i els sons es generen al moment.
 
 Els autors de la literatura catalana que hi apareixen són un homenatge; cap institució ni hereu no està vinculat amb aquest projecte.
 

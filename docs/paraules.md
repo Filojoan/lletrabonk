@@ -1,12 +1,11 @@
 # Paraules del joc
 
-Llista de tots els errors que apareixen com a enemics, amb la forma correcta que es mostra quan es corregeixen. Generada a partir de index.html (versió 0.2.0-dev). **Pendent de revisió de l'autor.**
-
-Per corregir-ne una, cal canviar-la a la llista ETYPES de index.html.
+Llista de tots els errors que apareixen com a enemics, amb la forma correcta que es mostra quan es corregeixen.
+Generada automàticament amb `node tools/paraules.js` a partir de `index.html`. No l'editis a mà: canvia la llista `ETYPES` i torna a executar l'eina.
 
 ## Barbarisme castellà
 
-Comportament: et persegueix.
+Clau: `barb` · Comportament: et persegueix.
 
 | Error | Forma correcta |
 |---|---|
@@ -34,7 +33,7 @@ Comportament: et persegueix.
 
 ## Falta d'accent
 
-Comportament: ràpid i fràgil.
+Clau: `falta` · Comportament: ràpid i fràgil.
 
 | Error | Forma correcta |
 |---|---|
@@ -56,7 +55,7 @@ Comportament: ràpid i fràgil.
 
 ## Calc del castellà
 
-Comportament: lent i resistent.
+Clau: `calc` · Comportament: lent i resistent.
 
 | Error | Forma correcta |
 |---|---|
@@ -71,7 +70,7 @@ Comportament: lent i resistent.
 
 ## Dobles consonants i ela geminada
 
-Comportament: es duplica una vegada.
+Clau: `doble` · Comportament: es duplica una vegada.
 
 | Error | Forma correcta |
 |---|---|
@@ -93,7 +92,7 @@ Comportament: es duplica una vegada.
 
 ## Anglicisme
 
-Comportament: dispara de lluny.
+Clau: `angl` · Comportament: dispara de lluny.
 
 | Error | Forma correcta |
 |---|---|
@@ -111,7 +110,7 @@ Comportament: dispara de lluny.
 
 ## Falta de dièresi
 
-Comportament: avança en zigzag.
+Clau: `dier` · Comportament: avança en zigzag.
 
 | Error | Forma correcta |
 |---|---|
@@ -128,7 +127,7 @@ Comportament: avança en zigzag.
 
 ## Guionet de més o de menys
 
-Comportament: fa envestides en línia recta.
+Clau: `guio` · Comportament: fa envestides en línia recta.
 
 | Error | Forma correcta |
 |---|---|
@@ -144,7 +143,7 @@ Comportament: fa envestides en línia recta.
 
 ## Confusió entre B i V
 
-Comportament: en morir es parteix en una b i una v.
+Clau: `bv` · Comportament: en morir es parteix en una b i una v.
 
 | Error | Forma correcta |
 |---|---|
@@ -160,7 +159,7 @@ Comportament: en morir es parteix en una b i una v.
 
 ## Mot francès sense adaptar
 
-Comportament: només rep la meitat del dany.
+Clau: `gal` · Comportament: només rep la meitat del dany.
 
 | Error | Forma correcta |
 |---|---|
@@ -176,7 +175,7 @@ Comportament: només rep la meitat del dany.
 
 ## Mot italià sense adaptar
 
-Comportament: t'encercla i s'hi abalança.
+Clau: `ital` · Comportament: t'encercla i s'hi abalança.
 
 | Error | Forma correcta |
 |---|---|

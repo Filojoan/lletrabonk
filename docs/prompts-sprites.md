@@ -10,7 +10,7 @@ Cada autor tindrà dues peces:
 | **Retrat** | Carta de selecció, pantalla final, crèdits | Il·lustració de tinta i aquarel·la, quadrada (1:1) |
 | **Sprite** | Camp de joc (substitueix el cercle amb inicials) | Animal en pixel art, full de 8 fotogrames (4 × 2) |
 
-El retrat de **Pompeu Fabra ja està fet** (`pompeu-fabra-retrat.jpeg`) i és la referència d'estil de tots els altres.
+El retrat de **Pompeu Fabra ja està fet** (original: `assets/originals/fabra-retrat.jpg`; versió del joc: `assets/retrats/fabra.webp`) i és la referència d'estil de tots els altres.
 
 Els prompts són en anglès perquè el model segueix amb més precisió les especificacions tècniques (graella, píxels, fons). Es poden enganxar tal com estan.
 
@@ -24,7 +24,7 @@ Els prompts són en anglès perquè el model segueix amb més precisió les espe
 2. Puja el retrat de Fabra. Al prompt és la **Image 1** (només referència d'estil).
 3. Enganxa el prompt de retrat de l'autor.
 4. Si cal retocar, demana **un sol canvi per torn** («make the beard shorter, keep everything else identical»).
-5. Desa com a `assets/retrats/<id>.png`.
+5. Desa la imatge tal com surt de l'eina a `assets/originals/<id>-retrat.jpg` (o `.png`). La versió reduïda que fa servir el joc, `assets/retrats/<id>.webp`, la crea `tools/sprites.py` (vegeu `assets/README.md`).
 
 ### Sprites (9 autors)
 
@@ -32,7 +32,7 @@ Fes-los en **tres torns** dins la mateixa conversa:
 
 1. **Sprite mestre.** Enganxa el prompt «Sprite mestre» de l'autor. Repeteix fins que t'agradi: aquest dibuix fixa el disseny.
 2. **Full de fotogrames.** Enganxa el prompt «Full de fotogrames» (el mestre de la resposta anterior és la Image 1).
-3. **Fons transparent.** Escriu: `Make the background transparent. Keep every sprite pixel exactly as it is.` Desa el PNG com a `assets/sprites/<id>.png`.
+3. **Fons transparent.** Escriu: `Make the background transparent. Keep every sprite pixel exactly as it is.` Desa el PNG tal com surt a `assets/originals/<id>-fotogrames.png`. El full final del joc, `assets/sprites/<id>.png`, el crea `tools/sprites.py`.
 
 Fes **Fabra primer**. Quan el tinguis, passa-me'l i el provo dins el joc abans de fer els altres vuit: així comprovem mida, llegibilitat i animació amb un sol personatge.
 
@@ -388,7 +388,8 @@ i puja el retrat de l'autor com a Image 3.
 
 ```
 assets/
-  retrats/   fabra.png  llull.png  tirant.png  rodoreda.png  verdaguer.png
-             march.png  costa.png  salva.png   catala.png
-  sprites/   (els mateixos noms, un full de 4 × 2 fotogrames per autor)
+  originals/ fabra-retrat.jpg  fabra-fotogrames.png  …   (tal com surten de Nano Banana 3)
+  retrats/   fabra.webp  llull.webp  tirant.webp  rodoreda.webp  verdaguer.webp
+             march.webp  costa.webp  salva.webp   catala.webp
+  sprites/   fabra.png  llull.png  …   (un full d'una fila de 8 fotogrames per autor)
 ```

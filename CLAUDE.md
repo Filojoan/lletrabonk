@@ -1,0 +1,333 @@
+# CLAUDE.md · Lletrabonk
+
+Guia per a Claude Code. Llegeix-la sencera abans de tocar res. Recull les regles, els límits i les decisions establertes amb l'autor fins a la versió **0.2.0-dev** (16 de desembre de 2026).
+
+---
+
+## 1. Què és el projecte
+
+**Lletrabonk** és un joc de supervivència per onades (gènere *bonk* o *survivors-like*, a l'estil de Megabonk o PokeBonk) sobre la llengua i la literatura catalanes. El jugador tria un autor de la literatura catalana, es mou per una llibreta infinita i les armes ataquen soles uns enemics que són **errors lingüístics** (barbarismes, faltes, calcs, anglicismes…). Quan en mata un, apareix la forma correcta i s'apunta al glossari.
+
+- **Autor i titular dels drets:** Joan González Sastre ([github.com/Filojoan](https://github.com/Filojoan)). Repositori: `github.com/Filojoan/lletrabonk`.
+- **L'autor és filòleg, no programador.** Explica-li les coses en català planer, sense jerga innecessària. Quan calgui que faci alguna cosa (Git, GitHub, provar el joc), dona-li els passos concrets.
+- **Llicència:** PolyForm Noncommercial 1.0.0 (`LICENSE.md`). Ús no comercial lliure; l'ús comercial requereix permís de l'autor.
+- **Versió publicada:** `0.1.0-alpha` (a GitHub des del 16-12-2026). **Versió en curs:** `0.2.0-dev`.
+
+---
+
+## 2. Regles d'autoria (obligatòries)
+
+Aquestes regles són la base de la protecció de l'obra. No les saltis mai.
+
+1. **Les idees de disseny de l'autor són seves.** Quan l'autor proposi una idea, regla o canvi de joc, registra-la a `docs/disseny.md` **amb data i copiant literalment les seves paraules** (entre cometes o en llista), i amb la declaració que són idees pròpies sense intervenció de cap IA si ell ho diu així.
+2. **Separa sempre el que decideix l'autor del que decideix Claude.** Quan programis una idea de l'autor i hagis de prendre decisions concretes (xifres, comportaments, ordre, colors…), escriu-les en un apartat a part titulat «Com s'ha programat» o similar, indicant que són decisions de programació de Claude pendents de revisió de l'autor.
+3. **No atribueixis a l'autor el que no ha fet, ni a Claude el que és de l'autor.** Exemple real: els animals dels sprites es van concretar en converses entre l'autor i Claude a partir de referències literàries conegudes, i l'autor els va aprovar. No escriguis «elecció de l'autor» ni «idea de Claude»: escriu el que va passar.
+4. **Registre d'imatges:** cada imatge nova s'anota a la taula de `assets/README.md` (fitxer, eina, data, feina de l'autor i processament). Fins ara, l'autor ha generat cada imatge amb **Nano Banana 3** (Gemini) unes 3 vegades i n'ha triat la que li agradava. Si fa retocs a mà, s'anoten a l'apartat «Retocs fets a mà». Les imatges originals, tal com surten de l'eina, es guarden a `assets/originals/`.
+5. **Transparència sobre la IA:** els crèdits del joc i el README diuen que la programació es fa amb l'assistència de Claude (Anthropic) sota la direcció de l'autor, i que els gràfics es generen amb Nano Banana 3 amb direcció artística de l'autor. Mantén-ho.
+6. **Contingut de tercers:** no incloguis textos d'obres amb drets vigents (per exemple, Rodoreda va morir el 1983: només referències breus com «Coloms de la plaça»), ni personatges, logotips o noms de marques d'altres (cap referència a Pokémon ni a PokeBonk). Els noms d'autors històrics i els títols d'obres de domini públic («Veles e vents») es poden fer servir com a homenatge.
+7. **Diccionari de l'IEC (DIEC2):** es pot consultar com qualsevol lector, però el seu avís legal prohibeix extreure'n contingut o fer-ne «tractament informàtic» sense autorització escrita de l'IEC. No en facis buidatges ni eines que en descarreguin dades si l'autor no té aquesta autorització.
+
+---
+
+## 3. Regles tècniques del projecte
+
+- **Un sol fitxer de joc:** tot el joc és `index.html` (HTML + CSS + JavaScript en línia). No hi ha cap pas de compilació, ni npm, ni frameworks, ni dependències externes. **No n'afegeixis** sense que l'autor ho demani.
+- **Ha de funcionar sense servidor ni connexió**, obrint `index.html` amb doble clic (`file://`) en Chrome, Firefox, Safari o Edge, i també a GitHub Pages. Res de `fetch` a internet ni classificacions en línia.
+- **Tipografies del sistema** (decisió de l'autor per no dependre de cap tipografia de tercers): la manuscrita és `"Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS",cursive` (constant `HAND` i variable CSS `--hand`) i la de text, `system-ui`. No carreguis Google Fonts ni cap altra tipografia externa.
+- **Imatges:** es carreguen per ruta relativa des de `assets/`. Si una imatge no carrega, el joc ha de continuar funcionant (l'autor sense sprite es dibuixa com un cercle amb inicials).
+- **Idioma:** tots els textos del joc, del codi (comentaris) i de la documentació són en **català normatiu**. La norma de referència és la de l'**Institut d'Estudis Catalans** (ortografia, gramàtica i DIEC2); l'AVL no s'hi té en compte (decisió de l'autor, 17-12-2026). Revisa ortografia i concordances (és un joc sobre la llengua: un error al joc és especialment greu). Quan citis literalment l'autor a `docs/disseny.md`, respecta la seva forma (és balear: «tenguis», «derrotam»… no ho «corregeixis»).
+- **Avís de copyright:** la capçalera de `index.html` i la pantalla de Crèdits porten «© 2026 Joan González Sastre» i la llicència. No les treguis.
+- **Desament:** `localStorage` amb la clau `lletrabonk_v2` (si no existeix, es migra de `lletrabonk_v1`). Tota lectura passa per `sanitize()`. Si afegeixes camps al desament, afegeix-los a `defaultSave()` i a `sanitize()` perquè els desaments antics continuïn carregant. **No canviïs la clau** sense un pla de migració.
+- **Ganxo de proves:** `window.__lb` exposa l'estat i funcions útils per depurar des de la consola (`__lb.start('fabra')`, `__lb.G`, `__lb.spawnEnemy(...)`, `__lb.makeBoss(...)`, `__lb.PERF`…). És inofensiu; mantén-lo actualitzat si canvies noms.
+
+---
+
+## 4. Estructura del repositori
+
+```
+index.html              El joc sencer
+README.md               Presentació pública (català)
+CHANGELOG.md            Registre de canvis per versió
+LICENSE.md              PolyForm Noncommercial 1.0.0 amb l'avís obligatori a nom de l'autor
+CLAUDE.md               Aquest document
+docs/disseny.md         Registre de decisions de disseny de l'autor (amb dates i cites literals)
+docs/paraules.md        Llista de paraules del joc (generada; no l'editis a mà)
+docs/prompts-sprites.md Guia de prompts de Nano Banana 3 per als retrats i sprites dels autors
+docs/llista-sprites.md  Inventari d'atacs, portal i objectes que l'autor vol redibuixar en pixel art
+docs/prompts-armes.md   Prompts de Nano Banana 3 per als sprites de les 12 armes (disseny de l'autor)
+assets/README.md        Registre d'autoria i procés de cada imatge
+assets/originals/       Imatges tal com surten de Nano Banana 3
+assets/retrats/<id>.webp   Retrats 384×384 per a les cartes de selecció i la pantalla final
+assets/sprites/<id>.png    Fulls de 8 fotogrames per al camp de joc
+assets/armes/<clau>.png    Sprites de les armes (totes menys el Guionet), carregats a `WEAPON_ART`/`WART` i dibuixats amb `wdraw`
+tools/sprites.py        Processa fulls de fotogrames, retrats i sprites d'arma (Python: pillow, numpy, scipy)
+tools/paraules.js       Regenera docs/paraules.md i comprova la llista (Node)
+```
+
+---
+
+## 5. Regles de joc establertes
+
+### 5.1 Estructura de la partida (decisions de l'autor, 16-12-2026)
+
+- **Capítols de 6 minuts** (`CH_TIME=360`), amb **3 caps** a 1:30, 3:20 i 5:00 (`BOSS_AT=[90,200,300]`). El tercer és el **gran cap**.
+- Quan cau el gran cap s'obre un **portal**. El jugador hi pot entrar **quan vulgui**; en entrar, tria entre passar al capítol següent o quedar-se.
+- Si el rellotge arriba a zero sense haver vençut el gran cap, el gran cap continua (s'enfureix) i el portal no s'obre fins que cau.
+- **Temps afegit:** quan s'acaba el rellotge, els enemics creixen de manera exponencial, però l'experiència i la tinta també. Quedar-s'hi és una aposta.
+- En passar el portal **es conserva tot**: nivell, armes, toms i vitalitat. Es recupera un 50% de la vida i l'experiència de les lletres que quedaven a terra.
+- Les partides **sempre comencen al capítol I**. El capítol més alt queda com a rècord.
+- Els capítols són infinits: segueixen les èpoques de la literatura (`ERES`) i, després de la desena, tornen a començar com a «reedició II, III…».
+
+### 5.2 Límits (decisions de l'autor, 16-12-2026)
+
+| Element | Límit | Constant |
+|---|---|---|
+| Nivell de cada arma | **10** | `WEAPON_MAX` |
+| Vegades que es pot acumular cada tom | **10** (Còpies i Rebot: 3) | `TOME_MAX`, `T.max` |
+| Vegades que es pot acceptar cada tracte del mapa amb beneficis acumulables | 10 | `DEAL_MAX` |
+| Espais d'arma | 6 d'inici, fins a 9 amb el Follet | `BASE_SLOTS`, `MAX_SLOTS`, `G.maxW` |
+
+- Quan no queda res per millorar, les cartes de nivell, els cofres, l'Ateneu i el Mestre donen una **recompensa a l'atzar** (decisió de l'autor): vida (+30%), tinta o vitalitat (+5). Són les `FILLERS`.
+- Les millores permanents de la **Biblioteca** (tenda entre partides) **no tenen límit**; cada nivell costa més (`shopCost`).
+
+### 5.3 Pacte amb el Follet (idea de l'autor, 16-12-2026)
+
+- Objecte del mapa (`OBJS.follet`, color daurat). Apareix només si el jugador té **almenys 3 toms diferents** i menys de 9 espais d'arma.
+- El jugador entrega **3 toms diferents**; cadascun perd un nivell (l'efecte es desfà de veritat amb `removeTome`). A canvi guanya **un espai d'arma** i el Follet deixa al mapa una arma que encara no té (`OBJS.armanova`).
+- Si el jugador diu «Ara no», el Follet espera uns segons abans de tornar-ho a proposar.
+
+### 5.4 Dificultat (idees de l'autor; xifres decidides per Claude)
+
+- **Més enemics en pantalla:** límit adaptatiu (`PERF`). Comença a 340 a l'ordinador i 240 al mòbil; puja de 40 en 40 mentre el temps de càlcul per fotograma sigui inferior a 7 ms, fins a 650 (ordinador) o 420 (mòbil); baixa de 50 en 50 si supera els 12 ms. Amb més de 650 la pantalla esdevé il·legible.
+- **Enemics més resistents segons el nivell del jugador:** `levelMul = 1 + 0,035·(nivell−1) + 0,0006·(nivell−1)²` (×1,9 al nivell 20; ×6,3 al nivell 70). També: +2% d'aparicions i +1% de dany per nivell.
+- Escalat per capítol: vida ×3,2 i dany ×1,6 per capítol; dins el capítol, vida ×(1 + temps/110) i dany ×(1 + temps/200). Tinta ×1,35 per capítol.
+- Temps afegit: vida ×1,5 i dany ×1,3 cada 20 s; aparicions ×1,4 cada 15 s; un enemic d'elit cada 10 s; experiència i tinta ×(1 + temps afegit/30).
+- Enemics d'elit (cada 45 s): ×10 vida, ×1,5 dany, ×15 experiència, vora daurada, deixen un cofre.
+
+### 5.5 Vitalitat de la llengua (idea de l'autor: «el jugador ha de sentir que pot beneficiar la llengua o malmetre-la»)
+
+- Barra de 0 a 100 que comença a 50 (+3 per nivell de la millora «Escola de llengua»).
+- **Llengua viva (≥70):** +15% d'experiència, més raresa a les cartes, +0,5 de vida/s.
+- **Estable (30–69):** sense efectes.
+- **Llengua malmesa (<30):** aparicions ×1,4 i vida dels enemics ×1,25. **En perill (≤10):** ×1,8 i ×1,5. Per sota de 40, el full s'omple de taques de tinta.
+- La tinta final es multiplica per `0,7 + vitalitat/100·0,8` (entre ×0,7 i ×1,5).
+- Completar una paraula objectiu: +2. Rebutjar un tracte dolent: +3.
+
+### 5.6 Objectes del mapa
+
+Apareixen cada 16 s/(1 + Fortuna), com a màxim 6 alhora. Els verds s'activen en tocar-los; els morats obren una decisió (acceptar el tracte o rebutjar-lo i corregir-lo).
+
+| Clau | Nom | Tipus | Vitalitat | Efecte |
+|---|---|---|---|---|
+| `dicc` | Diccionari obert | bo | +3 | Tria 1 tom entre 3 (rar o millor) |
+| `ateneu` | Ateneu popular | bo | +8 | Cal quedar-s'hi 5 s; millora una arma i cura un 30% |
+| `rosa` | Rosa i llibre | bo | +4 | Atreu totes les lletres i cura un 20% |
+| `mestre` | Mestre d'escola | bo | +5 | Duplica un tom (si no és al màxim) |
+| `retol` | Rètol per corregir | bo | +6 | Corregeix una paraula (va al glossari) i dona experiència |
+| `font` | Font del Canigó | bo | +3 | Cura tota la vida |
+| `traductor` | Traductor automàtic | dolent | −12 | +35% de dany; els enemics deixen un 20% menys de lletres |
+| `calcs` | Cofre de calcs | dolent | −10 | Tom llegendari; enemics un 15% més ràpids |
+| `publi` | Publicitat amb faltes | dolent | −8 | Tinta immediata |
+| `altaveu` | Altaveu d'anglicismes | dolent | −10 | +1 projectil; molts més anglicismes |
+| `pacte` | Pacte del barbarisme | dolent | −20 | Cura total i 3 nivells de cop |
+| `follet` | Pacte amb el Follet | neutre | 0 | Vegeu 5.3 |
+| `armanova` | Arma del Follet | — | 0 | Només apareix després del pacte |
+
+### 5.7 Caps del folklore català (idea de l'autor: «dimonis, mòpies, follets, gegants, cíclops, bruixes…»)
+
+Patrons decidits per Claude, pendents de revisió de l'autor. Cada cap passa a la **fase 2** quan li queda la meitat de la vida (més ràpid i més agressiu). Ordre: capítol I → follet, bruixa, **dimoni**; capítol II → mòpia, cíclop, **gegant**; i torna a començar (`FOLK`). Vida: 700 × [1; 1,6; 3,2] × escalat.
+
+| Clau | Nom | Patró |
+|---|---|---|
+| `follet` | El Follet | Salta a prop del jugador i dispara en anell; a la fase 2 es multiplica en tres |
+| `bruixa` | La Bruixa | Espiral contínua de trets (doble a la fase 2) i invocacions |
+| `dimoni` | El Dimoni | Anells de foc i fogueres avisades sota el jugador (`G.hazards`) |
+| `mopia` | La Mòpia | Gairebé invisible mentre es mou; apareix de cop a prop i dispara |
+| `ciclop` | El Cíclop | Ventalls de trets apuntats; envestides a la fase 2 |
+| `gegant` | El Gegant | Lent; cops de peu en cercle avisats que fan mal dins el radi |
+
+Ara els caps es dibuixen com a targetes de text. Està previst fer-ne sprites.
+
+### 5.8 Enemics: categories d'error (idea de l'autor sobre l'inventari; comportaments decidits per Claude)
+
+115 paraules en 10 categories, cadascuna amb un comportament propi. La llista completa és a `docs/paraules.md`. **L'autor, com a filòleg, ha de validar les paraules.**
+
+| Clau | Categoria | Comportament | Apareix a partir de |
+|---|---|---|---|
+| `barb` | Barbarisme castellà | Persegueix | 0 s |
+| `falta` | Falta d'accent | Ràpid i fràgil | 20 s |
+| `calc` | Calc del castellà | Lent i resistent | 45 s |
+| `doble` | Dobles consonants i ela geminada | Es duplica una vegada | 65 s |
+| `angl` | Anglicisme | Dispara de lluny | 85 s |
+| `dier` | Falta de dièresi | Zigzag | 110 s |
+| `guio` | Guionet de més o de menys | Envestides avisades amb «!» | 135 s |
+| `bv` | Confusió entre B i V | En morir es parteix en una «b» i una «v» | 160 s |
+| `gal` | Mot francès sense adaptar | Rep la meitat de dany | 190 s |
+| `ital` | Mot italià sense adaptar | Encercla el jugador i s'hi abalança | 220 s |
+| `mini` | Lletra solta (intern) | Ràpid; no surt al glossari | — |
+
+Els temps d'aparició s'acceleren als capítols alts (×(1 + 0,35·(capítol−1))).
+
+### 5.9 Autors jugables
+
+| Autor | Clau | Arma inicial | Passiva | Ultimate | Vida | Cost (tinta) |
+|---|---|---|---|---|---|---|
+| Pompeu Fabra | `fabra` | Diccionari normatiu (`dicc`) | +10% de dany | Normes ortogràfiques | 100 | 0 |
+| Ramon Llull | `llull` | Roda de l'Ars Magna (`roda`) | +15% d'àrea | Art General | 100 | 150 |
+| Tirant lo Blanc | `tirant` | Espasa de Tirant (`espasa`) | +40 de vida i 2 d'armadura | Càrrega de Constantinoble | 140 | 300 |
+| Mercè Rodoreda | `rodoreda` | Coloms de la plaça (`coloms`) | +10% de velocitat, +25% d'imant | Vol de la plaça | 100 | 500 |
+| Jacint Verdaguer | `verdaguer` | Flama del Canigó (`flama`) | +15% d'experiència | Flama del Pirineu | 100 | 800 |
+| Ausiàs March | `march` | Veles e vents (`veles`) | +15% de velocitat d'atac | Mar de veles | 100 | 1100 |
+| Miquel Costa i Llobera | `costa` | Pi de Formentor (`pi`) | +20 de vida, +0,3 de vida/s | Arrels de Formentor | 120 | 1400 |
+| Maria Antònia Salvà | `salva` | Rima consonant (`rima`) | +15% de durada, +10% d'experiència | Espigues en flor | 100 | 1800 |
+| Víctor Català | `catala` | Apòstrof boomerang (`apos`) | +8% de crític | Solitud | 100 | 2300 |
+
+Totes les ultimates fan el mateix efecte (una ona que elimina els enemics normals de la pantalla i treu un 12% de vida als caps); només canvia el nom.
+
+### 5.10 Armes (12)
+
+| Clau | Nom | Nivell 1 | Nivell 10 (màxim) |
+|---|---|---|---|
+| `dicc` | Diccionari normatiu | Dany 14 · 1 projectil · perfora 0 | Dany 59 · 4 projectils · perfora 5 |
+| `roda` | Roda de l'Ars Magna | Dany 12 · 2 lletres · radi 72 | Dany 48 · 7 lletres · radi 144 |
+| `espasa` | Espasa de Tirant | Dany 20 · abast 105 | Dany 83 · abast 186 · doble tall |
+| `coloms` | Coloms de la plaça | Dany 12 · 2 coloms | Dany 48 · 6 coloms · perforen |
+| `accents` | Accents oberts i tancats | Dany 7 · 2 accents · perforen 1 | Dany 34 · 7 accents · perforen 4 |
+| `punt` | Punt volat | Dany 4 cada 0,5 s · radi 62 | Dany 26,5 cada 0,3 s · radi 152 |
+| `flama` | Flama del Canigó | Dany 8 per cremada · 1 foc · radi 50 | Dany 35 per cremada · 4 focs · radi 95 |
+| `veles` | Veles e vents | Dany 8 · abast 170 | Dany 35 · abast 278 |
+| `pi` | Pi de Formentor | Dany 14 · 2 arrels · atrapa 1,2 s | Dany 59 · 6 arrels · atrapa 2,1 s |
+| `rima` | Rima consonant | Dany 10 · salta 3 cops | Dany 46 · salta 10 cops |
+| `apos` | Apòstrof boomerang | Dany 12 · 1 apòstrof · abast 240 | Dany 57 · 4 apòstrofs · abast 348 |
+| `guio` | Guionet | Dany 16 · 1 guionet | Dany 70 · 3 guionets |
+
+### 5.11 Toms (16)
+
+Cada tom té quatre rareses (Comú ×1, Rar ×1,5, Èpic ×2,2, Llegendari ×3,5) que multipliquen el valor base.
+
+| Clau | Nom | Valor base | Màxim |
+|---|---|---|---|
+| `forca` | Tom de Força | +10% de dany | 10 |
+| `cadencia` | Tom de Cadència | +8% de velocitat d'atac | 10 |
+| `area` | Tom d'Àrea | +10% d'àrea | 10 |
+| `rapidesa` | Tom de Rapidesa | +7% de velocitat | 10 |
+| `imant` | Tom d'Imant | +20% de radi de recollida | 10 |
+| `vida` | Tom de Vida | +20 de vida màxima | 10 |
+| `regen` | Tom de Regeneració | +0,6 de vida per segon | 10 |
+| `saviesa` | Tom de Saviesa | +10% d'experiència | 10 |
+| `sort` | Tom de Sort | +4% de crític i més raresa | 10 |
+| `armadura` | Tom d'Armadura | +1,5 d'armadura | 10 |
+| `evasio` | Tom d'Evasió | +4% d'esquivar un cop (màx. efectiu 60%) | 10 |
+| `durada` | Tom de Durada | +12% de durada dels efectes | 10 |
+| `fortuna` | Tom de Fortuna | +12% més objectes i elits | 10 |
+| `malediccio` | Tom de Maledicció | +10% enemics, +15% experiència | 10 |
+| `copies` | Tom de Còpies | +1 projectil a les armes de tret | 3 |
+| `rebot` | Tom de Rebot | +1 rebot (diccionaris, accents, coloms) | 3 |
+
+Topalls efectius al codi: cadència ×4, àrea ×3, durada ×3, velocitat ×2,5.
+
+### 5.12 Biblioteca (millores permanents, sense límit)
+
+Vida (+10), Dany (+5%), Velocitat (+3%), Imant (+8%), Experiència (+5%), Regeneració (+0,2/s), Inspiració (+6% d'ultimate), Escola de llengua (+3 de vitalitat inicial), Mecenatge (+8% de tinta) i Esborrany (+1 canvi d'opcions). Cost: `base · creixement^nivell`.
+
+### 5.13 Altres mecàniques
+
+- **Paraula objectiu:** a dalt de la pantalla hi ha una paraula (FABRA, CANIGÓ…). Un 30% de les lletres que cauen són la següent que falta (en groc). Completar-la cura un 25%, dona +20 d'ultimate, +2 de vitalitat i experiència.
+- **Esquivar:** 2,2 s de recàrrega, invulnerable 0,25 s.
+- **Experiència per nivell:** `5 + 4·n + 0,55·n²`.
+- **Tinta de la partida:** per enemic, per segon, per cap (25 o 80), per paraula i per nivell, tot multiplicat pel capítol, el temps afegit i la vitalitat, més la tinta directa (Publicitat, cartes de recompensa).
+
+---
+
+## 6. Arquitectura de `index.html`
+
+El JavaScript és un sol bloc `<script>` al final del `<body>`, embolcallat en `{ }`. Seccions (comentaris `// =====`):
+
+| Secció | Contingut |
+|---|---|
+| UTILITATS | `rand`, `pick`, `clamp`, `fmt` (nombres grans amb K, M, B…), `fmt1`, `fmtTime`, `roman`, `esc` |
+| DADES | `ETYPES` (errors i paraules), `BEH_INFO`, `CORR` (error → forma correcta), `BOSSK`, `FOLK`, `ERES`, `TARGETS`, `CH_TIME`, `BOSS_AT`, `BOSS_MULT`, `CHARS` |
+| ART DELS AUTORS | `SPRITES` (metadades dels fulls), `PORTRAITS`, càrrega d'imatges a `ART` |
+| Tenda i toms | `SHOP`, `RARITIES`, `TOMES`, `OBJS` |
+| ARMES | `WEAPONS` (cada arma té `st(L)`, `info(s)` i `update(w,dt)`), constants de límits |
+| DESAMENT | `defaultSave`, `sanitize`, `loadSave`, `persist` |
+| LLENÇ | mida i zoom, memòria cau de sprites (`getSprite`, `cardSprite`, `enemySprite`, `gemSprite`) |
+| SO | sons sintetitzats amb WebAudio (`SFX`, `sfx(nom)`); no hi ha fitxers d'àudio |
+| PARTIDA | estat `G`, escalats, `PERF`, `newRun`, graella espacial, enemics, caps, projectils, objectes, Follet, portal, ultimate, efectes, `update(dt)` |
+| CARTES | `genChoices`, `genDict`, `FILLERS`, `renderLevel`, `choose` |
+| DECISIONS | `openChoice` / `resolveChoice` (tractes dolents i portal) |
+| PAUSA I FINAL | `pauseGame`, `gameOver` (càlcul de tinta) |
+| DIBUIX | fons de llibreta, `drawObj`, `render`, `drawHUD` (el HUD es dibuixa al llenç) |
+| PANTALLES | `SCREENS`, `showScreen`, menús en HTML (`#sMenu`, `#sSelect`, `#sShop`, `#sGloss`, `#sHelp`, `#sSave`, `#sCredits`, `#sLevel`, `#sChoice`, `#sFollet`, `#sPause`, `#sOver`) |
+| ESDEVENIMENTS | teclat, ratolí, tàctil (palanca virtual), botons |
+| BUCLE | `loop` amb `requestAnimationFrame`; mesura el rendiment per a `PERF` |
+
+**Estats** (`state`): `menu`, `playing`, `levelup`, `choice` (tractes, portal i Follet), `paused`, `gameover`. Només `playing` fa avançar el joc.
+
+**Llistes d'entitats de `G`** (`enemies`, `projs`, `eprojs`, `gems`, `zones`, `chests`, `parts`, `floaters`, `slashes`, `deadFx`, `gusts`, `roots`, `bolts`, `objs`, `hazards`): s'eliminen marcant `dead=true` i es compacten a `cleanup()`. **Si crees una llista nova**, afegeix-la a `newRun`, a `ARRS` i a la neteja de `nextChapter`.
+
+**Graella espacial:** `buildGrid()` i `query(x,y,r,fn)` amb cel·les de 64 px. El radi de qualsevol enemic o cap ha de ser ≤ `MAXR-4` (56).
+
+**Temps:** `G.t` és el temps total de la partida; `G.ct` és el temps dins el capítol (és el que fa servir el rellotge, els caps i l'escalat).
+
+---
+
+## 7. Com fer els canvis habituals
+
+### Afegir o corregir paraules
+1. Edita `ETYPES[clau].words` a `index.html` (`'error':'forma correcta'`). Les claus han de ser úniques i cap forma correcta ha d'aparèixer també com a error.
+2. Executa `node tools/paraules.js`: regenera `docs/paraules.md` i avisa si hi ha repeticions.
+3. El glossari i el comptador (`GLOSS_TOTAL`) s'actualitzen sols.
+
+### Afegir un autor amb gràfics
+1. L'autor genera el retrat i el full de 8 fotogrames amb `docs/prompts-sprites.md`.
+2. `python tools/sprites.py full <full.png> <id>` (afegeix `--magenta` si el fons és #FF00FF, i `--salt` si el personatge camina a salts, com el falcó de March) i `python tools/sprites.py retrat <retrat.jpg> <id>`.
+3. Copia la línia que escriu l'eina a `SPRITES` i afegeix el retrat a `PORTRAITS`.
+4. Desa els originals a `assets/originals/` i anota'ls a `assets/README.md`.
+
+Format dels fulls: 8 fotogrames en una fila (0–3 caminar, 4–5 repòs, 6 cop rebut, 7 atac especial), cos de 112 px d'alçada; al joc el cos es dibuixa a 58 px (`BODY_H`) i es gira quan el jugador va cap a l'esquerra.
+
+### Afegir una arma
+Entrada a `WEAPONS` amb `name`, `ab` (abreviatura de 3 caràcters per al HUD), `color`, `desc`, `st(L)`, `info(s)` i `update(w,dt)`. Si fa servir un projectil nou, cal dibuixar-lo a `render` i, si s'ha de moure diferent, tractar-lo a `updateProjs`. Respecta el límit de nivell 10.
+
+### Afegir un tipus d'enemic
+Entrada a `ETYPES` amb `name`, `color`, `beh`, `unlock`, `w`, estadístiques i `words`. Si el comportament és nou: afegeix-lo a `BEH_INFO` i programa'l a `updateEnemies` (branca `beh===...`).
+
+### Afegir un cap
+Entrada a `BOSSK`, posició a `FOLK`, `case` a `bossAI` (retorna `true` si controla el seu propi moviment) i, si té avisos visuals, dibuixa'ls a «avisos dels caps» dins `render`.
+
+### Afegir un objecte del mapa
+Entrada a `OBJS` (`good: true` verd, `false` morat, `null` neutre), dibuix a `drawObj`, efecte a `applyGood` o `applyBad`, i regles d'aparició a `pickObjKind` si cal.
+
+---
+
+## 8. Com provar
+
+1. Comprova la sintaxi: extreu l'últim `<script>` d'`index.html` a un fitxer i executa `node --check`.
+2. Obre `index.html` al navegador amb la consola oberta: no hi ha d'haver cap error.
+3. Prova en mida d'ordinador i de mòbil (390 × 780 amb tàctil).
+4. Per accelerar proves des de la consola: `__lb.start('fabra')`, `__lb.G.ct=290` (salta al gran cap), `__lb.G.p.hp=__lb.G.p.maxHp=1e6` (invulnerable).
+5. Si pots, fes servir Playwright amb Chrome sense finestra per automatitzar-ho i fer captures.
+6. Per cada canvi de regles, comprova també: límits (armes 10, toms 10), Follet, portal, temps afegit, glossari i desament.
+
+---
+
+## 9. Procés de treball amb l'autor
+
+- **Pregunta abans de canviar una decisió de l'autor** (seccions 5.1–5.3, 5.5 i el sentit de 5.4, 5.7 i 5.8). Les xifres i els patrons que va decidir Claude es poden ajustar, però avisa'l i registra-ho.
+- **Les idees noves les proposa l'autor.** Si li suggereixes alguna cosa, deixa clar que és un suggeriment teu i, si l'accepta, registra-ho com a tal.
+- Cada canvi rellevant va a `CHANGELOG.md` (secció de la versió en curs) i, si és de disseny, a `docs/disseny.md`.
+- No facis `git commit` ni `git push` si l'autor no ho demana. Quan ho demani, explica-li en una frase què s'enviarà.
+- Mantén el README al dia quan canviïn les xifres públiques (nombre d'autors, armes, paraules…).
+
+---
+
+## 10. Pendent
+
+- **Interfície, HUD, menús i fons de partida:** l'autor vol un toc més creatiu i farà propostes. No els redissenyis sense les seves indicacions.
+- **Gràfics dels autors que falten:** el sprite de Costa i Llobera (el retrat ja hi és) i el retrat i el sprite de Maria Antònia Salvà i de Víctor Català (prompts a `docs/prompts-sprites.md`).
+- **Sprites dels caps del folklore.**
+- **Sprites dels atacs, del portal i dels objectes del mapa** (idea de l'autor, 17-12-2026; inventari a `docs/llista-sprites.md`). Les armes ja tenen el disseny de l'autor i els prompts a `docs/prompts-armes.md`; ja en són al joc onze; falta el Guionet (`python tools/sprites.py arma <imatge> <clau> <amplada del fitxer> [--graella CxF] [--sense-retall] [--separa-esquerra <amplada>]`).
+- **Revisió filològica de les 115 paraules** (`docs/paraules.md`). Casos que l'autor ha de mirar especialment: «dona igual», «en quant a», les hipercorreccions «egoïsme» i «traduïr», les adaptacions «mossarel·la» i «tiramisú», i «café», «francés», «anglés» i «pagés», que l'IEC considera acceptables amb accent agut (vegeu `docs/disseny.md`, 17-12-2026).
+- **Equilibri** després que l'autor jugui amb els límits nous.
+- Publicar la `0.2.0` a GitHub quan l'autor ho decideixi (etiqueta `v0.2.0`).
