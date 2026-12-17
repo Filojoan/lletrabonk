@@ -12,9 +12,11 @@
 <title>Lletrabonk · 0.2.0-dev</title>
 <meta name="author" content="Joan González Sastre">
 <style>
-:root{color-scheme:light;--paper:#fdfdf7;--ink:#1a1d2e;--pen:#1f3fbf;--red:#d8312b;--hi:#ffe14d;--line:rgba(31,63,191,.16);--mute:#55607d;--good:#1d7a46;--bad:#5b2a6e;--hand:"Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS",cursive}
+/* Tipografia: Atkinson Hyperlegible Next (Braille Institute i col·laboradors), SIL Open Font License 1.1: vegeu assets/fonts/OFL.txt */
+@font-face{font-family:"Atkinson Hyperlegible Next";src:url("assets/fonts/AtkinsonHyperlegibleNext.ttf") format("truetype");font-weight:200 800;font-style:normal;font-display:swap}
+:root{color-scheme:light;--paper:#fdfdf7;--ink:#1a1d2e;--pen:#1f3fbf;--red:#d8312b;--hi:#ffe14d;--line:rgba(31,63,191,.16);--mute:#55607d;--good:#1d7a46;--bad:#5b2a6e;--txt:"Atkinson Hyperlegible Next",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--hand:var(--txt)}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);color:var(--ink);font:16px/1.5 var(--txt);letter-spacing:.03em;word-spacing:.12em;-webkit-user-select:none;user-select:none;touch-action:none}
 canvas{display:block;position:fixed;inset:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -29,10 +31,10 @@ canvas{display:block;position:fixed;inset:0}
 .panel{background:var(--paper);background-image:repeating-linear-gradient(transparent 0 31px,rgba(31,63,191,.09) 31px 32px);border:2px solid var(--ink);border-radius:14px;box-shadow:6px 6px 0 var(--ink);padding:22px 24px 22px 76px;max-width:1000px;width:100%;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;touch-action:pan-y;position:relative}
 .panel::before{content:"";position:absolute;left:54px;top:0;bottom:0;width:2px;background:rgba(216,49,43,.35);pointer-events:none}
 .panel>*{position:relative}
-h1{font:400 clamp(48px,9vw,92px)/1 var(--hand);margin:0;color:var(--pen)}
+h1{font:800 clamp(38px,5.6vw,72px)/1.05 var(--hand);letter-spacing:.01em;white-space:nowrap;margin:0;color:var(--pen)}
 h1 span{color:var(--red);text-decoration:underline wavy var(--red);text-decoration-thickness:2px;text-underline-offset:10px}
 h1 sup{font-size:.45em;color:var(--ink);text-decoration:none}
-h2{font:400 34px/1.05 var(--hand);margin:0 0 12px;color:var(--pen)}
+h2{font:800 30px/1.15 var(--hand);margin:0 0 12px;color:var(--pen)}
 h3{margin:4px 0;font-size:18px}
 p{margin:0 0 10px}
 .lead{font-size:17px;max-width:48ch;margin:12px 0 18px}
@@ -64,9 +66,9 @@ button{font:inherit}
 .por{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:2px solid var(--ink);background:#f3ebdd;display:block}
 .card.locked .por{filter:grayscale(1) opacity(.7)}
 #overPic{width:96px;height:96px;border-radius:12px;border:2px solid var(--ink);object-fit:cover;background:#f3ebdd;float:right;margin:0 0 8px 12px}
-.pic{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:400 26px var(--hand);border:2px solid var(--ink)}
+.pic{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:800 22px var(--hand);border:2px solid var(--ink)}
 .key{display:inline-block;border:1.5px solid currentColor;border-radius:5px;padding:0 6px;font-size:12px;font-weight:800;opacity:.75}
-.ico{display:inline-flex;width:40px;height:40px;flex:none;border-radius:9px;align-items:center;justify-content:center;font:800 12px system-ui,sans-serif;color:#fff;border:2px solid var(--ink)}
+.ico{display:inline-flex;width:40px;height:40px;flex:none;border-radius:9px;align-items:center;justify-content:center;font:800 12px var(--txt);color:#fff;border:2px solid var(--ink)}
 .shop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
 .gloss{columns:2;column-gap:28px}
 @media(max-width:620px){.gloss{columns:1}}
@@ -74,7 +76,7 @@ button{font:inherit}
 .gloss s{color:var(--red)}
 a{color:var(--pen)}
 .gloss .ok{color:var(--good);font-weight:800}
-textarea{width:100%;min-height:96px;font:13px/1.4 ui-monospace,monospace;border:2px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);padding:8px;user-select:text;-webkit-user-select:text}
+textarea{width:100%;min-height:96px;font:13px/1.4 ui-monospace,monospace;letter-spacing:0;word-spacing:0;border:2px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);padding:8px;user-select:text;-webkit-user-select:text}
 .chip{display:inline-flex;gap:6px;align-items:center;border:1.5px solid var(--ink);border-radius:99px;padding:2px 10px;font-size:14px;background:#fff}
 .chip.g{border-color:var(--good);color:var(--good)}
 .chip.b{border-color:var(--bad);color:var(--bad)}
@@ -84,6 +86,36 @@ textarea{width:100%;min-height:96px;font:13px/1.4 ui-monospace,monospace;border:
 #fList{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
 .round{width:76px;height:76px;border-radius:50%;padding:0;font-size:13px}
 #bUlt{background:var(--hi)}
+body.framed .panel{border:12px solid transparent;border-image:url("assets/ui/marc-llibre.png") 16 / 12px stretch;image-rendering:pixelated;border-radius:0}
+body.framed .panel>*{image-rendering:auto}
+body.spaced{letter-spacing:.1em;word-spacing:.35em;line-height:1.7}
+body.spaced textarea{letter-spacing:0;word-spacing:0}
+/* Pàgina inicial: llibre obert (proposta de Claude aprovada per l'autor, 17-12-2026) */
+.book{max-width:1080px}
+.book2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.pgL{padding:4px 28px 4px 0;border-right:2px solid rgba(26,29,46,.22);box-shadow:inset -16px 0 18px -16px rgba(26,29,46,.4)}
+.pgR{padding:4px 0 4px 28px;box-shadow:inset 16px 0 18px -16px rgba(26,29,46,.4);display:flex;flex-direction:column;gap:10px}
+.motto{font:800 22px/1.3 var(--txt);color:var(--red);margin:12px 0 4px}
+.btn.big{font-size:22px;min-height:58px;width:100%;max-width:420px}
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;max-width:420px;margin-top:14px}
+.mgrid .btn{padding:9px 10px}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.hero .por,.hero .pic{width:min(210px,62%);height:auto;aspect-ratio:1;border-radius:12px;font-size:56px}
+.hero h3{font-size:22px;margin:4px 0 0}
+.kstats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.kstats div{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:6px 10px;display:flex;flex-direction:column}
+.kstats span{font-size:13px;color:var(--mute)}
+.kstats b{font-size:18px;font-variant-numeric:tabular-nums}
+@media(max-width:720px){.book2{grid-template-columns:minmax(0,1fr)}
+  .pgR{order:-1;box-shadow:none;padding:0 0 12px;margin-bottom:12px;border-bottom:2px solid rgba(26,29,46,.22)}
+  .pgL{border:0;box-shadow:none;padding:0}
+  .hero{flex-direction:row;text-align:left;gap:12px}.hero .por,.hero .pic{width:64px;font-size:22px}
+  .hero h3{font-size:18px}.hero .btn{min-height:36px;padding:4px 12px;font-size:14px;margin-top:4px!important}
+  .kstats{gap:6px}.kstats div{padding:4px 8px;flex-direction:row;justify-content:space-between;align-items:baseline;gap:6px}.kstats span{font-size:12px}.kstats b{font-size:14px;white-space:nowrap}
+  .motto{font-size:19px}.pgR .hide-m{display:none}.show-m{display:block!important}}
+.show-m{display:none}
+.plist{display:flex;flex-direction:column;gap:10px}
+.plist>div{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:10px 12px}
 ul.help{margin:0 0 10px;padding-left:20px}
 ul.help li{margin:3px 0}
 .fx{padding:10px 12px;border:2px dashed var(--ink);border-radius:10px;background:#fff;margin:10px 0}
@@ -98,29 +130,48 @@ ul.help li{margin:3px 0}
 <div id="touch"><button class="btn round" id="bUlt">ULTI</button><button class="btn round" id="bDash">ESQUIVA</button></div>
 
 <!-- MENÚ -->
-<div class="screen on" id="sMenu"><div class="panel">
-  <div class="two">
-    <div>
-      <div class="small">Versió 0.2.0 en desenvolupament · un <i>bonk</i> de la llengua catalana</div>
+<div class="screen on" id="sMenu"><div class="panel book">
+  <div class="book2">
+    <div class="pgL">
+      <div class="small">Versió 0.2.0 en desenvolupament · un <b>bonk</b> de la llengua catalana</div>
       <h1>Lletra<span>bonk</span> <sup>2</sup></h1>
-      <p class="lead">Venç tres caps per capítol, travessa el portal i fes créixer el teu autor sense límit. Però vigila: cada objecte que reculls pot cuidar la llengua o malmetre-la.</p>
-      <div class="col" style="max-width:340px">
-        <button class="btn go" data-go="sSelect">Juga</button>
-        <button class="btn" data-go="sShop">Biblioteca · millores permanents</button>
-        <button class="btn" data-go="sGloss">Glossari de correccions</button>
+      <p class="motto">Salva la llengua. <span style="white-space:nowrap">Defensa-la.</span></p>
+      <p class="lead">Corregeix els errors que l'ataquen, venç tres caps per capítol i, després del portal, derrota el prejudici que t'espera a la sala. Cada objecte que reculls pot cuidar la llengua o malmetre-la.</p>
+      <button class="btn go big" data-go="sSelect">Juga</button>
+      <div class="mgrid">
+        <button class="btn" data-go="sShop">Biblioteca</button>
+        <button class="btn" data-go="sGloss">Glossari</button>
+        <button class="btn" data-go="sPrejList">Prejudicis</button>
         <button class="btn" data-go="sHelp">Com es juga</button>
-        <button class="btn" data-go="sSave">Desa o carrega el progrés</button>
-        <button class="btn" data-go="sCredits">Crèdits i llicència</button>
+        <button class="btn" data-go="sQuadern">El teu quadern</button>
+        <button class="btn" data-go="sSave">Desa o carrega</button>
+        <button class="btn" data-go="sCredits">Crèdits</button>
         <button class="btn" id="bMute">So: activat</button>
       </div>
+      <p class="small show-m" style="margin-top:14px">© 2026 Joan González Sastre · Ús no comercial (PolyForm Noncommercial 1.0.0)</p>
     </div>
-    <div>
-      <h2>El teu quadern</h2>
-      <div id="menuStats"></div>
-      <p class="small" style="margin-top:14px">Tot es desa en aquest navegador. Sense servidor ni classificacions.</p>
-      <p class="small">© 2026 Joan González Sastre · <a href="https://github.com/Filojoan/lletrabonk" target="_blank" rel="noopener">github.com/Filojoan/lletrabonk</a> · Ús no comercial (PolyForm Noncommercial 1.0.0)</p>
+    <div class="pgR">
+      <div class="hero" id="menuHero"></div>
+      <div class="kstats" id="menuStats"></div>
+      <p class="small hide-m" style="margin:4px 0 0">Tot es desa en aquest navegador. Sense servidor ni classificacions.</p>
+      <p class="small hide-m" style="margin:0">© 2026 Joan González Sastre · <a href="https://github.com/Filojoan/lletrabonk" target="_blank" rel="noopener">github.com/Filojoan/lletrabonk</a> · Ús no comercial (PolyForm Noncommercial 1.0.0)</p>
     </div>
   </div>
+</div></div>
+
+<!-- EL TEU QUADERN -->
+<div class="screen" id="sQuadern"><div class="panel" style="max-width:640px">
+  <h2>El teu quadern</h2>
+  <div id="quadStats"></div>
+  <div class="row" style="margin-top:16px"><button class="btn" data-go="sMenu">Enrere</button></div>
+</div></div>
+
+<!-- PREJUDICIS -->
+<div class="screen" id="sPrejList"><div class="panel" style="max-width:760px">
+  <div class="row between"><h2>Prejudicis lingüístics</h2><span class="small" id="plCount"></span></div>
+  <p class="small">Cada capítol s'acaba en una sala on t'espera un prejudici. Quan en vences un, aquí pots tornar a llegir-ne l'explicació.</p>
+  <div class="plist" id="plList"></div>
+  <div class="row" style="margin-top:16px"><button class="btn" data-go="sMenu">Enrere</button></div>
 </div></div>
 
 <!-- SELECCIÓ -->
@@ -167,14 +218,15 @@ ul.help li{margin:3px 0}
       <ul class="help">
         <li>Cada capítol dura <b>6 minuts</b>. Hi ha caps a l'<b>1:30</b>, als <b>3:20</b> i el <b>gran cap</b> als <b>5:00</b>.</li>
         <li>Els caps són criatures del folklore català: el follet, la bruixa, el dimoni, la mòpia, el cíclop i el gegant. Cadascun lluita a la seva manera i canvia de fase a la meitat de la vida.</li>
-        <li>Quan cau el gran cap s'obre un <b>portal</b>. Hi pots entrar quan vulguis: passes al capítol següent amb el nivell, les armes i els toms.</li>
+        <li>Quan cau el gran cap s'obre un <b>portal</b>. Hi pots entrar quan vulguis: et porta a la <b>sala del prejudici</b>, on t'espera un prejudici lingüístic. Com més de pressa el vencis, més tinta guanyaràs: <b>1000</b> fins a 1:00, <b>300</b> fins a 2:00 i <b>100</b> si hi passes més temps. Aquesta tinta es desa a l'acte.</li>
+        <li>Després del prejudici continues al capítol següent amb el nivell, les armes i els toms.</li>
         <li>Si el rellotge arriba a zero, comença el <b>temps afegit</b>: els enemics creixen de manera exponencial, però l'experiència i la tinta també. Fins on t'atreveixes a quedar-te?</li>
       </ul>
     </div>
     <div>
       <h3>La vitalitat de la llengua</h3>
       <ul class="help">
-        <li>La barra de baix a l'esquerra mesura la salut de la llengua (0–100). Comença a 50.</li>
+        <li>La barra de la targeta de dalt mesura la salut de la llengua (0–100). Comença a 50.</li>
         <li><b style="color:var(--good)">Llengua viva</b> (70 o més): +15% d'experiència, més raresa a les cartes i regeneració.</li>
         <li><b style="color:var(--bad)">Llengua malmesa</b> (menys de 30): més enemics i més resistents; el full es taca.</li>
         <li>La tinta final es multiplica entre ×0,7 i ×1,5 segons la vitalitat.</li>
@@ -193,7 +245,7 @@ ul.help li{margin:3px 0}
       </ul>
     </div>
   </div>
-  <div class="row"><button class="btn" data-go="sMenu">Enrere</button></div>
+  <div class="row"><button class="btn" data-go="sMenu">Enrere</button><button class="btn" id="bSpace2">Lletra més espaiada: no</button></div>
 </div></div>
 
 <!-- DESAR -->
@@ -215,7 +267,8 @@ ul.help li{margin:3px 0}
   <div class="stat"><span>Perfil i codi font</span><b><a href="https://github.com/Filojoan/lletrabonk" target="_blank" rel="noopener">github.com/Filojoan/lletrabonk</a></b></div>
   <div class="stat"><span>Programació</span><b>Amb l'assistència de Claude (Anthropic), sota la direcció de l'autor</b></div>
   <div class="stat"><span>Retrats i sprites</span><b>Direcció artística de Joan González Sastre, generats amb Nano Banana 3 (Google)</b></div>
-  <div class="stat"><span>Tipografies</span><b>Les del sistema; el joc no inclou tipografies de tercers</b></div>
+  <div class="stat"><span>Tipografia</span><b>Atkinson Hyperlegible Next, de Braille Institute i col·laboradors (SIL Open Font License 1.1; vegeu assets/fonts/OFL.txt)</b></div>
+  <div class="stat"><span>Terres, marcs i efectes</span><b>Kenney (kenney.nl), domini públic (CC0); vegeu assets/llicencies/</b></div>
   <p class="small" style="margin-top:12px">Els autors de la literatura catalana que hi apareixen són un homenatge. Cap institució ni hereu no està vinculat amb aquest joc.</p>
   <h3 style="margin-top:14px">Llicència</h3>
   <p>Copyright © 2026 Joan González Sastre. Distribuït sota la llicència <a href="https://polyformproject.org/licenses/noncommercial/1.0.0" target="_blank" rel="noopener">PolyForm Noncommercial 1.0.0</a>: s'hi pot jugar, estudiar-lo i modificar-lo amb finalitats no comercials, mantenint aquest avís. Qualsevol ús comercial necessita permís de l'autor.</p>
@@ -247,11 +300,22 @@ ul.help li{margin:3px 0}
   <div class="row" style="margin-top:12px"><button class="btn go" id="fYes" disabled>Segella el pacte</button><button class="btn" id="fNo">Ara no</button></div>
 </div></div>
 
+<!-- PREJUDICI VENÇUT -->
+<div class="screen dim" id="sPrej"><div class="panel" style="max-width:720px">
+  <div class="small">Prejudici lingüístic vençut</div>
+  <h2 id="pjTitle"></h2>
+  <p id="pjTime"></p>
+  <div class="row" id="pjTiers" style="margin-bottom:12px"></div>
+  <div id="pjText" class="fx"></div>
+  <div class="row" style="margin-top:16px"><button class="btn go" id="pjGo">Continua</button></div>
+  <p class="small" style="margin-top:10px">Tecla Intro o 1</p>
+</div></div>
+
 <!-- PAUSA -->
 <div class="screen dim" id="sPause"><div class="panel" style="max-width:680px">
   <h2>Pausa</h2>
   <div id="pauseBuild"></div>
-  <div class="row" style="margin-top:16px"><button class="btn go" id="bResume">Continua</button><button class="btn" id="bMute2">So</button><button class="btn warn" id="bQuit">Abandona la partida</button></div>
+  <div class="row" style="margin-top:16px"><button class="btn go" id="bResume">Continua</button><button class="btn" id="bMute2">So</button><button class="btn" id="bSpace">Lletra més espaiada: no</button><button class="btn warn" id="bQuit">Abandona la partida</button></div>
 </div></div>
 
 <!-- FI -->
@@ -271,7 +335,8 @@ const rand=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
 const $=id=>document.getElementById(id);
-const HAND='"Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS",cursive';
+// Tipografia de tot el joc (decisió de l'autor, 17-12-2026). Si no carrega, es fa servir la del sistema.
+const FONT='"Atkinson Hyperlegible Next",system-ui,sans-serif';
 const SUF=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
 function fmt(n){
   if(!isFinite(n)) return '∞';
@@ -333,8 +398,21 @@ const GLOSS_TOTAL=CORR_KEYS.length;
 const BOSSK={follet:{name:'EL FOLLET',col:'#1d7a5c',speed:85},bruixa:{name:'LA BRUIXA',col:'#6a1b9a',speed:50},dimoni:{name:'EL DIMONI',col:'#c62828',speed:58},
   mopia:{name:'LA MÒPIA',col:'#455a64',speed:62},ciclop:{name:'EL CÍCLOP',col:'#5d4037',speed:55},gegant:{name:'EL GEGANT',col:'#8d5524',speed:42}};
 const FOLK=['follet','bruixa','dimoni','mopia','ciclop','gegant'];
+// Cap entre capítols: un prejudici lingüístic, en una sala tancada (idea de l'autor, 17-12-2026).
+// Els noms i les explicacions dels prejudicis els aporta l'autor; el joc no n'inventa cap.
+// text:'' vol dir «explicació pendent de l'autor». Els paràgrafs se separen amb una línia en blanc.
+// Noms provisionals «PREJUDICI 1…10» (decisió de l'autor, 17-12-2026: «De moment l'enemic té per nom PREJUDICI 1, PREJUDICI 2, etc.»).
+// Colors foscos: decisió de Claude, pendent de l'autor. Un per capítol; després de la desena tornen a començar.
+const PREJUDICIS=['#4a3b2a','#5b2a6e','#7a1f1f','#1f4a5b','#3d4a1f','#6b4a12','#2a2f5b','#6e2a4f','#24584a','#4a4a4a']
+  .map((col,i)=>({id:'p'+(i+1),name:'PREJUDICI '+(i+1),col,text:''}));
+BOSSK.prej={name:'EL PREJUDICI',col:'#4a3b2a',speed:60};
+// Tinta segons el temps (decisió de l'autor): fins a 1:00 → 1000; fins a 2:00 → 300; més → 100.
+// Es compten els segons sencers que mostra el rellotge (1:00,9 encara és «1:00»).
+const PREJ_REWARD=[[60,1000],[120,300],[Infinity,100]];
+const prejReward=t=>{const f=Math.floor(t);for(const q of PREJ_REWARD)if(f<=q[0])return q[1];return 100;};
+const ARENA_W=1000,ARENA_H=700;
 const ERES=[["Les Homilies d'Organyà",48],['El Llibre de les bèsties',30],["El Segle d'Or valencià",12],['La Decadència',200],['La Renaixença',95],['El Modernisme',160],['El Noucentisme',190],['Les Avantguardes',330],['La postguerra',220],["La literatura d'avui",120]];
-function chapterInfo(ch){const i=(ch-1)%ERES.length,ed=Math.floor((ch-1)/ERES.length);return {name:ERES[i][0]+(ed>0?' · reedició '+roman(ed+1):''),hue:ERES[i][1]};}
+function chapterInfo(ch){const i=(ch-1)%ERES.length,ed=Math.floor((ch-1)/ERES.length);return {name:ERES[i][0]+(ed>0?' · reedició '+roman(ed+1):''),hue:ERES[i][1],i};}
 const TARGETS=['FABRA','LLULL','TIRANT','CANIGÓ','RODOREDA','PARAULA','LLENGUA','ROSSINYOL','PAPALLONA','MALLORCA','VALÈNCIA','TINTA','PLOMA','POEMA','LLIBRE','ESTEL','AIGUA','VERDAGUER','MERCÈ','AUSIÀS','PLAÇA','DIAMANT','ALGUER','LLETRA','FORMENTOR','SOLITUD','ESPIGUES','VELES'];
 const ALPHA='AABCDEEFGILLMNOOPRRSSTTUVXÇ';
 const LLULL_L='BCDEFGHIK';
@@ -374,6 +452,16 @@ const WEAPON_ART={
 const WART={};
 for(const id in WEAPON_ART){const img=new Image();WART[id]=Object.assign({img,ok:false},WEAPON_ART[id]);img.onload=()=>{WART[id].ok=true;WART[id].fw=img.width/WART[id].n;WART[id].fh=img.height;};img.onerror=()=>{WART[id].ok=false;};img.src='assets/armes/'+id+'.png';}
 const wartOk=id=>WART[id]&&WART[id].ok;
+
+// ================= TERRES, MARCS I EFECTES (recursos CC0 de Kenney; vegeu assets/README.md) =================
+// Terra de cada època, en el mateix ordre que ERES (tria de l'autor, 17-12-2026). Es genera amb tools/sprites.py terres.
+const TERRA_KEYS=['homilies','besties','segle-or','decadencia','renaixenca','modernisme','noucentisme','avantguardes','postguerra','avui'];
+const TERRA={},UI={};
+function loadImg(src,obj,k,cb){const img=new Image();obj[k]={img,ok:false};img.onload=()=>{obj[k].ok=true;if(cb)cb();};img.onerror=()=>{obj[k].ok=false;};img.src=src;}
+for(const k of TERRA_KEYS)loadImg('assets/terra/'+k+'.png',TERRA,k);
+// Marcs (Fantasy UI Borders, blancs: el joc els tenyeix) i efectes (Particle Pack). Quan arriben, es refan els sprites de les paraules.
+for(const k of ['marc-paraula','marc-elit','marc-cap','marc-gran','marc-hud','fx-orbe','fx-foc'])loadImg('assets/ui/'+k+'.png',UI,k,()=>{spriteCache.clear();});
+loadImg('assets/ui/marc-llibre.png',UI,'marc-llibre',()=>{document.body.classList.add('framed');});
 // Dibuixa el fotograma f d'un sprite d'arma amb la cantonada a (x,y) i mida w×h.
 function wdraw(id,f,x,y,w,h){const A=WART[id];ctx.drawImage(A.img,f*A.fw,0,A.fw,A.fh,x,y,w,h);}
 
@@ -522,7 +610,7 @@ const BASE_SLOTS=6,MAX_SLOTS=9,WEAPON_MAX=10,TOME_MAX=10,DEAL_MAX=10;
 
 // ================= DESAMENT =================
 const SAVE_KEY='lletrabonk_v2',OLD_KEY='lletrabonk_v1';
-const defaultSave=()=>({tinta:0,totalTinta:0,shop:{},unlocked:{fabra:true},maxChapter:1,bestTime:0,bestLevel:0,runs:0,kills:0,gloss:[],muted:false,lastChar:'fabra',portals:0,bestVit:0});
+const defaultSave=()=>({tinta:0,totalTinta:0,shop:{},unlocked:{fabra:true},maxChapter:1,bestTime:0,bestLevel:0,runs:0,kills:0,gloss:[],muted:false,lastChar:'fabra',portals:0,bestVit:0,prej:{},spaced:false});
 function sanitize(o){
   const s=defaultSave();if(!o||typeof o!=='object')return s;
   const num=(v,d,min)=>(typeof v==='number'&&isFinite(v)&&v>=min)?v:d;
@@ -532,8 +620,11 @@ function sanitize(o){
   if(o.unlocked&&typeof o.unlocked==='object')for(const c of CHARS)if(o.unlocked[c.id]===true)s.unlocked[c.id]=true;
   s.unlocked.fabra=true;
   if(Array.isArray(o.gloss))s.gloss=[...new Set(o.gloss.filter(w=>typeof w==='string'&&CORR[w]!==undefined))];
-  s.muted=o.muted===true;
+  s.muted=o.muted===true;s.spaced=o.spaced===true;
   if(typeof o.lastChar==='string'&&CHARS.some(c=>c.id===o.lastChar))s.lastChar=o.lastChar;
+  // Prejudicis vençuts: {id:{n: vegades, best: millor temps en segons}}. Es conserven encara que l'id ja no existeixi.
+  if(o.prej&&typeof o.prej==='object'&&!Array.isArray(o.prej))for(const id of Object.keys(o.prej).slice(0,60)){const r=o.prej[id];
+    if(/^[a-z0-9_-]{1,40}$/.test(id)&&r&&typeof r==='object')s.prej[id]={n:Math.floor(num(r.n,0,0)),best:num(r.best,0,0)};}
   return s;
 }
 let memorySave=null;
@@ -564,23 +655,43 @@ function getSprite(key,w,h,draw){
   const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w*RS));c.height=Math.max(1,Math.ceil(h*RS));
   const g=c.getContext('2d');g.scale(RS,RS);draw(g,w,h);s={c,w,h};spriteCache.set(key,s);return s;
 }
+// Espai entre lletres (guia de la British Dyslexia Association). Només si el navegador ho admet al llenç.
+const HAS_LS='letterSpacing' in ctx;
+const LSP=size=>(Math.round(size*(save.spaced?.12:.06)*10)/10)+'px';
+function setLS(g,v){if(HAS_LS)g.letterSpacing=v;}
+// Quan la tipografia acaba de carregar, es tornen a fer els sprites de text que s'havien fet amb la del sistema.
+if(document.fonts&&document.fonts.load)document.fonts.load('600 16px "Atkinson Hyperlegible Next"').then(()=>{spriteCache.clear();},()=>{});
 function rrect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
-// kind: N normal, E elit, B cap, F gran cap
+// Imatges blanques tenyides d'un color (es desen en memòria).
+const tintCache=new Map();
+function tinted(k,col){const U=UI[k];if(!U||!U.ok)return null;const key=k+'|'+col;let c=tintCache.get(key);if(c)return c;
+  c=document.createElement('canvas');c.width=U.img.width;c.height=U.img.height;const g=c.getContext('2d');g.drawImage(U.img,0,0);
+  g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,c.width,c.height);tintCache.set(key,c);return c;}
+// Marc de 9 trossos: les cantonades no es deformen i les vores s'estiren. cs: mida de la cantonada. Retorna false si el marc no ha carregat.
+function nineSlice(g,k,col,x,y,w,h,cs){const src=tinted(k,col);if(!src)return false;const S=src.width/3;cs=Math.min(cs,w/2,h/2);
+  const xs=[x,x+cs,x+w-cs,x+w],ys=[y,y+cs,y+h-cs,y+h];const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
+  for(let r=0;r<3;r++)for(let c=0;c<3;c++){if(r===1&&c===1)continue;const dw=xs[c+1]-xs[c],dh=ys[r+1]-ys[r];if(dw>0&&dh>0)g.drawImage(src,c*S,r*S,S,S,xs[c],ys[r],dw,dh);}
+  g.imageSmoothingEnabled=sm;return true;}
+// kind: N normal, E elit, B cap, F gran cap o prejudici, OK forma correcta (menú)
 function cardSprite(word,color,size,kind,flash){
+  size=Math.max(save.spaced?18:16,size); // mida mínima per llegir bé les paraules (fase de llegibilitat, 17-12-2026)
   const key='c|'+kind+'|'+word+'|'+size+'|'+color+(flash?'|f':'');
-  const font=`${size}px ${HAND}`;mctx.font=font;const tw=mctx.measureText(word).width;
-  const gold=kind==='E'||kind==='F';const pad=size*.55,w=tw+pad*2,h=size*1.75,m=gold?7:4;
+  const font=`600 ${size}px ${FONT}`,ls=LSP(size);mctx.font=font;setLS(mctx,ls);const tw=mctx.measureText(word).width;
+  const FK={N:'marc-paraula',OK:'marc-paraula',E:'marc-elit',B:'marc-cap',F:'marc-gran'}[kind];
+  const framed=!!(UI[FK]&&UI[FK].ok),boss=kind==='B'||kind==='F',gold=kind==='E'||kind==='F';
+  const h=size*1.9,cs=Math.round(h*(boss?.4:.32)),pad=Math.max(size*.55,framed?cs*.8:0),w=tw+pad*2,m=gold?7:4;
   return getSprite(key,w+m*2,h+m*2,g=>{
-    g.translate(m,m);
+    g.translate(m,m);setLS(g,ls);
     if(gold){rrect(g,-4,-4,w+8,h+8,h*.35);g.fillStyle='#ffe14d';g.fill();g.lineWidth=1.5;g.strokeStyle='#1a1d2e';g.stroke();}
-    rrect(g,0,0,w,h,h*.3);g.fillStyle=flash?color:((kind==='B'||kind==='F')?'#fff3f2':'#ffffff');g.fill();
-    g.lineWidth=(kind==='B'||kind==='F')?3.5:2;g.strokeStyle=kind==='E'?'#1a1d2e':color;g.stroke();
-    g.fillStyle=flash?'#fff':color;g.font=font;g.textAlign='center';g.textBaseline='middle';g.fillText(word,w/2,h/2-size*.06);
-    if(!flash){g.strokeStyle='#e0302a';g.lineWidth=1.3;g.beginPath();const y=h/2+size*.5;let i=0;for(let x=pad;x<=w-pad;x+=2,i++){const yy=y+Math.sin(x*.9)*1.5;if(i===0)g.moveTo(x,yy);else g.lineTo(x,yy);}g.stroke();}
+    const bg=flash?color:(boss?'#fff3f2':(kind==='E'?'#fffbe6':'#ffffff'));
+    if(framed){const k=cs*.15;g.fillStyle=bg;g.fillRect(k,k,w-2*k,h-2*k);nineSlice(g,FK,flash?'#ffffff':(kind==='E'?'#8a6200':color),0,0,w,h,cs);}
+    else{rrect(g,0,0,w,h,h*.3);g.fillStyle=bg;g.fill();g.lineWidth=boss?3.5:2;g.strokeStyle=kind==='E'?'#1a1d2e':color;g.stroke();}
+    g.fillStyle=flash?'#fff':color;g.font=font;g.textAlign='center';g.textBaseline='middle';g.fillText(word,w/2,h/2-size*.1);
+    if(!flash&&kind!=='OK'){g.strokeStyle='#e0302a';g.lineWidth=1.3;g.beginPath();const y=h/2+size*.6;let i=0;for(let x=pad;x<=w-pad;x+=2,i++){const yy=y+Math.sin(x*.9)*1.5;if(i===0)g.moveTo(x,yy);else g.lineTo(x,yy);}g.stroke();}
   });
 }
 function enemySprite(e,flash){
-  if(e.boss)return cardSprite(e.word,BOSSK[e.bk].col,e.final?26:22,e.final?'F':'B',flash);
+  if(e.boss)return cardSprite(e.word,e.col||BOSSK[e.bk].col,e.final?26:22,e.final?'F':'B',flash);
   const T=ETYPES[e.type];
   return cardSprite(e.word,T.color,e.elite?T.size+4:T.size,e.elite?'E':'N',flash);
 }
@@ -589,7 +700,7 @@ function gemSprite(ch,gold,big){
   return getSprite('g|'+ch+'|'+(gold?1:0)+(big?1:0),r*2+4,r*2+4,g=>{
     g.translate(r+2,r+2);g.beginPath();g.arc(0,0,r,0,TAU);g.fillStyle=gold?'#ffe14d':(big?'#1d7a5c':'#1f3fbf');g.fill();
     g.lineWidth=1.5;g.strokeStyle='#1a1d2e';g.stroke();
-    g.fillStyle=gold?'#1a1d2e':'#fff';g.font=`bold ${big?14:12}px system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(ch,0,1);
+    g.fillStyle=gold?'#1a1d2e':'#fff';g.font=`bold ${big?14:12}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText(ch,0,1);
   });
 }
 
@@ -673,7 +784,8 @@ function newRun(charId){
     bossIdx:0,bossOfIdx:[],bossWarned:false,bossGroup:0,groups:{},bossKills:0,finalDown:false,portal:null,portalBlock:false,portals:0,otAnnounced:false,
     ult:0,ultFx:null,ultCount:0,rerolls:1+lv('reroll'),word:pick(TARGETS),wi:0,wordsDone:0,disc:new Set(),banner:null,shake:0,eid:0,swing:0,
     choices:[],pickMode:'level',lvOpen:0,choice:null,vit:clamp(50+3*lv('vit'),0,100),vitPrev:'estable',deals:[],rejected:0,goodTaken:0,
-    tintaAcc:0,tintaFlat:0,dropMul:1,enemySpeed:1,anglBoost:0,maxW:BASE_SLOTS,hazards:[],dealN:{},follet:null};
+    tintaAcc:0,tintaFlat:0,dropMul:1,enemySpeed:1,anglBoost:0,maxW:BASE_SLOTS,hazards:[],dealN:{},follet:null,
+    arena:null,prejTinta:0,prejWins:0,prejOpen:false,finalSpawnT:0,finalFight:null};
   G.vitPrev=vitState();
   addWeapon(C.weapon);
 }
@@ -732,6 +844,7 @@ function spawnBoss(idx){
   const final=idx===2;const kind=FOLK[(3*(G.chapter-1)+idx)%FOLK.length];
   const a=rand(0,TAU);const hp=700*BOSS_MULT[idx]*hpScale();const group=++G.bossGroup;
   G.groups[group]={name:BOSSK[kind].name,max:hp,final,kind};G.bossOfIdx[idx]=group;
+  if(final)G.finalSpawnT=G.t;
   makeBoss(kind,G.p.x+Math.cos(a)*440,G.p.y+Math.sin(a)*440,hp,final,group);
   sfx('boss');G.shake=10;
   banner(BOSSK[kind].name,final?'El gran cap del capítol! Venç-lo per obrir el portal':'Cap '+(idx+1)+' de 3','#b3261e',2.8);
@@ -741,7 +854,7 @@ function ering(e,n,sp,dm){const off=rand(0,TAU);for(let i=0;i<n;i++)eshoot(e,off
 function summon(e,type,n){for(let i=0;i<n;i++){const a=i*TAU/n;if(G.enemies.length<enCap()+20)spawnEnemy(type,{x:e.x+Math.cos(a)*90,y:e.y+Math.sin(a)*90});}}
 // retorna true si el cap controla el seu propi moviment aquest fotograma
 function bossAI(e,dt,dx,dy,d){
-  if(!e.phase2&&!e.split&&e.hp<e.maxHp*.5){e.phase2=true;e.speed*=1.25;addFloater(e.x,e.y-e.r-24,'FASE 2','#b3261e',22,1.4,true);sfx('boss');if(e.bk==='follet')splitFollet(e);}
+  if(e.bk!=='prej'&&!e.phase2&&!e.split&&e.hp<e.maxHp*.5){e.phase2=true;e.speed*=1.25;addFloater(e.x,e.y-e.r-24,'FASE 2','#b3261e',22,1.4,true);sfx('boss');if(e.bk==='follet')splitFollet(e);}
   const P2=e.phase2||(e.final&&G.ct>CH_TIME);
   if(e.charge){const c=e.charge;c.t-=dt;
     if(c.phase==='tele'){if(c.t<=0){c.phase='go';c.t=.7;sfx('dash');}}
@@ -777,6 +890,15 @@ function bossAI(e,dt,dx,dy,d){
     case 'gegant': // lent; cops de peu en cercle
       e.t1-=dt;if(e.t1<=0){e.t1=P2?2.8:4;e.slam={t:1,r:190};return true;}
       return false;
+    case 'prej':{ // cap del prejudici: tres fases (patrons de Claude, pendents de revisió de l'autor)
+      const ph=e.hp<e.maxHp/3?3:(e.hp<e.maxHp*2/3?2:1);
+      if(ph!==e.ph){e.ph=ph;e.speed*=1.15;addFloater(e.x,e.y-e.r-24,'FASE '+ph,e.col,22,1.4,true);sfx('boss');G.shake=10;}
+      e.t1-=dt;if(e.t1<=0){e.t1=ph===1?2.4:(ph===2?2:1.7);const n=ph===1?5:7,a0=Math.atan2(dy,dx);for(let i=0;i<n;i++)eshoot(e,a0+(i-(n-1)/2)*.14,250,.5);sfx('boss');}
+      e.t2-=dt;if(e.t2<=0){e.t2=ph===3?3.5:5;ering(e,ph===3?18:12,180,.5);}
+      e.t4-=dt;if(e.t4<=0){e.t4=ph===1?8:6.5;summon(e,pick(ARENA_TYPES),ph===1?4:6);}
+      if(ph>=2){e.t3-=dt;if(e.t3<=0){e.t3=ph===3?.12:.18;e.spA+=.42;eshoot(e,e.spA,165,.4);}}
+      if(ph===3){e.t5-=dt;if(e.t5<=0){e.t5=4.2;if(Math.random()<.5)e.charge={phase:'tele',t:.75,a:Math.atan2(dy,dx)};else e.slam={t:1,r:170};return true;}}
+      return false;}
   }
   return false;
 }
@@ -857,7 +979,7 @@ function killEnemy(e){
   if(!G.ultFx)G.ult=Math.min(100,G.ult+(e.elite?6:.7)*G.p.ultGain);
   G.tintaAcc+=.25*chMul()*otMul();
   if(G.deadFx.length<70)G.deadFx.push({s:enemySprite(e,false),x:e.x,y:e.y,t:0,dur:.35,dead:false});
-  const col=e.boss?BOSSK[e.bk].col:ETYPES[e.type].color;
+  const col=e.boss?(e.col||BOSSK[e.bk].col):ETYPES[e.type].color;
   for(let i=0;i<(e.boss?40:5);i++)addPart(e.x,e.y,col);
   if(e.boss){bossDown(e);return;}
   const corr=CORR[e.word];
@@ -871,7 +993,9 @@ function bossDown(e){
   const alive=G.enemies.some(o=>o.boss&&!o.dead&&o.group===e.group);
   if(alive){G.shake=8;dropGem(e.x,e.y,8,true,true);return;}
   const info=G.groups[e.group];delete G.groups[e.group];
-  G.bossKills++;G.ult=Math.min(100,G.ult+30);G.shake=16;G.tintaAcc+=(info.final?80:25)*chMul();
+  G.bossKills++;
+  if(e.prej){for(let i=0;i<16;i++)dropGem(e.x+rand(-70,70),e.y+rand(-70,70),12,true,true);arenaWin();return;}
+  if(info.final)G.finalFight={hp:info.max,t:Math.max(1,G.t-G.finalSpawnT)};G.ult=Math.min(100,G.ult+30);G.shake=16;G.tintaAcc+=(info.final?80:25)*chMul();
   for(let i=0;i<16;i++)dropGem(e.x+rand(-70,70),e.y+rand(-70,70),6*(info.final?2:1),true,true);
   G.chests.push({x:e.x+40,y:e.y,dead:false});
   sfx('chest');
@@ -884,7 +1008,7 @@ function bossDown(e){
 function hurtPlayer(dmg){
   const p=G.p;if(p.inv>0||p.hp<=0)return;
   if(Math.random()<Math.min(.6,p.evade)){p.inv=.3;addFloater(p.x,p.y-p.r-8,'esquivat!','#1f3fbf',15,.7,true);return;}
-  const d=Math.max(1,dmg-p.armor);p.hp-=d;p.inv=.6;p.hurtT=.3;G.shake=Math.min(12,G.shake+6);sfx('hurt');
+  const d=Math.max(1,dmg-p.armor);p.hp-=d;p.inv=.6;p.hurtT=.3;p.hpShow=2.5;G.shake=Math.min(12,G.shake+6);sfx('hurt');
   addFloater(p.x,p.y-p.r-8,'-'+fmt(Math.max(1,d)),'#d8312b',16,.7);
 }
 
@@ -1006,7 +1130,7 @@ function spawnObject(){
 }
 function updateObjects(dt){
   const p=G.p;
-  if(G.ct>=G.nextObj){G.nextObj=G.ct+16/(1+p.fortune);if(G.objs.length<6)spawnObject();}
+  if(!G.arena&&G.ct>=G.nextObj){G.nextObj=G.ct+16/(1+p.fortune);if(G.objs.length<6)spawnObject();}
   for(const o of G.objs){
     if(o.dead)continue;const dx=o.x-p.x,dy=o.y-p.y,d=Math.hypot(dx,dy);
     if(d>2600){o.dead=true;continue;}
@@ -1111,20 +1235,79 @@ function updatePortal(){
   if(G.portalBlock){if(d>P.r+p.r+80)G.portalBlock=false;return;}
   if(d<P.r+p.r*.5){
     G.portalBlock=true;const ot=overtime();
-    G.choice={title:'Portal al capítol '+roman(P.ch),text:chapterInfo(P.ch).name+'. Conserves el nivell, les armes, els toms i la vitalitat. Els enemics seran molt més forts.',
+    G.choice={title:'Portal a la sala del prejudici',text:"Abans del capítol "+roman(P.ch)+" (" +chapterInfo(P.ch).name+") t'espera un prejudici lingüístic en una sala tancada. Com més de pressa el vencis, més tinta guanyaràs: 1000 fins a 1:00, 300 fins a 2:00 i 100 si triges més. Conserves el nivell, les armes, els toms i la vitalitat.",
       fx:`<div class="fx">${ot>0?`<div class="b">Ara ets en temps afegit: experiència i tinta ×${fmt1(otMul())}, però els enemics creixen sense aturador.</div>`:`<div>Queden ${fmtTime(CH_TIME-G.ct)} de capítol. Si et quedes, quan s'acabi el temps començarà el temps afegit.</div>`}</div>`,
       a:{label:"2 · Queda't",cls:'',fn:()=>{}},
-      b:{label:'1 · Passa al capítol '+roman(P.ch),cls:'go',fn:nextChapter},swap:true};
+      b:{label:'1 · Entra a la sala',cls:'go',fn:enterArena},swap:true};
     openChoice();
   }
 }
+// Buida el camp de joc (entre el capítol i la sala, i entre la sala i el capítol següent).
+function clearField(){G.enemies=[];G.eprojs=[];G.projs=[];G.gems=[];G.zones=[];G.chests=[];G.objs=[];G.roots=[];G.gusts=[];G.bolts=[];G.deadFx=[];G.slashes=[];G.hazards=[];}
+function gemsLeft(){let v=0;for(const g of G.gems)if(!g.dead)v+=g.v;return v;}
+// ----- sala del prejudici -----
+const ARENA_TYPES=Object.keys(ETYPES).filter(k=>ETYPES[k].w>0);
+function enterArena(){
+  const p=G.p,xpLeft=gemsLeft();
+  // Vida del cap (decisió de Claude, pendent de revisió): el dany per segon que el jugador va fer al gran cap, × 60 s.
+  // Així, vèncer-lo en menys d'un minut demana jugar bé en qualsevol capítol.
+  const ff=G.finalFight,base=700*BOSS_MULT[2]*hpScale();
+  const hp=ff?clamp(ff.hp/ff.t*60,ff.hp*.6,ff.hp*2.5):base;
+  const pi=(G.chapter-1)%PREJUDICIS.length,P=PREJUDICIS[pi];
+  clearField();G.portal=null;G.portalBlock=false;G.groups={};G.ultFx=null;G.follet=null;
+  p.x=0;p.y=ARENA_H/2-120;p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.5);p.inv=2;
+  G.portals++;save.portals++;persist();
+  const group=++G.bossGroup;G.groups[group]={name:P.name,max:hp,final:true,kind:'prej',col:P.col};
+  const e=makeBoss('prej',0,-ARENA_H/2+140,hp,true,group,P.name);
+  Object.assign(e,{prej:true,col:P.col,ph:1,t1:2,t2:4,t3:0,t4:6,t5:3});
+  G.ct=0;G.arena={pi,t:0,w:ARENA_W,h:ARENA_H,tier:prejReward(0),flash:0,won:false,reward:0};
+  if(xpLeft>0)addXP(xpLeft);
+  banner(P.name,"Prejudici lingüístic · venç-lo en menys d'un minut i guanyaràs 1000 de tinta",P.col,3.4);sfx('portal');G.shake=10;
+}
+function arenaLogic(dt){
+  const A=G.arena;A.flash=Math.max(0,A.flash-dt);
+  const r=prejReward(A.t);if(r!==A.tier){A.tier=r;A.flash=1.5;addFloater(G.p.x,G.p.y-60,'Ara: '+r+' de tinta','#9c6b00',18,1.6,true);}
+}
+// Parets de la sala: el jugador i els enemics no en surten; els trets s'aturen a la paret.
+function arenaWalls(){
+  const A=G.arena,hw=A.w/2,hh=A.h/2,p=G.p;
+  p.x=clamp(p.x,-hw+p.r,hw-p.r);p.y=clamp(p.y,-hh+p.r,hh-p.r);
+  for(const e of G.enemies){if(e.dead)continue;const m=Math.min(e.r,40);e.x=clamp(e.x,-hw+m,hw-m);e.y=clamp(e.y,-hh+m,hh-m);}
+  for(const b of G.eprojs)if(!b.dead&&(b.x<-hw||b.x>hw||b.y<-hh||b.y>hh))b.dead=true;
+  for(const b of G.projs)if(!b.dead&&(b.x<-hw-100||b.x>hw+100||b.y<-hh-100||b.y>hh+100))b.dead=true;
+  for(const g of G.gems){g.x=clamp(g.x,-hw+10,hw-10);g.y=clamp(g.y,-hh+10,hh-10);}
+}
+// En vèncer el prejudici: la tinta és una xifra fixa i es desa a l'acte (decisió de l'autor).
+function arenaWin(){
+  const A=G.arena;if(!A||A.won)return;A.won=true;
+  const r=prejReward(A.t);A.reward=r;
+  save.tinta+=r;save.totalTinta+=r;
+  const P=PREJUDICIS[A.pi],rec=save.prej[P.id]||{n:0,best:0};rec.n++;rec.best=rec.best>0?Math.min(rec.best,A.t):A.t;save.prej[P.id]=rec;
+  persist();
+  G.prejTinta+=r;G.prejWins++;G.p.inv=99;G.shake=16;sfx('portal');
+  for(const o of G.enemies)if(!o.boss)o.dead=true;for(const b of G.eprojs)b.dead=true;
+}
+function openPrej(){
+  const A=G.arena,P=PREJUDICIS[A.pi];state='choice';keys.clear();joy.active=false;G.lvOpen=performance.now();G.prejOpen=true;
+  $('pjTitle').textContent=P.name;$('pjTitle').style.color=P.col;
+  $('pjTime').innerHTML=`L'has vençut en <b>${fmtTime(A.t)}</b> · <span class="ink">+${A.reward} de tinta</span> (ja és desada)`;
+  const tiers=[['Fins a 1:00',1000],['De 1:01 a 2:00',300],['Més de 2:00',100]];
+  $('pjTiers').innerHTML=tiers.map(t=>`<span class="chip${t[1]===A.reward?' g':''}">${t[0]} · ${t[1]}${t[1]===A.reward?' ✓':''}</span>`).join(' ');
+  const txt=String(P.text||'').trim();
+  $('pjText').innerHTML=txt?txt.split(/\n\s*\n/).map(q=>`<p>${esc(q)}</p>`).join(''):`<p class="small">Explicació pendent de l'autor.</p>`;
+  $('pjGo').textContent='Continua al capítol '+roman(G.chapter+1);
+  showScreen('sPrej');setHud(false);
+}
+function prejContinue(){
+  if(state!=='choice'||!G||!G.prejOpen||performance.now()-G.lvOpen<250)return;
+  G.prejOpen=false;nextChapter();backToPlay();
+}
 function nextChapter(){
   const p=G.p;
-  let xpLeft=0;for(const g of G.gems)if(!g.dead)xpLeft+=g.v;
-  G.chapter++;G.ct=0;G.portals++;G.enemies=[];G.eprojs=[];G.projs=[];G.gems=[];G.zones=[];G.chests=[];G.objs=[];G.roots=[];G.gusts=[];G.bolts=[];G.deadFx=[];G.slashes=[];G.hazards=[];
-  G.portal=null;G.portalBlock=false;G.bossIdx=0;G.bossOfIdx=[];G.bossWarned=false;G.groups={};G.finalDown=false;G.otAnnounced=false;G.spawnAcc=0;G.nextElite=45;G.nextObj=8;G.ultFx=null;
-  p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.5);p.inv=2;
-  save.portals++;persist();
+  const xpLeft=gemsLeft();
+  G.chapter++;G.ct=0;G.arena=null;G.enemies=[];G.eprojs=[];G.projs=[];G.gems=[];G.zones=[];G.chests=[];G.objs=[];G.roots=[];G.gusts=[];G.bolts=[];G.deadFx=[];G.slashes=[];G.hazards=[];
+  G.portal=null;G.portalBlock=false;G.bossIdx=0;G.bossOfIdx=[];G.bossWarned=false;G.groups={};G.finalDown=false;G.otAnnounced=false;G.spawnAcc=0;G.nextElite=45;G.nextObj=8;G.ultFx=null;G.finalFight=null;
+  p.x=0;p.y=0;p.inv=2;
   if(xpLeft>0)addXP(xpLeft);
   banner('Capítol '+roman(G.chapter),chapterInfo(G.chapter).name,'#1f3fbf',3.2);sfx('portal');
 }
@@ -1162,7 +1345,7 @@ function cleanup(){for(const k of ARRS)compact(G[k]);}
 const keys=new Set();let wantDash=false,wantUlt=false;
 const joy={active:false,id:null,ox:0,oy:0,dx:0,dy:0};
 function update(dt){
-  G.t+=dt;G.ct+=dt;const p=G.p;
+  G.t+=dt;if(G.arena)G.arena.t+=dt;else G.ct+=dt;const p=G.p;
   G.tintaAcc+=dt*.12*chMul()*otMul();
   let mx=0,my=0;
   if(keys.has('KeyA')||keys.has('ArrowLeft'))mx-=1;if(keys.has('KeyD')||keys.has('ArrowRight'))mx+=1;
@@ -1175,16 +1358,17 @@ function update(dt){
   const sp=playerSpeed();
   if(p.dashT>0){p.dashT-=dt;p.x+=p.dashDx*sp*3.4*dt;p.y+=p.dashDy*sp*3.4*dt;addPart(p.x,p.y,'#1f3fbf');}
   else{p.x+=mx*sp*dt;p.y+=my*sp*dt;}
-  p.inv=Math.max(0,p.inv-dt);p.hurtT=Math.max(0,(p.hurtT||0)-dt);p.ultPose=Math.max(0,(p.ultPose||0)-dt);if(mx<-.1)p.flip=true;else if(mx>.1)p.flip=false;
+  p.inv=Math.max(0,p.inv-dt);p.hurtT=Math.max(0,(p.hurtT||0)-dt);p.hpShow=Math.max(0,(p.hpShow||0)-dt);p.ultPose=Math.max(0,(p.ultPose||0)-dt);if(mx<-.1)p.flip=true;else if(mx>.1)p.flip=false;
   const regen=p.regen+(vitState()==='viva'?.5:0);
   if(regen>0)p.hp=Math.min(p.maxHp,p.hp+regen*dt);
   if(wantUlt){wantUlt=false;tryUlt();}
-  buildGrid();spawnLogic(dt);updateEnemies(dt);
+  buildGrid();if(G.arena)arenaLogic(dt);else spawnLogic(dt);updateEnemies(dt);if(G.arena)arenaWalls();
   for(const w of G.weapons)WEAPONS[w.id].update(w,dt);
   updateProjs(dt);updateEProjs(dt);updateZones(dt);updateHazards(dt);updateGems(dt);updateChests();updateUlt(dt);updateFx(dt);
   if(p.hp<=0){cleanup();p.hp=0;gameOver(false);return;}
   updateObjects(dt);if(state!=='playing'){cleanup();return;}
   updatePortal();cleanup();if(state!=='playing')return;
+  if(G.arena&&G.arena.won){openPrej();return;}
   if(G.pending>0)openLevelUp();
 }
 
@@ -1293,24 +1477,37 @@ function gameOver(abandon){
   const rows=[['Autor',esc(G.char.name)],['Capítol assolit',roman(G.chapter)+' · '+esc(chapterInfo(G.chapter).name)],['Portals travessats',G.portals],['Temps total',fmtTime(G.t)+(newBest?' · rècord!':'')],['Nivell',G.level],
     ['Errors corregits',fmt(G.kills)],['Caps vençuts',G.bossKills],['Paraules completes',G.wordsDone],['Dany total',fmt(G.dealt)],
     ['Vitalitat final',Math.round(G.vit)+' · '+VIT_LABEL[vitState()]+' · tinta ×'+fmt1(vf)],['Tractes acceptats / rebutjats',G.deals.length+' / '+G.rejected],['Correccions noves al glossari',newGloss],
+    ...(G.prejWins>0||G.arena?[['Prejudicis vençuts',G.prejWins+(G.prejTinta?' · +'+G.prejTinta+' de tinta (desada en vèncer-los)':'')+(G.arena&&!G.arena.won?' · la sala no s\'ha superat':'')]]:[]),
     ['Tinta guanyada','<span class="ink">+'+fmt(earned)+'</span>'],['Tinta total',fmt(save.tinta)]];
   $('overStats').innerHTML=rows.map(r=>`<div class="stat"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
   setHud(false);showScreen('sOver');
 }
 
 // ================= DIBUIX =================
-let menuT=0;const menuWords=[];
+let menuT=0,menuFixT=1.5;const menuWords=[];
 function hash2(a,b){let h=(a*374761393+b*668265263)|0;h=(h^(h>>>13))*1274126177|0;return ((h^(h>>>16))>>>0);}
-function drawPaper(cx,cy,hue,ox,oy,stain){
+// Terra de l'època: el bloc de 8 x 8 rajoles, ampliat ×3 sense suavitzar (pixel art), es repeteix.
+const FLOOR_SCALE=3,FLOOR_VEIL=.35,floorCache={};
+// Els escaquers tenen molt de contrast: s'hi posa més vel perquè les paraules es llegeixin bé (decisió de Claude).
+const FLOOR_VEIL_ERA={'segle-or':.6,modernisme:.6,avantguardes:.6};
+function floorPattern(era){const k=TERRA_KEYS[era],T=k&&TERRA[k];if(!T||!T.ok)return null;
+  if(!floorCache[k]){const c=document.createElement('canvas');c.width=T.img.width*FLOOR_SCALE;c.height=T.img.height*FLOOR_SCALE;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(T.img,0,0,c.width,c.height);floorCache[k]=ctx.createPattern(c,'repeat');}
+  return floorCache[k];}
+function drawPaper(cx,cy,hue,ox,oy,stain,era,veil){
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle=`hsl(${hue},40%,97%)`;ctx.fillRect(0,0,W,H);
   ctx.setTransform(RS,0,0,RS,DPR*W/2-RS*cx+ox*DPR,DPR*H/2-RS*cy+oy*DPR);
   const hw=W/2/ZOOM+40,hh=H/2/ZOOM+40,x0=cx-hw,x1=cx+hw,y0=cy-hh,y1=cy+hh;
+  const pat=era===undefined?null:floorPattern(era);
+  if(pat){ctx.imageSmoothingEnabled=false;ctx.fillStyle=pat;ctx.fillRect(x0,y0,x1-x0,y1-y0);ctx.imageSmoothingEnabled=true;
+    // Vel de paper perquè les paraules i els trets destaquin sobre qualsevol terra (decisió de Claude, pendent de l'autor).
+    ctx.fillStyle=`rgba(253,253,247,${veil===undefined?(FLOOR_VEIL_ERA[TERRA_KEYS[era]]||FLOOR_VEIL):veil})`;ctx.fillRect(x0,y0,x1-x0,y1-y0);}
   if(stain>0){const C=230;ctx.fillStyle='rgba(26,29,46,.16)';
     for(let gx=Math.floor(x0/C)-1;gx<=Math.floor(x1/C)+1;gx++)for(let gy=Math.floor(y0/C)-1;gy<=Math.floor(y1/C)+1;gy++){
       const h=hash2(gx,gy);if((h%1000)/1000>=stain*.5)continue;
       const bx=gx*C+(h>>>10)%C,by=gy*C+(h>>>18)%C,r=18+(h>>>4)%40;
       ctx.beginPath();ctx.arc(bx,by,r,0,TAU);ctx.fill();
       for(let k=0;k<4;k++){const a=k*1.7+(h%7),dd=r+8+((h>>>(k*3))%20);ctx.beginPath();ctx.arc(bx+Math.cos(a)*dd,by+Math.sin(a)*dd,3+((h>>>(k*2))%6),0,TAU);ctx.fill();}}}
+  if(pat)return;
   ctx.lineWidth=1.2;ctx.strokeStyle='rgba(31,63,191,.17)';ctx.beginPath();
   for(let y=Math.floor(y0/34)*34;y<=y1;y+=34){ctx.moveTo(x0,y);ctx.lineTo(x1,y);}ctx.stroke();
   ctx.strokeStyle='rgba(216,49,43,.32)';ctx.lineWidth=2;ctx.beginPath();
@@ -1320,16 +1517,21 @@ function drawPaper(cx,cy,hue,ox,oy,stain){
 }
 function drawMenuBg(dt){
   menuT+=dt;
-  if(!menuWords.length){const all=[];for(const k in ETYPES)for(const w of ETYPES[k].list)all.push([k,w]);
-    for(let i=0;i<18;i++){const [k,w]=pick(all);menuWords.push({k,w,x:rand(0,1),y:rand(0,1),v:rand(.008,.025),ph:rand(0,TAU)});}}
-  drawPaper(0,0,48,0,0,0);
-  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalAlpha=.5;
-  for(const m of menuWords){m.x+=m.v*dt;if(m.x>1.15){m.x=-.15;m.y=rand(0,1);}
-    const s=cardSprite(m.w,ETYPES[m.k].color,ETYPES[m.k].size,'N',false);
-    const x=m.x*W,y=m.y*H+Math.sin(menuT+m.ph)*8;ctx.drawImage(s.c,x-s.w*ZOOM/2,y-s.h*ZOOM/2,s.w*ZOOM,s.h*ZOOM);}
+  if(!menuWords.length){const all=[];for(const k in ETYPES)if(!ETYPES[k].noGloss)for(const w of ETYPES[k].list)all.push([k,w]);
+    for(let i=0;i<18;i++){const [k,w]=pick(all);menuWords.push({k,w,x:rand(0,1),y:rand(0,1),v:rand(.008,.025),ph:rand(0,TAU),fix:-1});}}
+  menuFixT-=dt;if(menuFixT<=0){menuFixT=rand(1.6,3);const c=menuWords.filter(m=>m.fix<0&&m.x>.05&&m.x<.95);if(c.length)pick(c).fix=0;}
+  const ci=chapterInfo(save.maxChapter);
+  drawPaper(menuT*14,menuT*5,ci.hue,0,0,0,ci.i,.42);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  for(const m of menuWords){m.x+=m.v*dt;if(m.x>1.15){m.x=-.15;m.y=rand(0,1);m.fix=-1;const all=ETYPES[m.k].list;m.w=pick(all);}
+    if(m.fix>=0)m.fix+=dt;
+    const T=ETYPES[m.k],ok=m.fix>.7,s=ok?cardSprite(T.words[m.w],'#1d7a46',T.size,'OK',false):cardSprite(m.w,T.color,T.size,'N',false);
+    const x=m.x*W,y=m.y*H+Math.sin(menuT+m.ph)*8,w=s.w*ZOOM,h=s.h*ZOOM;
+    ctx.globalAlpha=ok?Math.min(.75,.5+(m.fix-.7)):.5;ctx.drawImage(s.c,x-w/2,y-h/2,w,h);
+    if(m.fix>=0&&!ok){const f=Math.min(1,m.fix/.5);ctx.globalAlpha=.85;ctx.strokeStyle='#d8312b';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-w*.4,y);ctx.lineTo(x-w*.4+w*.8*f,y);ctx.stroke();}}
   ctx.globalAlpha=1;
 }
-function wtext(t,x,y,size,color,weight){ctx.font=`${weight||700} ${size}px system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3.5;ctx.strokeStyle='rgba(253,253,247,.95)';ctx.strokeText(t,x,y);ctx.fillStyle=color;ctx.fillText(t,x,y);}
+function wtext(t,x,y,size,color,weight){ctx.font=`${weight||700} ${size}px ${FONT}`;setLS(ctx,LSP(size));ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3.5;ctx.strokeStyle='rgba(253,253,247,.95)';ctx.strokeText(t,x,y);ctx.fillStyle=color;ctx.fillText(t,x,y);}
 function drawObj(o){
   const O=OBJS[o.kind],x=o.x,y=o.y,b=Math.sin(G.t*3+o.ph)*3;const p=G.p;const near=Math.hypot(x-p.x,y-p.y)<240;
   if(o.kind==='ateneu'){
@@ -1351,10 +1553,10 @@ function drawObj(o){
       ctx.lineWidth=2;ctx.strokeStyle='#1a1d2e';ctx.fillStyle='#d8312b';for(let i=0;i<5;i++){const a=i*TAU/5;ctx.beginPath();ctx.arc(Math.cos(a)*4,-15+Math.sin(a)*4,5,0,TAU);ctx.fill();}
       ctx.beginPath();ctx.arc(0,-15,8,0,TAU);ctx.stroke();break;
     case 'mestre':
-      ctx.fillStyle='#2b3a42';ctx.fillRect(-21,-14,42,26);ctx.strokeRect(-21,-14,42,26);ctx.fillStyle='#fff';ctx.font=`16px ${HAND}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('l·l à é',0,-1);
+      ctx.fillStyle='#2b3a42';ctx.fillRect(-21,-14,42,26);ctx.strokeRect(-21,-14,42,26);ctx.fillStyle='#fff';ctx.font=`16px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('l·l à é',0,-1);
       ctx.strokeStyle='#9c4a12';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-14,12);ctx.lineTo(-18,20);ctx.moveTo(14,12);ctx.lineTo(18,20);ctx.stroke();break;
     case 'retol':case 'publi':{
-      const pub=o.kind==='publi';ctx.font=`bold 12px system-ui,sans-serif`;const tw=ctx.measureText(o.word).width+16,hh=22;
+      const pub=o.kind==='publi';ctx.font=`bold 12px ${FONT}`;const tw=ctx.measureText(o.word).width+16,hh=22;
       ctx.strokeStyle='#1a1d2e';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-tw/2+6,hh/2);ctx.lineTo(-tw/2+6,22);ctx.moveTo(tw/2-6,hh/2);ctx.lineTo(tw/2-6,22);ctx.stroke();ctx.lineWidth=2;
       ctx.fillStyle=pub?'#ffe14d':'#1f3fbf';rrect(ctx,-tw/2,-hh/2,tw,hh,4);ctx.fill();ctx.stroke();
       ctx.fillStyle=pub?'#d8312b':'#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.word,0,1);break;}
@@ -1363,7 +1565,7 @@ function drawObj(o){
       ctx.strokeStyle='#2b8ac2';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(0,-10);ctx.quadraticCurveTo(10,-18,14,4);ctx.moveTo(0,-10);ctx.quadraticCurveTo(-10,-18,-14,4);ctx.stroke();break;
     case 'traductor':
       ctx.fillStyle='#3a3f52';rrect(ctx,-13,-20,26,38,5);ctx.fill();ctx.stroke();ctx.fillStyle='#bfe3f5';ctx.fillRect(-9,-15,18,26);
-      ctx.fillStyle='#1a1d2e';ctx.font='bold 10px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('A→Z',0,-2);break;
+      ctx.fillStyle='#1a1d2e';ctx.font='bold 10px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('A→Z',0,-2);break;
     case 'calcs':
       ctx.fillStyle='#5b2a6e';rrect(ctx,-18,-12,36,26,5);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(-18,-2);ctx.lineTo(18,-2);ctx.stroke();
       ctx.fillStyle='#ffe14d';ctx.fillRect(-4,-6,8,9);ctx.strokeRect(-4,-6,8,9);break;
@@ -1384,7 +1586,7 @@ function drawObj(o){
     case 'armanova':{const Wd=WEAPONS[o.wid]||WEAPONS.dicc;const gl=6+Math.sin(G.t*6)*3;
       ctx.fillStyle='rgba(255,225,77,.5)';ctx.beginPath();ctx.arc(0,0,22+gl,0,TAU);ctx.fill();
       ctx.fillStyle=Wd.color;rrect(ctx,-18,-16,36,32,7);ctx.fill();ctx.stroke();
-      ctx.fillStyle='#fff';ctx.font='800 12px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(Wd.ab,0,1);break;}
+      ctx.fillStyle='#fff';ctx.font='800 12px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(Wd.ab,0,1);break;}
   }
   ctx.restore();
   const col=O.good===null?'#9c6b00':(O.good?'#1d7a46':'#5b2a6e');
@@ -1395,7 +1597,10 @@ function render(dt){
   if(state==='menu'||!G){drawMenuBg(dt);return;}
   const p=G.p;let ox=0,oy=0;if(G.shake>0&&state==='playing'){ox=rand(-G.shake,G.shake);oy=rand(-G.shake,G.shake);}
   const ci=chapterInfo(G.chapter);const stain=clamp((40-G.vit)/40,0,1);
-  drawPaper(p.x,p.y,ci.hue,ox,oy,stain);
+  drawPaper(p.x,p.y,ci.hue,ox,oy,stain,ci.i);
+  if(G.arena){const A=G.arena,hw=A.w/2,hh=A.h/2,B=6000,col=PREJUDICIS[A.pi].col; // fora de la sala, fosc
+    ctx.fillStyle='rgba(26,29,46,.9)';ctx.fillRect(-B,-B,2*B,B-hh);ctx.fillRect(-B,hh,2*B,B-hh);ctx.fillRect(-B,-hh,B-hw,2*hh);ctx.fillRect(hw,-hh,B-hw,2*hh);
+    ctx.lineWidth=10;ctx.strokeStyle='#1a1d2e';ctx.strokeRect(-hw-5,-hh-5,A.w+10,A.h+10);ctx.lineWidth=3;ctx.strokeStyle=col;ctx.strokeRect(-hw+4,-hh+4,A.w-8,A.h-8);}
   const hw=W/2/ZOOM+80,hh=H/2/ZOOM+80,vx0=p.x-hw,vx1=p.x+hw,vy0=p.y-hh,vy1=p.y+hh;
   const vis=(x,y,m)=>x>vx0-(m||0)&&x<vx1+(m||0)&&y>vy0-(m||0)&&y<vy1+(m||0);
   // portal
@@ -1441,6 +1646,9 @@ function render(dt){
   // fogueres del dimoni
   for(const h of G.hazards){if(!vis(h.x,h.y,h.r))continue;ctx.save();
     if(h.arm>0){ctx.strokeStyle='rgba(198,40,40,.8)';ctx.setLineDash([8,6]);ctx.lineWidth=3;ctx.beginPath();ctx.arc(h.x,h.y,h.r*(1-h.arm*.3),0,TAU);ctx.stroke();ctx.fillStyle='rgba(198,40,40,.08)';ctx.fill();}
+    else if(tinted('fx-foc','#ff6a1f')){const f=tinted('fx-foc','#ff6a1f');ctx.globalAlpha=clamp(h.life/3,0,1)*.9+.1;ctx.fillStyle='rgba(198,40,40,.3)';ctx.beginPath();ctx.arc(h.x,h.y,h.r,0,TAU);ctx.fill();
+      ctx.lineWidth=2;ctx.strokeStyle='rgba(120,20,20,.7)';ctx.stroke();ctx.translate(h.x,h.y);
+      for(let i=0;i<2;i++){ctx.save();ctx.rotate(G.t*(i?-1.7:1.2)+i);const d=h.r*(2.1-i*.5)*(1+.06*Math.sin(G.t*11+i));ctx.drawImage(f,-d/2,-d/2,d,d);ctx.restore();}}
     else{ctx.globalAlpha=clamp(h.life/3,0,1)*.9+.1;ctx.fillStyle='rgba(198,40,40,.3)';ctx.beginPath();ctx.arc(h.x,h.y,h.r,0,TAU);ctx.fill();ctx.fillStyle='#c62828';
       for(let i=0;i<7;i++){const an=i*TAU/7+G.t,rx=h.x+Math.cos(an)*h.r*.6,ry=h.y+Math.sin(an)*h.r*.6,hg=12+7*Math.sin(G.t*14+i);ctx.beginPath();ctx.moveTo(rx-7,ry+6);ctx.quadraticCurveTo(rx,ry-hg*1.4,rx+7,ry+6);ctx.closePath();ctx.fill();}}
     ctx.restore();}
@@ -1460,11 +1668,14 @@ function render(dt){
     const sh=e.st==='tele'?rand(-2.5,2.5):0;
     if(e.invis)ctx.globalAlpha=e.flash>0?.6:.2;
     ctx.drawImage(s.c,e.x-s.w/2+sh,e.y-s.h/2+by,s.w,s.h);ctx.globalAlpha=1;
-    if(e.st==='tele'&&!e.boss){ctx.fillStyle='#d8312b';ctx.font='900 18px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',e.x,e.y-s.h/2-10);}
+    if(e.st==='tele'&&!e.boss){ctx.fillStyle='#d8312b';ctx.font='900 18px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',e.x,e.y-s.h/2-10);}
     if(e.elite&&e.hp<e.maxHp){const bw=s.w*.7;ctx.fillStyle='rgba(26,29,46,.25)';ctx.fillRect(e.x-bw/2,e.y+s.h/2+2,bw,4);ctx.fillStyle='#d8312b';ctx.fillRect(e.x-bw/2,e.y+s.h/2+2,bw*clamp(e.hp/e.maxHp,0,1),4);}}
   // projectils enemics
   ctx.textAlign='center';ctx.textBaseline='middle';
-  for(const b of G.eprojs){if(!vis(b.x,b.y))continue;ctx.fillStyle='#d8312b';ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,TAU);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 11px system-ui,sans-serif';ctx.fillText('!',b.x,b.y+1);}
+  {const glow=tinted('fx-orbe','#ff3b2f');ctx.font='bold 11px '+FONT;setLS(ctx,'0px');ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const b of G.eprojs){if(!vis(b.x,b.y))continue;
+    if(glow){const d=b.r*4.2;ctx.globalAlpha=.75;ctx.drawImage(glow,b.x-d/2,b.y-d/2,d,d);ctx.globalAlpha=1;}
+    ctx.fillStyle='#d8312b';ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,TAU);ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#1a1d2e';ctx.stroke();ctx.fillStyle='#fff';ctx.fillText('!',b.x,b.y+1);}}
   // ràfegues de vent
   if(wartOk('veles')&&wartOk('veles-objecte')){const A=WART.veles,F=WART['veles-objecte'];ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
     for(const g of G.gusts){const k=g.t/g.dur;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(g.a);if(Math.cos(g.a)<0)ctx.scale(1,-1);
@@ -1504,7 +1715,7 @@ function render(dt){
     if(wartOk('roda')){const im=WART.roda.img,d=rw.orbR*2*32/26;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
       for(const o of rw.orbs){ctx.save();ctx.translate(o.x,o.y);ctx.rotate(Math.atan2(o.y-p.y,o.x-p.x)+Math.PI/2);ctx.drawImage(im,-d/2,-d/2,d,d);ctx.restore();}}
     else for(const o of rw.orbs){ctx.fillStyle='#7a2e8f';ctx.strokeStyle='#1a1d2e';ctx.lineWidth=2;ctx.beginPath();ctx.arc(o.x,o.y,rw.orbR,0,TAU);ctx.fill();ctx.stroke();
-      ctx.fillStyle='#fff';ctx.font=`bold ${Math.round(rw.orbR*1.2)}px Georgia,serif`;ctx.fillText(o.l,o.x,o.y+1);}}
+      ctx.fillStyle='#fff';ctx.font=`bold ${Math.round(rw.orbR*1.2)}px ${FONT}`;ctx.fillText(o.l,o.x,o.y+1);}}
   // talls d'espasa
   if(wartOk('espasa')){const A=WART.espasa;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
     for(const s of G.slashes){const k=s.t/s.dur,sc=s.R/A.R;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(s.a);if(Math.cos(s.a)<0)ctx.scale(1,-1); // el tall sempre va de dalt a baix
@@ -1525,7 +1736,7 @@ function render(dt){
   }
   else if(!blink){ctx.fillStyle='rgba(26,29,46,.18)';ctx.beginPath();ctx.ellipse(p.x,p.y+p.r*.9,p.r*.9,p.r*.35,0,0,TAU);ctx.fill();
     ctx.fillStyle=G.char.color;ctx.strokeStyle='#1a1d2e';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,TAU);ctx.fill();ctx.stroke();
-    ctx.fillStyle='#fff';ctx.font=`18px ${HAND}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(G.char.ini,p.x,p.y+1);
+    ctx.fillStyle='#fff';ctx.font=`18px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(G.char.ini,p.x,p.y+1);
     const fx=p.x+Math.cos(p.face)*(p.r+9),fy=p.y+Math.sin(p.face)*(p.r+9);ctx.save();ctx.translate(fx,fy);ctx.rotate(p.face);ctx.fillStyle='#1a1d2e';ctx.beginPath();ctx.moveTo(6,0);ctx.lineTo(-4,-5);ctx.lineTo(-4,5);ctx.closePath();ctx.fill();ctx.restore();}
   // ultimate
   if(G.ultFx){const u=G.ultFx;ctx.strokeStyle=G.char.color;ctx.globalAlpha=clamp(1-u.r/u.max,0,1);ctx.lineWidth=14;ctx.beginPath();ctx.arc(u.x,u.y,u.r,0,TAU);ctx.stroke();
@@ -1534,100 +1745,169 @@ function render(dt){
   for(const q of G.parts){ctx.globalAlpha=clamp(q.life/q.max,0,1);ctx.fillStyle=q.c;ctx.fillRect(q.x-q.s/2,q.y-q.s/2,q.s,q.s);}ctx.globalAlpha=1;
   // textos flotants
   ctx.textAlign='center';ctx.textBaseline='middle';
-  for(const f of G.floaters){ctx.globalAlpha=clamp(f.life/f.max*1.5,0,1);ctx.font=`${f.bold?'800 ':'700 '}${f.size}px system-ui,sans-serif`;ctx.lineWidth=3.5;ctx.strokeStyle='rgba(253,253,247,.95)';ctx.strokeText(f.text,f.x,f.y);ctx.fillStyle=f.c;ctx.fillText(f.text,f.x,f.y);}
+  for(const f of G.floaters){ctx.globalAlpha=clamp(f.life/f.max*1.5,0,1);ctx.font=`${f.bold?'800 ':'700 '}${f.size}px ${FONT}`;setLS(ctx,LSP(f.size));ctx.lineWidth=3.5;ctx.strokeStyle='rgba(253,253,247,.95)';ctx.strokeText(f.text,f.x,f.y);ctx.fillStyle=f.c;ctx.fillText(f.text,f.x,f.y);}
   ctx.globalAlpha=1;
   drawHUD();
 }
-function hudText(t,x,y,size,color,align,weight){ctx.font=`${weight||800} ${size}px system-ui,sans-serif`;ctx.textAlign=align||'left';ctx.textBaseline='middle';ctx.lineWidth=4;ctx.strokeStyle='rgba(253,253,247,.92)';ctx.strokeText(t,x,y);ctx.fillStyle=color;ctx.fillText(t,x,y);}
+function hudText(t,x,y,size,color,align,weight,maxW){ctx.font=`${weight||800} ${size}px ${FONT}`;setLS(ctx,LSP(size));ctx.textAlign=align||'left';ctx.textBaseline='middle';ctx.lineWidth=4;ctx.strokeStyle='rgba(253,253,247,.92)';
+  if(maxW){ctx.strokeText(t,x,y,maxW);ctx.fillStyle=color;ctx.fillText(t,x,y,maxW);}else{ctx.strokeText(t,x,y);ctx.fillStyle=color;ctx.fillText(t,x,y);}}
 function bar(x,y,w,h,k,fill,back){ctx.fillStyle=back||'rgba(26,29,46,.14)';rrect(ctx,x,y,w,h,h/2);ctx.fill();if(k>0){ctx.save();rrect(ctx,x,y,w,h,h/2);ctx.clip();ctx.fillStyle=fill;ctx.fillRect(x,y,w*clamp(k,0,1),h);ctx.restore();}ctx.lineWidth=2;ctx.strokeStyle='#1a1d2e';rrect(ctx,x,y,w,h,h/2);ctx.stroke();}
+// Zona lliure entre la targeta de dalt i la fila d'armes: les fletxes i el bàner no hi entren.
+const HUDBOX={top:0,bottom:0};
 function edgeArrow(wx,wy,color){
-  const p=G.p,dx=(wx-p.x)*ZOOM,dy=(wy-p.y)*ZOOM;if(Math.abs(dx)<W/2-20&&Math.abs(dy)<H/2-20)return;const a=Math.atan2(dy,dx);
-  const m=40,sx=clamp(W/2+dx,m,W-m),sy=clamp(H/2+dy,m+110,H-m-60);ctx.save();ctx.translate(sx,sy);ctx.rotate(a);ctx.fillStyle=color;ctx.strokeStyle='#1a1d2e';ctx.lineWidth=2;
+  const p=G.p,dx=(wx-p.x)*ZOOM,dy=(wy-p.y)*ZOOM;if(Math.abs(dx)<W/2-20&&H/2+dy>HUDBOX.top&&H/2+dy<HUDBOX.bottom)return;const a=Math.atan2(dy,dx); // si l'objectiu és visible i el HUD no el tapa, no cal fletxa
+  const m=40,sx=clamp(W/2+dx,m,W-m),sy=clamp(H/2+dy,HUDBOX.top+24,Math.max(HUDBOX.top+24,HUDBOX.bottom-24));ctx.save();ctx.translate(sx,sy);ctx.rotate(a);ctx.fillStyle=color;ctx.strokeStyle='#1a1d2e';ctx.lineWidth=2;
   ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-8,-10);ctx.lineTo(-8,10);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
 }
+// Icona de cada arma al HUD: el sprite de l'arma; si no n'hi ha, l'abreviatura.
+const WICON={veles:'veles-objecte'};
+function weaponSlot(w,x,y,s){
+  const Wd=WEAPONS[w.id],id=WICON[w.id]||w.id;
+  ctx.fillStyle='rgba(255,255,255,.92)';rrect(ctx,x,y,s,s,7);ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle=Wd.color;ctx.stroke();
+  if(wartOk(id)){const A=WART[id],k=Math.min((s-8)/A.fw,(s-8)/A.fh),dw=A.fw*k,dh=A.fh*k;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';wdraw(id,0,x+(s-dw)/2,y+(s-dh)/2,dw,dh);}
+  else{ctx.fillStyle=Wd.color;rrect(ctx,x+4,y+4,s-8,s-8,5);ctx.fill();ctx.fillStyle='#fff';ctx.font='800 11px '+FONT;setLS(ctx,'0px');ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(Wd.ab,x+s/2,y+s/2);}
+  const lt=w.lvl>=WEAPON_MAX?'MÀX':String(w.lvl);ctx.font='800 10px '+FONT;setLS(ctx,'0px');const tw=ctx.measureText(lt).width+8;
+  ctx.fillStyle='#1a1d2e';rrect(ctx,x+s-tw+3,y+s-11,tw,14,4);ctx.fill();ctx.fillStyle=w.lvl>=WEAPON_MAX?'#ffe14d':'#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(lt,x+s-tw/2+3,y+s-4);
+}
 function drawHUD(){
-  ctx.setTransform(DPR,0,0,DPR,0,0);const p=G.p;const narrow=W<560;const ot=overtime();
-  // experiència
-  ctx.fillStyle='rgba(26,29,46,.12)';ctx.fillRect(0,0,W,8);ctx.fillStyle='#1f3fbf';ctx.fillRect(0,0,W*clamp(G.xp/G.xpNeed,0,1),8);
-  // vida
-  const hpw=Math.min(230,W*(narrow?.36:.3));
-  bar(14,18,hpw,18,p.hp/p.maxHp,'#d8312b');hudText(fmt(Math.ceil(p.hp))+' / '+fmt(p.maxHp),14+hpw/2,28,12,'#1a1d2e','center');
-  hudText('Nv. '+G.level,14,50,16,'#1f3fbf');
-  // armes
-  let x=14;for(const w of G.weapons){const Wd=WEAPONS[w.id];ctx.fillStyle=Wd.color;rrect(ctx,x,64,34,28,6);ctx.fill();ctx.strokeStyle='#1a1d2e';ctx.lineWidth=2;ctx.stroke();
-    ctx.fillStyle='#fff';ctx.font='800 10px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(Wd.ab,x+17,74);ctx.font='800 9px system-ui,sans-serif';ctx.fillText(w.lvl>=WEAPON_MAX?'MÀX':w.lvl,x+17,85);x+=38;}
-  for(let i=G.weapons.length;i<G.maxW;i++){ctx.save();ctx.setLineDash([3,3]);ctx.strokeStyle='rgba(26,29,46,.35)';ctx.lineWidth=1.5;rrect(ctx,x,64,34,28,6);ctx.stroke();ctx.restore();x+=38;}
-  // rellotge
-  if(ot>0){const pulse=.75+.25*Math.sin(G.t*6);ctx.globalAlpha=pulse;hudText('+'+fmtTime(ot),W/2,28,narrow?24:30,'#d8312b','center');ctx.globalAlpha=1;}
-  else hudText(fmtTime(CH_TIME-G.ct),W/2,28,narrow?24:30,'#1a1d2e','center');
-  let wy;
-  if(narrow){wy=104;}
-  else{hudText(ot>0?'TEMPS AFEGIT · experiència i tinta ×'+fmt1(otMul()):'Capítol '+roman(G.chapter)+' · '+chapterInfo(G.chapter).name,W/2,52,13,ot>0?'#d8312b':'#55607d','center','700');wy=72;}
-  // caps del capítol
-  const pipW=26,px0=W/2-pipW*1.5;
-  for(let i=0;i<3;i++){const cx=px0+i*pipW+pipW/2,cy=wy;let st='next';if(i<G.bossIdx)st=G.groups[G.bossOfIdx[i]]?'alive':'done';
-    ctx.beginPath();ctx.arc(cx,cy,i===2?9:7,0,TAU);
-    ctx.fillStyle=st==='done'?'#1a1d2e':(st==='alive'?'#d8312b':'#fff');ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#1a1d2e';ctx.stroke();
-    if(st==='alive'){ctx.globalAlpha=.5+.5*Math.sin(G.t*8);ctx.strokeStyle='#d8312b';ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,cy,13,0,TAU);ctx.stroke();ctx.globalAlpha=1;}}
-  let nextTxt='';if(G.bossIdx<3)nextTxt=(G.bossIdx===2?'Gran cap':'Cap')+' en '+fmtTime(BOSS_AT[G.bossIdx]-G.ct);else if(G.portal)nextTxt='Portal obert';else if(!G.finalDown)nextTxt='Venç el gran cap';
-  if(nextTxt)hudText(nextTxt,px0+pipW*3+10,wy,12,G.portal?'#1f3fbf':'#b3261e','left','800');
-  wy+=18;
-  // barres de caps
-  let shown=0;for(const gk in G.groups){if(shown>=2)break;const gi=G.groups[gk];let sum=0;for(const e of G.enemies)if(e.boss&&!e.dead&&String(e.group)===gk)sum+=Math.max(0,e.hp);if(sum<=0)continue;
-    const bw=Math.min(420,W*.6);hudText((gi.final?'★ ':'')+gi.name,W/2,wy+4,13,BOSSK[gi.kind].col,'center');bar(W/2-bw/2,wy+13,bw,11,sum/gi.max,BOSSK[gi.kind].col);wy+=34;shown++;}
-  // paraula objectiu
-  const L=[...G.word];const bs=narrow?20:24,gap=4,tw=L.length*(bs+gap)-gap;let lx=W/2-tw/2;
-  for(let i=0;i<L.length;i++){const done=i<G.wi,next=i===G.wi;ctx.fillStyle=done?'#1f3fbf':(next?'#ffe14d':'rgba(255,255,255,.85)');rrect(ctx,lx,wy,bs,bs,5);ctx.fill();
-    ctx.lineWidth=next?2.5:1.5;ctx.strokeStyle=done||next?'#1a1d2e':'rgba(26,29,46,.35)';ctx.stroke();
-    ctx.fillStyle=done?'#fff':(next?'#1a1d2e':'rgba(26,29,46,.4)');ctx.font=`800 ${bs*.55}px system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(L[i],lx+bs/2,wy+bs/2+1);lx+=bs+gap;}
-  // morts
-  hudText('Corregits: '+fmt(G.kills),W-14,72,14,'#1a1d2e','right','700');
-  if(narrow)hudText('Cap. '+roman(G.chapter),W-14,90,13,'#55607d','right','700');
-  // vitalitat
+  ctx.setTransform(DPR,0,0,DPR,0,0);const p=G.p;const narrow=W<560;const ot=overtime();const A=G.arena;
+  // ----- targeta central (capítol, rellotge, caps, vitalitat, paraula i experiència) -----
+  let cw=Math.min(560,W-16),cx0=(W-cw)/2;
+  if(cx0+cw>W-104){cx0=Math.min(cx0,W-104-cw);if(cx0<8){cx0=8;cw=W-112;}} // no tapis el botó de pausa
+  const pad=12,fs=narrow?12:13,y0=8,mid=cx0+cw/2;
+  const rowH=narrow?22:24,bs=narrow?18:22;
+  const ch=pad+rowH*3+bs+8+14+pad-4;
+  if(UI['marc-hud']&&UI['marc-hud'].ok){ctx.fillStyle='rgba(253,253,247,.92)';ctx.fillRect(cx0+2,y0+2,cw-4,ch-4);nineSlice(ctx,'marc-hud','#1a1d2e',cx0,y0,cw,ch,15);}
+  else{ctx.fillStyle='rgba(253,253,247,.9)';rrect(ctx,cx0,y0,cw,ch,12);ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#1a1d2e';ctx.stroke();
+    ctx.fillStyle='rgba(26,29,46,.9)';rrect(ctx,cx0+3,y0+ch,cw-3,3,1.5);ctx.fill();}
+  let y=y0+pad+rowH/2;
+  // fila 1: capítol o prejudici · rellotge
+  const clockW=narrow?64:80;
+  if(A){const P=PREJUDICIS[A.pi];
+    hudText(P.name,cx0+pad,y,fs+1,P.col,'left','800',cw-pad*2-clockW);
+    hudText(fmtTime(A.t),cx0+cw-pad,y,narrow?20:24,'#1a1d2e','right','800');}
+  else{
+    const title=ot>0?'TEMPS AFEGIT · experiència i tinta ×'+fmt1(otMul()):(narrow?'Capítol '+roman(G.chapter):'Capítol '+roman(G.chapter)+' · '+chapterInfo(G.chapter).name);
+    hudText(title,cx0+pad,y,fs,ot>0?'#d8312b':'#55607d','left','700',cw-pad*2-clockW);
+    if(ot>0){ctx.globalAlpha=.75+.25*Math.sin(G.t*6);hudText('+'+fmtTime(ot),cx0+cw-pad,y,narrow?20:24,'#d8312b','right','800');ctx.globalAlpha=1;}
+    else hudText(fmtTime(CH_TIME-G.ct),cx0+cw-pad,y,narrow?20:24,'#1a1d2e','right','800');}
+  y+=rowH;
+  // fila 2: caps del capítol (o tram de tinta a la sala) · errors corregits
+  if(A){const r=prejReward(A.t),nx=PREJ_REWARD.find(q=>Math.floor(A.t)<=q[0]);
+    const blink=A.flash>0&&Math.floor(G.t*8)%2===0;
+    hudText(isFinite(nx[0])?`Fins a ${fmtTime(nx[0])} → ${r} de tinta`:`Ara → ${r} de tinta`,cx0+pad,y,fs,blink?'#d8312b':'#9c6b00','left','800',cw*.62);}
+  else{
+    const pipW=22,px0=cx0+pad+7;
+    for(let i=0;i<3;i++){const cx=px0+i*pipW,cy=y;let st='next';if(i<G.bossIdx)st=G.groups[G.bossOfIdx[i]]?'alive':'done';
+      ctx.beginPath();ctx.arc(cx,cy,i===2?8:6,0,TAU);
+      ctx.fillStyle=st==='done'?'#1a1d2e':(st==='alive'?'#d8312b':'#fff');ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#1a1d2e';ctx.stroke();
+      if(st==='alive'){ctx.globalAlpha=.5+.5*Math.sin(G.t*8);ctx.strokeStyle='#d8312b';ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,cy,12,0,TAU);ctx.stroke();ctx.globalAlpha=1;}}
+    let nextTxt='';if(G.bossIdx<3)nextTxt=(G.bossIdx===2?'Gran cap':'Cap')+' en '+fmtTime(BOSS_AT[G.bossIdx]-G.ct);else if(G.portal)nextTxt='Portal obert';else if(!G.finalDown)nextTxt='Venç el gran cap';
+    if(nextTxt)hudText(nextTxt,px0+pipW*2+16,y,fs,G.portal?'#1f3fbf':'#b3261e','left','800',cw*.5);}
+  hudText((narrow?'':'Corregits ')+fmt(G.kills),cx0+cw-pad,y,fs,'#1a1d2e','right','700');
+  y+=rowH;
+  // fila 3: vitalitat de la llengua
   const vs=vitState(),vcol=vs==='viva'?'#1d7a46':(vs==='estable'?'#c98a00':'#5b2a6e');
-  const vw=Math.min(230,W*(narrow?.4:.25)),vy=narrow?H-96:H-40;
-  hudText('Vitalitat de la llengua · '+Math.round(G.vit)+' · '+VIT_LABEL[vs],14,vy-12,12,vcol,'left','800');
-  bar(14,vy,vw,12,G.vit/100,vcol);
-  for(const t of [30,70]){ctx.fillStyle='#1a1d2e';ctx.fillRect(14+vw*t/100-1,vy-3,2,18);}
-  // ultimate i esquiva
-  const uw=Math.min(340,W*(narrow?.5:.4)),uy=H-(isTouch?30:34),ux=narrow?14:W/2-uw/2;
-  const ready=G.ult>=100;bar(ux,uy,uw,14,G.ult/100,ready?'#ffe14d':G.char.color);
-  const pulse=ready?(.6+.4*Math.sin(G.t*8)):1;ctx.globalAlpha=pulse;
-  hudText(ready?(isTouch?'ULTIMATE A PUNT!':'ULTIMATE A PUNT · ESPAI'):'Ultimate: '+G.char.ult,narrow?ux:W/2,uy-12,12,ready?'#b3261e':'#1a1d2e',narrow?'left':'center');ctx.globalAlpha=1;
-  if(!isTouch){const k=1-p.dashCd/DASH_CD;hudText(k>=1?'Esquiva a punt · Maj':'Esquiva…',W/2,uy+28,11,k>=1?'#1d7a46':'#55607d','center','700');}
-  // fletxes
+  const vlab=narrow?'Vitalitat':'Vitalitat de la llengua';ctx.font=`800 ${fs}px ${FONT}`;setLS(ctx,LSP(fs));const lw=ctx.measureText(vlab).width+10;
+  hudText(vlab,cx0+pad,y,fs,vcol,'left','800');
+  const vtxt=Math.round(G.vit)+' · '+VIT_LABEL[vs];ctx.font=`800 ${fs}px ${FONT}`;const tw2=ctx.measureText(vtxt).width+10;
+  const vw=Math.max(50,cw-pad*2-lw-tw2);bar(cx0+pad+lw,y-6,vw,12,G.vit/100,vcol);
+  for(const t of [30,70]){ctx.fillStyle='#1a1d2e';ctx.fillRect(cx0+pad+lw+vw*t/100-1,y-9,2,18);}
+  hudText(vtxt,cx0+cw-pad,y,fs,vcol,'right','800');
+  y+=rowH/2+4;
+  // fila 4: paraula objectiu
+  const L=[...G.word],gap=4,ww=L.length*(bs+gap)-gap;let lx=mid-ww/2;
+  for(let i=0;i<L.length;i++){const done=i<G.wi,next=i===G.wi;ctx.fillStyle=done?'#1f3fbf':(next?'#ffe14d':'rgba(255,255,255,.95)');rrect(ctx,lx,y,bs,bs,5);ctx.fill();
+    ctx.lineWidth=next?2.5:1.5;ctx.strokeStyle=done||next?'#1a1d2e':'rgba(26,29,46,.35)';ctx.stroke();
+    ctx.fillStyle=done?'#fff':(next?'#1a1d2e':'rgba(26,29,46,.45)');ctx.font=`800 ${bs*.6}px ${FONT}`;setLS(ctx,'0px');ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(L[i],lx+bs/2,y+bs/2+1);lx+=bs+gap;}
+  y+=bs+8;
+  // fila 5: nivell i experiència
+  hudText('Nv. '+G.level,cx0+pad,y+5,fs+1,'#1f3fbf','left','800');ctx.font=`800 ${fs+1}px ${FONT}`;setLS(ctx,LSP(fs+1));const nl=ctx.measureText('Nv. '+G.level).width+10;
+  bar(cx0+pad+nl,y,cw-pad*2-nl,10,G.xp/G.xpNeed,'#1f3fbf');
+  let wy=y0+ch+14;
+  // barres de caps, just a sota de la targeta
+  let shown=0;for(const gk in G.groups){if(shown>=2)break;const gi=G.groups[gk];let sum=0;for(const e of G.enemies)if(e.boss&&!e.dead&&String(e.group)===gk)sum+=Math.max(0,e.hp);if(sum<=0)continue;
+    const col=gi.col||BOSSK[gi.kind].col;const bw=Math.min(420,W*.7);hudText((gi.final?'★ ':'')+gi.name,W/2,wy+4,13,col,'center','800',bw);bar(W/2-bw/2,wy+13,bw,11,sum/gi.max,col);wy+=34;shown++;}
+  HUDBOX.top=wy;
+  // ----- al personatge: vida, ultimate i esquiva -----
+  const pcx=W/2,pby=H/2+p.r*1.5*ZOOM,hbw=62;
+  bar(pcx-hbw/2,pby,hbw,8,p.hp/p.maxHp,p.hp<p.maxHp*.3?'#b3261e':'#d8312b','rgba(255,255,255,.75)');
+  const ready=G.ult>=100;
+  bar(pcx-hbw/2,pby+11,hbw-12,5,G.ult/100,ready?'#ffe14d':G.char.color,'rgba(255,255,255,.75)');
+  const dk=1-p.dashCd/DASH_CD;ctx.beginPath();ctx.arc(pcx+hbw/2-4,pby+13.5,4,0,TAU);ctx.fillStyle=dk>=1?'#1d7a46':'rgba(26,29,46,.25)';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#1a1d2e';ctx.stroke();
+  if((p.hpShow||0)>0||p.hp<p.maxHp*.3)hudText(fmt(Math.ceil(p.hp))+' / '+fmt(p.maxHp),pcx,pby+28,11,'#1a1d2e','center','800');
+  if(ready){ctx.globalAlpha=.6+.4*Math.sin(G.t*8);hudText(isTouch?'ULTIMATE A PUNT!':'ULTIMATE A PUNT · ESPAI',pcx,pby+(((p.hpShow||0)>0||p.hp<p.maxHp*.3)?44:28),11,'#b3261e','center','800');ctx.globalAlpha=1;}
+  // ----- fila d'armes i toms, a baix -----
+  const s=narrow?34:40,sg=4,nSlots=G.maxW;
+  const leftX=isTouch?10:0,availW=isTouch?W-120:W-24;
+  const perRow=Math.max(1,Math.min(nSlots,Math.floor((availW+sg)/(s+sg))));
+  const rows=Math.ceil(nSlots/perRow),rowW=perRow*(s+sg)-sg;
+  const tomeY=H-(isTouch?16:14),slotsY=tomeY-12-rows*(s+sg);
+  const bx0=isTouch?leftX:W/2-rowW/2;
+  for(let i=0;i<nSlots;i++){const r=Math.floor(i/perRow),c=i%perRow,x=bx0+c*(s+sg),yy=slotsY+r*(s+sg);
+    const w=G.weapons[i];
+    if(w)weaponSlot(w,x,yy,s);
+    else{ctx.save();ctx.fillStyle='rgba(255,255,255,.45)';rrect(ctx,x,yy,s,s,7);ctx.fill();ctx.setLineDash([3,3]);ctx.strokeStyle='rgba(26,29,46,.4)';ctx.lineWidth=1.5;ctx.stroke();ctx.restore();}}
+  const tl=Object.keys(G.tomes).filter(id=>G.tomes[id]>0).map(id=>{const T=TOMES.find(t=>t.id===id);return T.name.replace(/^Tom d(e |')/,'')+' '+G.tomes[id];}).join(' · ');
+  if(tl){ctx.font='700 11px '+FONT;setLS(ctx,LSP(11));const mw=isTouch?W-130:W-24,tw=Math.min(mw,ctx.measureText(tl).width)+16,tx=isTouch?leftX:W/2-tw/2;
+    ctx.fillStyle='rgba(253,253,247,.85)';rrect(ctx,tx,tomeY-9,tw,18,9);ctx.fill();
+    hudText(tl,isTouch?leftX+8:W/2,tomeY,11,'#55607d',isTouch?'left':'center','700',mw-16);}
+  HUDBOX.bottom=slotsY-6;
+  // ----- fletxes -----
   for(const c of G.chests)edgeArrow(c.x,c.y,'#ffe14d');
   for(const o of G.objs)if(o.kind==='ateneu')edgeArrow(o.x,o.y,'#1d7a46');
   for(const e of G.enemies)if(e.boss&&!e.dead)edgeArrow(e.x,e.y,'#d8312b');
   if(G.portal)edgeArrow(G.portal.x,G.portal.y,'#8a3bd1');
-  // bàner
+  // ----- bàner (per sota de la targeta) -----
   if(G.banner){const b=G.banner;const k=b.t/b.dur;const a=k<.1?k/.1:(k>.8?(1-k)/.2:1);ctx.globalAlpha=clamp(a,0,1);
-    const by=H*.32;ctx.font=`${narrow?32:46}px ${HAND}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=6;ctx.strokeStyle='#fdfdf7';ctx.strokeText(b.title,W/2,by);ctx.fillStyle=b.color;ctx.fillText(b.title,W/2,by);
-    if(b.sub){ctx.font=`700 ${narrow?13:17}px system-ui,sans-serif`;ctx.lineWidth=4;ctx.strokeText(b.sub,W/2,by+36,W-24);ctx.fillStyle='#1a1d2e';ctx.fillText(b.sub,W/2,by+36,W-24);}ctx.globalAlpha=1;}
+    const by=Math.max(H*.3,HUDBOX.top+(narrow?30:40));ctx.font=`800 ${narrow?28:40}px ${FONT}`;setLS(ctx,'1px');ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=6;ctx.strokeStyle='#fdfdf7';ctx.strokeText(b.title,W/2,by,W-24);ctx.fillStyle=b.color;ctx.fillText(b.title,W/2,by,W-24);
+    if(b.sub){ctx.font=`700 ${narrow?13:17}px ${FONT}`;setLS(ctx,LSP(narrow?13:17));ctx.lineWidth=4;ctx.strokeText(b.sub,W/2,by+34,W-24);ctx.fillStyle='#1a1d2e';ctx.fillText(b.sub,W/2,by+34,W-24);}ctx.globalAlpha=1;}
   // joystick
   if(joy.active){ctx.strokeStyle='rgba(26,29,46,.35)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(joy.ox,joy.oy,55,0,TAU);ctx.stroke();ctx.fillStyle='rgba(31,63,191,.45)';ctx.beginPath();ctx.arc(joy.ox+joy.dx*55,joy.oy+joy.dy*55,22,0,TAU);ctx.fill();}
 }
 
 // ================= PANTALLES =================
-const SCREENS=['sMenu','sSelect','sShop','sGloss','sHelp','sSave','sCredits','sLevel','sChoice','sFollet','sPause','sOver'];
-const MENU_SCREENS=['sMenu','sSelect','sShop','sGloss','sHelp','sSave','sCredits'];
+const SCREENS=['sMenu','sSelect','sShop','sGloss','sHelp','sSave','sCredits','sQuadern','sPrejList','sLevel','sChoice','sFollet','sPrej','sPause','sOver'];
+const MENU_SCREENS=['sMenu','sSelect','sShop','sGloss','sHelp','sSave','sCredits','sQuadern','sPrejList'];
 function hideScreens(){for(const s of SCREENS)$(s).classList.remove('on');}
 function showScreen(id){
   for(const s of SCREENS)$(s).classList.toggle('on',s===id);
   if(MENU_SCREENS.includes(id)){state='menu';G=null;setHud(false);}
-  if(id==='sMenu')renderMenu();if(id==='sSelect')renderSelect();if(id==='sShop')renderShop();if(id==='sGloss')renderGloss();
+  if(id==='sMenu')renderMenu();if(id==='sSelect')renderSelect();if(id==='sShop')renderShop();if(id==='sGloss')renderGloss();if(id==='sQuadern')renderQuadern();if(id==='sPrejList')renderPrejList();if(id==='sHelp'||id==='sPause')spacedLabels();
   if(id==='sSave'){$('exportBox').value=encodeSave();$('importMsg').textContent='';$('copyMsg').textContent='';resetArmed=false;$('bReset').textContent='Esborra tot el progrés';}
   const f=$(id).querySelector('.btn.go,.card');if(f&&!isTouch&&MENU_SCREENS.includes(id)){try{f.focus({preventScroll:true});}catch(e){}}
 }
 function setHud(on){$('hudBtns').style.display=on?'block':'none';$('touch').style.display=on&&isTouch?'flex':'none';}
 function blurActive(){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}
+const isNarrow=()=>window.innerWidth<=720;
+function prejWon(){return PREJUDICIS.filter(P=>save.prej[P.id]&&save.prej[P.id].n>0).length;}
 function renderMenu(){
-  const rows=[['Tinta disponible','<span class="ink">'+fmt(save.tinta)+'</span>'],['Capítol més alt',roman(save.maxChapter)+' · '+esc(chapterInfo(save.maxChapter).name)],
-    ['Portals travessats',save.portals],['Millor temps',fmtTime(save.bestTime)],['Millor nivell',save.bestLevel],['Millor vitalitat final',save.bestVit],['Partides',save.runs],['Errors corregits',fmt(save.kills)],
-    ['Glossari',save.gloss.length+' / '+GLOSS_TOTAL],['Autors',CHARS.filter(c=>save.unlocked[c.id]).length+' / '+CHARS.length]];
-  $('menuStats').innerHTML=rows.map(r=>`<div class="stat"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
+  const c=CHARS.find(x=>x.id===selChar&&save.unlocked[x.id])||CHARS[0];
+  $('menuHero').innerHTML=(PORTRAITS[c.id]?`<img class="por" src="${PORTRAITS[c.id]}" alt="Retrat de ${esc(c.name)}">`:`<div class="pic" style="background:${c.color}">${c.ini}</div>`)+
+    `<div><h3>${esc(c.name)}</h3><div class="small">${esc(c.tag)} · ${esc(WEAPONS[c.weapon].name)}</div><button class="btn" data-go="sSelect" style="margin-top:8px">Canvia d'autor</button></div>`;
+  const ks=[['Tinta','<span class="ink">'+fmt(save.tinta)+'</span>'],['Rècord','capítol '+roman(save.maxChapter)],['Glossari',save.gloss.length+' / '+GLOSS_TOTAL],[isNarrow()?'Prejudicis':'Prejudicis vençuts',prejWon()+' / '+PREJUDICIS.length]];
+  $('menuStats').innerHTML=ks.map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
   $('bMute').textContent=save.muted?'So: desactivat':'So: activat';
 }
+function renderQuadern(){
+  const rows=[['Tinta disponible','<span class="ink">'+fmt(save.tinta)+'</span>'],['Tinta guanyada en total',fmt(save.totalTinta)],['Capítol més alt',roman(save.maxChapter)+' · '+esc(chapterInfo(save.maxChapter).name)],
+    ['Portals travessats',save.portals],['Prejudicis vençuts',prejWon()+' / '+PREJUDICIS.length],['Millor temps',fmtTime(save.bestTime)],['Millor nivell',save.bestLevel],['Millor vitalitat final',save.bestVit],['Partides',save.runs],['Errors corregits',fmt(save.kills)],
+    ['Glossari',save.gloss.length+' / '+GLOSS_TOTAL],['Autors',CHARS.filter(c=>save.unlocked[c.id]).length+' / '+CHARS.length]];
+  $('quadStats').innerHTML=rows.map(r=>`<div class="stat"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
+}
+function renderPrejList(){
+  $('plCount').textContent=prejWon()+' / '+PREJUDICIS.length;
+  $('plList').innerHTML=PREJUDICIS.map((P,i)=>{const r=save.prej[P.id];
+    if(!r||!r.n)return `<div><b style="color:${P.col}">${esc(P.name)}</b> <span class="small">· capítol ${roman(i+1)} · encara no l'has vençut</span></div>`;
+    const txt=String(P.text||'').trim();
+    return `<div><b style="color:${P.col}">${esc(P.name)}</b> <span class="chip g">Vençut ${r.n} ${r.n===1?'vegada':'vegades'} · millor temps ${fmtTime(r.best)}</span>`+
+      (txt?txt.split(/\n\s*\n/).map(q=>`<p style="margin:8px 0 0">${esc(q)}</p>`).join(''):`<p class="small" style="margin:8px 0 0">Explicació pendent de l'autor.</p>`)+`</div>`;}).join('');
+}
+// Lletra més espaiada (proposta de Claude aprovada per l'autor, 17-12-2026): més espai entre lletres i paraules,
+// i paraules dels enemics de 18 px com a mínim.
+function spacedLabels(){const t='Lletra més espaiada: '+(save.spaced?'sí':'no');for(const id of ['bSpace','bSpace2'])$(id).textContent=t;}
+function applySpaced(){document.body.classList.toggle('spaced',save.spaced);spriteCache.clear();spacedLabels();}
+function toggleSpaced(){save.spaced=!save.spaced;persist();applySpaced();}
 let selChar='fabra';
 function renderSelect(){
   if(!save.unlocked[selChar])selChar='fabra';
@@ -1671,6 +1951,7 @@ document.addEventListener('keydown',e=>{if(e.target&&e.target.dataset&&e.target.
 $('bStart').onclick=startRun;
 $('bAgain').onclick=()=>{if(!G)return;selChar=G.char.id;startRun();};
 $('bMute').onclick=()=>{save.muted=!save.muted;persist();renderMenu();};
+$('bSpace').onclick=toggleSpaced;$('bSpace2').onclick=toggleSpaced;
 $('bMute2').onclick=()=>{save.muted=!save.muted;persist();$('bMute2').textContent=save.muted?'So: desactivat':'So: activat';};
 $('bPause').onclick=()=>pauseGame();
 $('bResume').onclick=()=>resume();
@@ -1678,16 +1959,17 @@ $('bQuit').onclick=()=>{if(state==='paused'){state='playing';gameOver(true);}};
 $('bReroll').onclick=()=>reroll();
 $('fYes').onclick=()=>closeFollet(true);
 $('fNo').onclick=()=>closeFollet(false);
+$('pjGo').onclick=()=>prejContinue();
 $('chA').onclick=()=>resolveChoice(0);
 $('chB').onclick=()=>resolveChoice(1);
 $('bCopy').onclick=()=>{const v=$('exportBox').value;const fail=()=>{$('exportBox').select();$('copyMsg').textContent='Selecciona i copia el text manualment.';};
   try{navigator.clipboard.writeText(v).then(()=>{$('copyMsg').textContent='Copiat.';},fail);}catch(err){fail();}};
 $('bImport').onclick=()=>{const v=$('importBox').value;if(!v.trim()){$('importMsg').textContent='Enganxa primer un codi.';return;}
-  try{const o=decodeSave(v);if(!o||typeof o!=='object'||Array.isArray(o))throw 0;save=sanitize(o);persist();$('exportBox').value=encodeSave();$('importMsg').textContent='Progrés carregat correctament.';$('importBox').value='';}
+  try{const o=decodeSave(v);if(!o||typeof o!=='object'||Array.isArray(o))throw 0;save=sanitize(o);persist();applySpaced();$('exportBox').value=encodeSave();$('importMsg').textContent='Progrés carregat correctament.';$('importBox').value='';}
   catch(err){$('importMsg').textContent='Aquest codi no és vàlid.';}};
 let resetArmed=false;
 $('bReset').onclick=()=>{if(!resetArmed){resetArmed=true;$('bReset').textContent='Segur? Torna a clicar';return;}
-  save=defaultSave();persist();resetArmed=false;$('bReset').textContent='Esborra tot el progrés';$('exportBox').value=encodeSave();$('importMsg').textContent='Progrés esborrat.';selChar='fabra';};
+  save=defaultSave();persist();applySpaced();resetArmed=false;$('bReset').textContent='Esborra tot el progrés';$('exportBox').value=encodeSave();$('importMsg').textContent='Progrés esborrat.';selChar='fabra';};
 const bindTouch=(id,fn)=>{$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();audioInit();fn();});$(id).addEventListener('click',e=>e.preventDefault());};
 bindTouch('bUlt',()=>{wantUlt=true;});bindTouch('bDash',()=>{wantDash=true;});
 
@@ -1700,6 +1982,8 @@ addEventListener('keydown',e=>{
   }else if(state==='levelup'){
     const m={Digit1:0,Digit2:1,Digit3:2,Numpad1:0,Numpad2:1,Numpad3:2}[c];
     if(m!==undefined){e.preventDefault();choose(m);}else if(c==='KeyR'){e.preventDefault();reroll();}
+  }else if(state==='choice'&&G&&G.prejOpen){
+    if(c==='Enter'||c==='NumpadEnter'||c==='Digit1'||c==='Numpad1'){e.preventDefault();prejContinue();}
   }else if(state==='choice'&&G&&G.follet){
     if(c==='Escape'){e.preventDefault();closeFollet(false);}
   }else if(state==='choice'){
@@ -1727,11 +2011,11 @@ function loop(ts){
 }
 resize();
 selChar=save.unlocked[save.lastChar]?save.lastChar:'fabra';
-renderMenu();
+applySpaced();renderMenu();
 requestAnimationFrame(loop);
 
 // Ganxo de proves (inofensiu)
-window.__lb={get state(){return state;},get G(){return G;},save:()=>save,start:c=>{selChar=c||'fabra';startRun();},choose,resolveChoice,pause:pauseGame,resume,keys,gameOver,spawnObject,nextChapter,spawnEnemy,makeBoss,spawnBoss,genChoices,openChest,applyTome,removeTome,TOMES,WEAPONS,PERF,ETYPES,WART};
+window.__lb={get state(){return state;},get G(){return G;},save:()=>save,start:c=>{selChar=c||'fabra';startRun();},choose,resolveChoice,pause:pauseGame,resume,keys,gameOver,spawnObject,nextChapter,enterArena,arenaWin,PREJUDICIS,PREJ_REWARD,prejReward,spawnEnemy,makeBoss,spawnBoss,genChoices,openChest,applyTome,removeTome,TOMES,WEAPONS,PERF,ETYPES,WART};
 }
 </script>
 </body>

@@ -151,3 +151,106 @@ Decisions de programació de Claude, pendents de revisió de l'autor (el detall 
 - El ventall de Veles e vents es dibuixa a part i sempre de la mateixa mida; només el vent creix amb l'abast.
 - Els accents ja no giren. Quan el jugador mira a l'esquerra, el tall i el ventall es giren perquè no quedin cap per avall.
 - **Pendent de l'autor:** el dibuix del tall de l'espasa cobreix uns 150°, mentre que la zona on fa mal és de 117° (143° des del nivell 7).
+
+## 2026-12-17 (tarda) · Interfície, tipografia i cap del prejudici
+
+Declaració de l'autor: «Idees meves, pròpies.»
+
+Text de l'autor, tal com el va formular:
+
+1. «Redissenyar la interfície gràfica. El disseny actual és massa pla. El disseny de quadern de línies és original, però hauríem de trobar un asset lliure de drets d'autor que representi un terra d'acord amb l'època de cada capítol. Les homilies d'organyà no pot ser un quadern dels anys 2000.»
+2. «La font de lletra és mala de llegir per a persones amb dificultats com la dislèxia. Les paraules són poc reconeixibles. Podem usar una font adequada encara que tengui drets d'ús. Simplement esmentam la font.»
+3. «La UI de vida, punts, fases i objectes està situada molt als extrems i el jugador no copsa tota la informació.»
+4. «Vull implementar un enemic poderós final després de les 3 fases. Entre capítol i capítol. L'enemic el trobarà el jugador després de passar a través del portal. En un mapa més petit, una sala més limitada. Representarà un prejudici lingüístic. Si el jugador el derrota en menys d'un minut o un minut guanyarà 1000 de tinta. Si el derrota entre 1 i 2 minuts guanyarà 300 de tinta. I si el derrota en més de 2 minuts guanyarà 100 de tinta. Quan el derroti el joc mostrarà una explicació (que aportaré jo, no la inventis!) quant al prejudici lingüístic que representa l'enemic poderós. Després passarà al capítol 2, i així successivament. Capítol, 3 fases dins el capítol i boss per canviar de capítol.»
+
+L'autor va demanar a Claude que en planificàs la implementació, que proposàs un disseny de la pàgina inicial i de la interfície del mapa, i que cercàs recursos gràfics lliures de drets per al mapa, els atacs i els marcs de les paraules.
+
+Respostes de l'autor a les preguntes de concreció (Claude va presentar les opcions; l'autor va triar):
+
+| Pregunta | Decisió de l'autor |
+|---|---|
+| Tipografia | Atkinson Hyperlegible Next, per a tot el joc |
+| Origen del terra de cada època | Només paquets CC0 (domini públic) |
+| Distribució de la informació a la pantalla | «A · Centre compacte»: targeta a dalt al centre, vida i ultimate sota el personatge, armes a baix al centre |
+| Recompensa del cap del prejudici | Xifra fixa (1000, 300 o 100), sense multiplicadors, desada en el moment de vèncer el cap |
+
+Aquesta decisió substitueix la de l'apartat «Versió alfa» (16-12-2026) de fer servir només les tipografies del sistema.
+
+### Recerca de Claude (17-12-2026)
+
+- **Tipografia.** Atkinson Hyperlegible Next (Braille Institute, 2025) es distribueix amb la SIL Open Font License 1.1 i no declara cap nom de font reservat. Es pot incloure dins el joc si s'hi adjunta el text de la llicència (`assets/fonts/OFL.txt`). Els estudis sobre OpenDyslexic (Wery i Diliberto, 2017; Rello i Baeza-Yates, 2013) no hi troben cap millora de la lectura. La guia de la British Dyslexia Association (2023) recomana una lletra sense gràcies, més espai entre lletres i entre paraules, i evitar la cursiva.
+- **Recursos CC0** (domini públic, sense atribució obligatòria): Kenney (kenney.nl), que inclou els marcs «Fantasy UI Borders» i el «Particle Pack»; el paquet «Ninja Adventure» de Pixel-boy; i les textures d'ambientCG.
+
+### Suggeriments de Claude (no són idees de l'autor; pendents de la seva decisió)
+
+- Una opció de lectura «Lletra més espaiada».
+- Una pantalla «Prejudicis» al menú per rellegir les explicacions dels prejudicis vençuts.
+- Possibles prejudicis, només com a punt de partida: «El català no serveix fora de casa», «El valencià (o el mallorquí) no és català», «Només parla bé qui parla com a la capital», «Canviar de llengua és de bona educació», «Les llengües petites estan condemnades a morir», «El català és un dialecte», «Hi ha llengües més riques que d'altres». Els noms definitius i les explicacions són de l'autor.
+
+### Com s'ha programat (fases 1 a 3)
+
+Decisions de programació de Claude, pendents de revisió de l'autor:
+
+- **Tipografia.** Es fa servir el fitxer oficial de la tipografia, sense modificar-lo (`assets/fonts/`, 114 KB), també per al títol, que abans era manuscrit. Espai entre lletres del 3% als menús i del 6% de la mida al camp de joc; paraules dels enemics de 16 px com a mínim, en seminegreta, amb el subratllat vermell un poc més avall. La tipografia no inclou la «ŀ» precompostada, però el joc no la fa servir: escriu la ela geminada amb el punt volat (l·l).
+- **HUD.** La targeta fa com a màxim 560 px d'amplada i s'aparta perquè no tapi el botó de pausa. La xifra de vida només surt 2,5 s després de rebre un cop, o sempre si la vida és per sota del 30%. Al mòbil, la fila d'armes va a l'esquerra i ocupa dues files si no hi cap.
+- **Sala del prejudici:**
+  - Sala de 1000 × 700 unitats; la cura del 50% del portal es fa en entrar-hi.
+  - Rellotge: compta només mentre es juga (s'atura a la pausa i a les cartes) i el tram de tinta es decideix amb els segons sencers que mostra (1:00,9 encara dona 1000).
+  - Vida del cap: el dany per segon que el jugador va fer al gran cap del capítol, multiplicat per 60 s (entre 0,6 i 2,5 vegades la vida del gran cap). Aquesta xifra substitueix la proposta del pla (dany mitjà del darrer minut × 75 s), perquè el dany repartit entre molts enemics no s'assembla al que es pot fer a un sol cap.
+  - Tres fases: ventalls de trets apuntats, anells i invocacions d'errors; des del 66% de vida, una espiral de trets; des del 33%, envestides i cops a terra avisats.
+  - En vèncer-lo desapareixen els errors invocats i els trets; no deixa cofre ni dona la tinta habitual dels caps, només la xifra fixa.
+  - Mentre l'autor no doni la llista, hi ha un sol prejudici provisional, «EL PREJUDICI», sense explicació («Explicació pendent de l'autor»).
+
+## 2026-12-17 (vespre) · Terres, prejudicis i pàgina inicial
+
+Respostes de l'autor, tal com les va formular:
+
+1. **Terres** (a partir de la làmina de mostra que va preparar Claude amb rajoles CC0 de Kenney):
+   - «Les Homilies d'Organyà: B»
+   - «El llibre de les bèsties: C»
+   - «El Segle d'Or Valencià: A»
+   - «La Decadència: A»
+   - «La Renaixença: C»
+   - «El Modernisme: C»
+   - «El Noucentisme: A»
+   - «La Postguerra: C»
+   - «La literatura d'avui: C»
+2. **Prejudicis:** «Els he d'acabar de pensar bé. De moment l'enemic té per nom PREJUDICI 1, PREJUDICI 2, etc.»
+3. **Propostes de Claude:** «Em semblen correctes les propostes que fas al pla quant a la lletra i el disseny de llibre obert. Ha de quedar adequat amb el joc.»
+4. **Objectiu del joc:** «L'objectiu és salvar la llengua. Defensar-la.»
+
+En un missatge a part, l'autor va completar la llista: «Les Avantguardes: B».
+
+### Com s'ha programat (decisions de Claude, pendents de revisió de l'autor)
+
+**Terres.** Cada terra és un bloc de 8 × 8 rajoles de 16 px (`assets/terra/`, generat amb `tools/sprites.py terres` a partir de `tools/terres.json`), que es repeteix ampliat ×3 sense suavitzar, perquè es vegi com a pixel art. A sobre hi ha un vel de paper clar (35% d'opacitat; 60% als tres escaquers, Segle d'Or, Modernisme i Avantguardes, perquè tenen tant de contrast que dificultaven la lectura de les paraules). Les taques de tinta de la vitalitat baixa continuen sobre el terra. La sala del prejudici fa servir el terra del capítol en què s'entra. Si la imatge no carrega, torna el quadern de línies.
+
+**Observació per a l'autor:** els terres triats per a les Homilies (B) i per a la Renaixença (C) surten gairebé iguals (lloses grises). Si en vol canviar un, n'hi ha prou de dir quina altra opció de la làmina prefereix.
+
+**Marcs** (Kenney, *Fantasy UI Borders*, CC0):
+
+| Lloc | Marc | Color |
+|---|---|---|
+| Paraules dels enemics | panel-border-009 (simple) | el de la categoria d'error |
+| Enemics d'elit | panel-border-012 | daurat fosc (#8a6200) |
+| Caps del folklore | panel-border-020 (ornamentat) | el del cap |
+| Gran cap i prejudicis | panel-border-024 (el més ornamentat) | el del cap o prejudici |
+| Targeta del HUD | panel-border-014 | tinta (#1a1d2e) |
+| Panells dels menús | panel-border-014 | tinta (#1a1d2e) |
+
+Les formes correctes (quan es corregeix una paraula) no porten el subratllat ondulat vermell.
+
+**Efectes** (Kenney, *Particle Pack*, CC0): els trets dels enemics tenen un halo vermell al voltant del cercle amb «!» (que es manté, amb una vora fosca, perquè es vegin sobre qualsevol terra); les fogueres del Dimoni tenen dues flames que giren dins el cercle d'avís.
+
+**Prejudicis.** Deu noms provisionals, PREJUDICI 1 … PREJUDICI 10 (ids `p1`…`p10`), un per capítol; després del desè tornen a començar. Colors foscos diferents per a cadascun. El text de l'explicació continua buit («Explicació pendent de l'autor»).
+
+**Pàgina inicial (llibre obert).**
+
+- El lema «Salva la llengua. Defensa-la.» és una adaptació de Claude de les paraules de l'autor («L'objectiu és salvar la llengua. Defensar-la.»), en imperatiu perquè s'adreça al jugador. L'autor el pot canviar.
+- Pàgina esquerra: títol, lema, una presentació breu (text nou de Claude), el botó «Juga» i vuit botons en dues columnes: Biblioteca, Glossari, Prejudicis, Com es juga, El teu quadern, Desa o carrega, Crèdits i So.
+- Pàgina dreta: el retrat de l'autor triat, amb el botó «Canvia d'autor», i quatre xifres (tinta, rècord, glossari i prejudicis vençuts). Les estadístiques completes són a «El teu quadern».
+- Pantalla «Prejudicis»: els deu prejudicis, amb les vegades que s'ha vençut cadascun, el millor temps i l'explicació (o «pendent de l'autor»). Els que encara no s'han vençut només mostren el nom.
+- Al mòbil, la pàgina dreta va a dalt i compacta, perquè el botó «Juga» es vegi sense desplaçar la pantalla.
+- Fons: el terra de l'època del capítol rècord, que es desplaça a poc a poc. Hi passen paraules errònies; de tant en tant, una es ratlla en vermell i es converteix en la forma correcta, en verd.
+
+**Lletra més espaiada** (proposta de Claude que l'autor va aprovar). Botó a la pausa i a «Com es juga». Als menús: espai entre lletres de 0,1 em, entre paraules de 0,35 em i interlineat de 1,7. Al camp de joc: el doble d'espai entre lletres i paraules dels enemics de 18 px com a mínim. L'opció es desa.

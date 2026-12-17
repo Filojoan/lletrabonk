@@ -1,0 +1,19 @@
+{
+  "_nota": "Marcs i efectes de la interfície, de paquets CC0 de Kenney (decisions de Claude, pendents de revisió de l'autor). Els marcs són blancs i el joc els tenyeix; marc-llibre ja surt tenyit per als menús (CSS). Els efectes passen de blanc sobre negre a blanc amb transparència. Genera amb: python tools/sprites.py ui tools/ui.json --paquets <carpeta amb els zips descomprimits>",
+  "paquets": {
+    "borders": {"carpeta": "kenney_fantasy-ui-borders", "nom": "Kenney · Fantasy UI Borders", "origen": "https://opengameart.org/content/fantasy-ui-borders"},
+    "particles": {"carpeta": "particle", "nom": "Kenney · Particle Pack", "origen": "https://opengameart.org/content/particle-pack-80-sprites"}
+  },
+  "marcs": [
+    {"clau": "marc-paraula", "paquet": "borders", "fitxer": "PNG/Default/Border/panel-border-009.png", "us": "paraules dels enemics"},
+    {"clau": "marc-elit", "paquet": "borders", "fitxer": "PNG/Default/Border/panel-border-012.png", "us": "enemics d'elit"},
+    {"clau": "marc-cap", "paquet": "borders", "fitxer": "PNG/Default/Border/panel-border-020.png", "us": "caps del folklore"},
+    {"clau": "marc-gran", "paquet": "borders", "fitxer": "PNG/Default/Border/panel-border-024.png", "us": "gran cap i prejudicis"},
+    {"clau": "marc-hud", "paquet": "borders", "fitxer": "PNG/Default/Border/panel-border-014.png", "us": "targeta del HUD i fila d'armes"},
+    {"clau": "marc-llibre", "paquet": "borders", "fitxer": "PNG/Default/Border/panel-border-014.png", "tint": "#1a1d2e", "us": "panells dels menús (CSS)"}
+  ],
+  "efectes": [
+    {"clau": "fx-orbe", "paquet": "particles", "fitxer": "PNG/circle_05.png", "mida": 64, "us": "halo dels trets enemics"},
+    {"clau": "fx-foc", "paquet": "particles", "fitxer": "PNG/fire_01.png", "mida": 96, "us": "fogueres del Dimoni"}
+  ]
+}

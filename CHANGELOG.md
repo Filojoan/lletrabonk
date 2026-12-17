@@ -25,6 +25,24 @@ Decisions de disseny de l'autor (vegeu `docs/disseny.md`):
 - Els accents ja no giren en volar, perquè es distingeixi l'obert del tancat.
 - `tools/sprites.py arma` processa fulls de diversos fotogrames (`--graella`), cel·les senceres (`--sense-retall`) i objectes separats (`--separa-esquerra`); l'amplada indicada és ara la del fitxer final.
 
+Interfície, lletra i cap del prejudici (idees de l'autor, 17-12-2026; vegeu `docs/disseny.md`):
+
+- Tipografia **Atkinson Hyperlegible Next** (SIL Open Font License 1.1) per a tot el joc, inclosa a `assets/fonts/` amb el text de la llicència. Més espai entre lletres i entre paraules, i paraules dels enemics de 16 px com a mínim. Si la lletra no carrega, el joc fa servir la del sistema.
+- HUD «Centre compacte»: una targeta a dalt al centre amb el capítol, el rellotge, els caps, la vitalitat, la paraula objectiu i l'experiència. La vida, la ultimate i l'esquiva van sota el personatge, i les armes (amb el seu sprite) i els toms, en una fila a baix al centre. Les fletxes indiquen també el que queda tapat per la targeta.
+- **Sala del prejudici**: el portal porta a una sala tancada amb un cap que representa un prejudici lingüístic. Tinta fixa segons el temps (1000 fins a 1:00, 300 fins a 2:00, 100 si es triga més), desada en el moment de vèncer-lo. Després es mostra l'explicació del prejudici (text pendent de l'autor) i es passa al capítol següent.
+- Desament: camp nou `prej` (prejudicis vençuts i millor temps); els desaments antics continuen carregant.
+- Títol del menú més petit, perquè no se surti de la columna amb la lletra nova.
+
+Terres, marcs i pàgina inicial (respostes de l'autor, 17-12-2026):
+
+- **Terra de cada època** en lloc del quadern: rajoles CC0 de Kenney triades per l'autor (`assets/terra/`), amb un vel clar perquè les paraules es llegeixin. Si no carreguen, torna el quadern. La sala del prejudici fa servir el terra del capítol.
+- **Marcs CC0** (Kenney, *Fantasy UI Borders*) a les paraules dels enemics (del color de la categoria; daurat per als elits; ornamentats per als caps), a la targeta del HUD i als panells dels menús.
+- **Efectes CC0** (Kenney, *Particle Pack*): halo als trets dels enemics i foc a les fogueres del Dimoni.
+- Prejudicis amb noms provisionals **PREJUDICI 1 … PREJUDICI 10**, un per capítol.
+- **Pàgina inicial de llibre obert**: a l'esquerra, el títol, el lema «Salva la llengua. Defensa-la.», el botó «Juga» i la resta d'opcions; a la dreta, el retrat de l'autor triat i quatre xifres. Pantalles noves «El teu quadern» (totes les estadístiques) i «Prejudicis» (els vençuts, amb el millor temps i l'explicació). Al fons, el terra de l'època del rècord i errors que es ratllen i es corregeixen.
+- Opció **«Lletra més espaiada»** (a la pausa i a «Com es juga»): més espai entre lletres i paraules, i paraules dels enemics de 18 px com a mínim. Es desa (`spaced`).
+- `tools/sprites.py`: ordres `terres` i `ui`, amb `tools/terres.json` i `tools/ui.json`. Llicències dels paquets a `assets/llicencies/`. Crèdits actualitzats.
+
 Documentació:
 
 - `docs/llista-sprites.md`: inventari dels atacs, el portal i els objectes que es redibuixaran en pixel art.

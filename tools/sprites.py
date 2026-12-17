@@ -20,6 +20,16 @@
       --separa-esquerra <amplada>: treu de tots els fotogrames l'objecte de l'esquerra del primer
         (el ventall de Veles e vents) i el desa a part com a <id>-objecte.png.
 
+  python tools/sprites.py terres tools/terres.json --paquets <carpeta>
+      Compon el terra de cada època amb rajoles de 16 px dels paquets CC0 de Kenney (descomprimits
+      dins <carpeta>) i desa assets/terra/<clau>.png: un bloc de 8 x 8 rajoles que es repeteix.
+      Les variants es trien a l'atzar però sempre igual (llavor fixa), de manera que el resultat
+      és idèntic cada vegada.
+  python tools/sprites.py ui tools/ui.json --paquets <carpeta>
+      Copia els marcs (Kenney · Fantasy UI Borders) i converteix els efectes (Kenney · Particle Pack)
+      a assets/ui/. Els marcs es poden tenyir d'un color; els efectes passen de blanc sobre negre
+      a blanc amb transparència.
+
 Requereix: pip install pillow numpy scipy
 """
 import json, os, sys
@@ -157,7 +167,70 @@ def retrat(ruta, ident):
     print('Desat', desti, '· afegeix', f"{ident}:'assets/retrats/{ident}.webp'", 'a PORTRAITS')
 
 
+def terres(config, paquets):
+    import random
+    with open(config, encoding='utf-8') as f:
+        cfg = json.load(f)
+    fulls = {}
+    def rajola(paq, c, r):
+        if paq not in fulls:
+            fulls[paq] = Image.open(os.path.join(paquets, cfg['paquets'][paq]['fitxer'])).convert('RGBA')
+        st = 16 + cfg['paquets'][paq]['separacio']
+        return fulls[paq].crop((c * st, r * st, c * st + 16, r * st + 16))
+    desti_dir = os.path.join(ARREL, 'assets', 'terra')
+    os.makedirs(desti_dir, exist_ok=True)
+    for i, t in enumerate(cfg['terres']):
+        rnd = random.Random(1000 + i)
+        rj = t['rajoles']
+        bloc = Image.new('RGBA', (128, 128))
+        for y in range(8):
+            for x in range(8):
+                if t.get('escaquer'):
+                    q = rj[(x + y) % 2]
+                else:
+                    v = rnd.random() * sum(q[3] for q in rj)
+                    for q in rj:
+                        v -= q[3]
+                        if v <= 0:
+                            break
+                bloc.paste(rajola(q[0], q[1], q[2]), (x * 16, y * 16))
+        desti = os.path.join(desti_dir, t['clau'] + '.png')
+        bloc.save(desti, optimize=True)
+        print('Desat', desti, '·', t['epoca'], '· opció', t['opcio'])
+
+
+def ui(config, paquets):
+    with open(config, encoding='utf-8') as f:
+        cfg = json.load(f)
+    desti_dir = os.path.join(ARREL, 'assets', 'ui')
+    os.makedirs(desti_dir, exist_ok=True)
+    ruta = lambda e: os.path.join(paquets, cfg['paquets'][e['paquet']]['carpeta'], e['fitxer'])
+    for m in cfg['marcs']:
+        a = np.array(Image.open(ruta(m)).convert('RGBA'))
+        if m.get('tint'):
+            h = m['tint'].lstrip('#')
+            a[..., :3] = [int(h[i:i + 2], 16) for i in (0, 2, 4)]
+        Image.fromarray(a).save(os.path.join(desti_dir, m['clau'] + '.png'), optimize=True)
+        print('Desat', m['clau'] + '.png', '·', m['us'])
+    for e in cfg['efectes']:
+        lum = Image.open(ruta(e)).convert('L').resize((e['mida'], e['mida']), Image.LANCZOS)
+        out = Image.new('RGBA', lum.size, (255, 255, 255, 0))
+        out.putalpha(lum)
+        out.save(os.path.join(desti_dir, e['clau'] + '.png'), optimize=True)
+        print('Desat', e['clau'] + '.png', '·', e['us'])
+
+
 if __name__ == '__main__':
+    if len(sys.argv) >= 3 and sys.argv[1] == 'ui':
+        if '--paquets' not in sys.argv:
+            sys.exit('Falta --paquets <carpeta>.')
+        ui(sys.argv[2], sys.argv[sys.argv.index('--paquets') + 1])
+        sys.exit(0)
+    if len(sys.argv) >= 3 and sys.argv[1] == 'terres':
+        if '--paquets' not in sys.argv:
+            sys.exit('Falta --paquets <carpeta>.')
+        terres(sys.argv[2], sys.argv[sys.argv.index('--paquets') + 1])
+        sys.exit(0)
     if len(sys.argv) < 4 or sys.argv[1] not in ('full', 'retrat', 'arma') or (sys.argv[1] == 'arma' and len(sys.argv) < 5):
         sys.exit(__doc__)
     if sys.argv[1] == 'full':

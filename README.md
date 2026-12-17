@@ -3,7 +3,7 @@
 **Un joc de supervivència per onades sobre la llengua catalana.**
 Versió 0.2.0 en desenvolupament (darrera versió publicada: 0.1.0-alpha) · © 2026 Joan González Sastre · [github.com/Filojoan](https://github.com/Filojoan)
 
-Els barbarismes, les faltes, els calcs i els anglicismes envaeixen la llibreta. Tries un autor de la literatura catalana, les armes ataquen soles i tu et mous, reculls lletres i tries millores. Cada capítol té tres caps; quan cau el gran cap s'obre un portal al capítol següent. Pel camí, cada objecte que trobes pot cuidar la llengua o malmetre-la.
+Els barbarismes, les faltes, els calcs i els anglicismes envaeixen la llibreta. Tries un autor de la literatura catalana, les armes ataquen soles i tu et mous, reculls lletres i tries millores. Cada capítol té tres caps; quan cau el gran cap s'obre un portal que porta a la sala d'un prejudici lingüístic i, després, al capítol següent. Pel camí, cada objecte que trobes pot cuidar la llengua o malmetre-la.
 
 ## Com s'hi juga
 
@@ -25,6 +25,8 @@ El fitxer `index.html` ha d'estar al costat de la carpeta `assets/`, que conté 
 ## Què hi ha en aquesta versió
 
 - **Capítols de 6 minuts** amb tres caps (1:30, 3:20 i el gran cap als 5:00) i un portal al capítol següent.
+- **Sala del prejudici** entre capítol i capítol: un cap que representa un prejudici lingüístic. Com més de pressa el vencis, més tinta (1000, 300 o 100).
+- **Lletra llegible** per a persones amb dislèxia (Atkinson Hyperlegible Next) i informació de la partida agrupada al centre de la pantalla.
 - **Temps afegit**: si et quedes quan s'acaba el rellotge, els enemics creixen de manera exponencial, però l'experiència i la tinta també.
 - **Vitalitat de la llengua** (0–100): llengua viva, estable, malmesa o en perill, amb efectes sobre la partida i sobre la tinta final.
 - **12 objectes de mapa**: 6 que ajuden la llengua, 5 tractes que donen poder a canvi de malmetre-la (es poden acceptar o rebutjar) i el Pacte amb el Follet.
@@ -45,7 +47,7 @@ Concepte, disseny del joc i direcció: **Joan González Sastre**. La programaci�
 
 Els retrats i els sprites dels autors i de les armes s'han generat amb Nano Banana 3 (Google), amb direcció artística de l'autor. El registre de cada imatge és a [`assets/README.md`](assets/README.md).
 
-El joc no inclou tipografies ni sons de tercers: fa servir les tipografies del sistema i els sons es generen al moment.
+Tipografia: [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next), de Braille Institute i col·laboradors, amb la SIL Open Font License 1.1 (el text de la llicència és a [`assets/fonts/OFL.txt`](assets/fonts/OFL.txt)). Terres, marcs i efectes: [Kenney](https://kenney.nl), en domini públic (CC0); detall a [`assets/README.md`](assets/README.md). Els sons es generen al moment; el joc no inclou cap fitxer d'àudio.
 
 Els autors de la literatura catalana que hi apareixen són un homenatge; cap institució ni hereu no està vinculat amb aquest projecte.
 

@@ -54,3 +54,16 @@ python tools/sprites.py retrat el-meu-retrat.jpg verdaguer
 ```
 
 L'eina escriu la línia que cal afegir a `SPRITES` i `PORTRAITS` dins `index.html`.
+
+## Recursos de tercers
+
+Només s'hi admeten recursos amb llicència lliure (decisió de l'autor, 17-12-2026: per als gràfics, només CC0). Cada recurs s'anota aquí amb el text de la seva llicència al costat.
+
+| Fitxer | Recurs | Autor | Origen | Llicència | Data |
+|---|---|---|---|---|---|
+| fonts/AtkinsonHyperlegibleNext.ttf | Tipografia Atkinson Hyperlegible Next (fitxer variable, gruixos 200–800), sense modificar | Braille Institute i col·laboradors («The Atkinson Hyperlegible Next Project Authors») | github.com/google/fonts (carpeta `ofl/atkinsonhyperlegiblenext`) | SIL Open Font License 1.1 (`fonts/OFL.txt`) | 2026-12-17 |
+| terra/*.png (10 fitxers) | Terres de cada època: blocs de 8 × 8 rajoles de 16 px (128 × 128 px), compostos amb `tools/sprites.py terres tools/terres.json`. Les rajoles les va triar l'autor en una làmina de mostra; la composició és de Claude | Kenney (kenney.nl) · Roguelike RPG Pack, Tiny Dungeon i RPG Urban Pack | opengameart.org/content/roguelikerpg-pack · /tiny-dungeon · /rpg-urban-pack | CC0 1.0 (`llicencies/kenney-roguelike-rpg-pack.txt`, `kenney-tiny-dungeon.txt`, `kenney-rpg-urban-pack.txt`) | 2026-12-17 |
+| ui/marc-*.png (6 fitxers) | Marcs de 9 trossos: paraules (panel-border-009), elits (012), caps (020), gran cap i prejudicis (024), HUD (014) i menús (014 tenyit de #1a1d2e). Fets amb `tools/sprites.py ui tools/ui.json` | Kenney (kenney.nl) · Fantasy UI Borders | opengameart.org/content/fantasy-ui-borders | CC0 1.0 (`llicencies/kenney-fantasy-ui-borders.txt`) | 2026-12-17 |
+| ui/fx-orbe.png, ui/fx-foc.png | Halo dels trets enemics (circle_05, 64 px) i foc de les fogueres del Dimoni (fire_01, 96 px), passats de blanc sobre negre a blanc amb transparència | Kenney (kenney.nl) · Particle Pack | opengameart.org/content/particle-pack-80-sprites | CC0 1.0 (`llicencies/kenney-particle-pack.txt`) | 2026-12-17 |
+
+Els paquets es van baixar d'OpenGameArt perquè kenney.nl no permet la baixada automàtica; són els mateixos fitxers i la mateixa llicència. Cada zip porta el seu `License.txt`, copiat a `llicencies/`.

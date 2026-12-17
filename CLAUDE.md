@@ -1,6 +1,6 @@
 # CLAUDE.md · Lletrabonk
 
-Guia per a Claude Code. Llegeix-la sencera abans de tocar res. Recull les regles, els límits i les decisions establertes amb l'autor fins a la versió **0.2.0-dev** (16 de desembre de 2026).
+Guia per a Claude Code. Llegeix-la sencera abans de tocar res. Recull les regles, els límits i les decisions establertes amb l'autor fins a la versió **0.2.0-dev** (17 de desembre de 2026).
 
 ---
 
@@ -23,6 +23,7 @@ Aquestes regles són la base de la protecció de l'obra. No les saltis mai.
 2. **Separa sempre el que decideix l'autor del que decideix Claude.** Quan programis una idea de l'autor i hagis de prendre decisions concretes (xifres, comportaments, ordre, colors…), escriu-les en un apartat a part titulat «Com s'ha programat» o similar, indicant que són decisions de programació de Claude pendents de revisió de l'autor.
 3. **No atribueixis a l'autor el que no ha fet, ni a Claude el que és de l'autor.** Exemple real: els animals dels sprites es van concretar en converses entre l'autor i Claude a partir de referències literàries conegudes, i l'autor els va aprovar. No escriguis «elecció de l'autor» ni «idea de Claude»: escriu el que va passar.
 4. **Registre d'imatges:** cada imatge nova s'anota a la taula de `assets/README.md` (fitxer, eina, data, feina de l'autor i processament). Fins ara, l'autor ha generat cada imatge amb **Nano Banana 3** (Gemini) unes 3 vegades i n'ha triat la que li agradava. Si fa retocs a mà, s'anoten a l'apartat «Retocs fets a mà». Les imatges originals, tal com surten de l'eina, es guarden a `assets/originals/`.
+   **Recursos de tercers:** només amb llicència **CC0** (decisió de l'autor, 17-12-2026), cadascun anotat a `assets/README.md` (paquet, autor, adreça, llicència, data i fitxers) i amb la llicència del paquet a `assets/llicencies/`.
 5. **Transparència sobre la IA:** els crèdits del joc i el README diuen que la programació es fa amb l'assistència de Claude (Anthropic) sota la direcció de l'autor, i que els gràfics es generen amb Nano Banana 3 amb direcció artística de l'autor. Mantén-ho.
 6. **Contingut de tercers:** no incloguis textos d'obres amb drets vigents (per exemple, Rodoreda va morir el 1983: només referències breus com «Coloms de la plaça»), ni personatges, logotips o noms de marques d'altres (cap referència a Pokémon ni a PokeBonk). Els noms d'autors històrics i els títols d'obres de domini públic («Veles e vents») es poden fer servir com a homenatge.
 7. **Diccionari de l'IEC (DIEC2):** es pot consultar com qualsevol lector, però el seu avís legal prohibeix extreure'n contingut o fer-ne «tractament informàtic» sense autorització escrita de l'IEC. No en facis buidatges ni eines que en descarreguin dades si l'autor no té aquesta autorització.
@@ -33,8 +34,8 @@ Aquestes regles són la base de la protecció de l'obra. No les saltis mai.
 
 - **Un sol fitxer de joc:** tot el joc és `index.html` (HTML + CSS + JavaScript en línia). No hi ha cap pas de compilació, ni npm, ni frameworks, ni dependències externes. **No n'afegeixis** sense que l'autor ho demani.
 - **Ha de funcionar sense servidor ni connexió**, obrint `index.html` amb doble clic (`file://`) en Chrome, Firefox, Safari o Edge, i també a GitHub Pages. Res de `fetch` a internet ni classificacions en línia.
-- **Tipografies del sistema** (decisió de l'autor per no dependre de cap tipografia de tercers): la manuscrita és `"Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS",cursive` (constant `HAND` i variable CSS `--hand`) i la de text, `system-ui`. No carreguis Google Fonts ni cap altra tipografia externa.
-- **Imatges:** es carreguen per ruta relativa des de `assets/`. Si una imatge no carrega, el joc ha de continuar funcionant (l'autor sense sprite es dibuixa com un cercle amb inicials).
+- **Tipografia: Atkinson Hyperlegible Next** (decisió de l'autor, 17-12-2026, per a les persones amb dislèxia; substitueix la decisió anterior de fer servir només les del sistema). El fitxer oficial, sense modificar, és a `assets/fonts/AtkinsonHyperlegibleNext.ttf`, amb `assets/fonts/OFL.txt` (SIL Open Font License 1.1: la llicència ha d'acompanyar sempre el fitxer; no el retallis ni el modifiquis). Al codi: constant `FONT` i variables CSS `--txt` i `--hand`. Mai no la carreguis d'internet. Espai entre lletres: `LSP(mida)` i `setLS(ctx,…)`. Les paraules dels enemics fan com a mínim 16 px. Opció «Lletra més espaiada» (`save.spaced`, classe `body.spaced`): `LSP` passa de 0,06 a 0,12 de la mida i les paraules dels enemics, a 18 px com a mínim; en canviar-la, cal buidar `spriteCache` (`applySpaced`).
+- **Imatges:** es carreguen per ruta relativa des de `assets/`. Si una imatge no carrega, el joc ha de continuar funcionant (l'autor sense sprite es dibuixa com un cercle amb inicials; sense `assets/terra/` torna el quadern de línies; sense `assets/ui/`, les vores dibuixades amb codi). Terres: `floorPattern(era)` i `drawPaper(…,era,vel)`; marcs: `nineSlice(g,clau,color,x,y,w,h,mida)` i `tinted(clau,color)`.
 - **Idioma:** tots els textos del joc, del codi (comentaris) i de la documentació són en **català normatiu**. La norma de referència és la de l'**Institut d'Estudis Catalans** (ortografia, gramàtica i DIEC2); l'AVL no s'hi té en compte (decisió de l'autor, 17-12-2026). Revisa ortografia i concordances (és un joc sobre la llengua: un error al joc és especialment greu). Quan citis literalment l'autor a `docs/disseny.md`, respecta la seva forma (és balear: «tenguis», «derrotam»… no ho «corregeixis»).
 - **Avís de copyright:** la capçalera de `index.html` i la pantalla de Crèdits porten «© 2026 Joan González Sastre» i la llicència. No les treguis.
 - **Desament:** `localStorage` amb la clau `lletrabonk_v2` (si no existeix, es migra de `lletrabonk_v1`). Tota lectura passa per `sanitize()`. Si afegeixes camps al desament, afegeix-los a `defaultSave()` i a `sanitize()` perquè els desaments antics continuïn carregant. **No canviïs la clau** sense un pla de migració.
@@ -59,6 +60,12 @@ assets/README.md        Registre d'autoria i procés de cada imatge
 assets/originals/       Imatges tal com surten de Nano Banana 3
 assets/retrats/<id>.webp   Retrats 384×384 per a les cartes de selecció i la pantalla final
 assets/sprites/<id>.png    Fulls de 8 fotogrames per al camp de joc
+assets/fonts/            Tipografia Atkinson Hyperlegible Next i la seva llicència (OFL.txt)
+assets/terra/<època>.png  Terres de cada època (rajoles CC0 de Kenney, tria de l'autor), carregats a `TERRA`
+assets/ui/               Marcs de 9 trossos (`marc-*.png`) i efectes (`fx-*.png`) CC0 de Kenney, carregats a `UI`
+assets/llicencies/       Llicència de cada paquet de tercers
+tools/terres.json        Rajoles de cada terra (per a `python tools/sprites.py terres`)
+tools/ui.json            Marcs i efectes (per a `python tools/sprites.py ui`)
 assets/armes/<clau>.png    Sprites de les armes (totes menys el Guionet), carregats a `WEAPON_ART`/`WART` i dibuixats amb `wdraw`
 tools/sprites.py        Processa fulls de fotogrames, retrats i sprites d'arma (Python: pillow, numpy, scipy)
 tools/paraules.js       Regenera docs/paraules.md i comprova la llista (Node)
@@ -75,6 +82,7 @@ tools/paraules.js       Regenera docs/paraules.md i comprova la llista (Node)
 - Si el rellotge arriba a zero sense haver vençut el gran cap, el gran cap continua (s'enfureix) i el portal no s'obre fins que cau.
 - **Temps afegit:** quan s'acaba el rellotge, els enemics creixen de manera exponencial, però l'experiència i la tinta també. Quedar-s'hi és una aposta.
 - En passar el portal **es conserva tot**: nivell, armes, toms i vitalitat. Es recupera un 50% de la vida i l'experiència de les lletres que quedaven a terra.
+- **Sala del prejudici** (idea de l'autor, 17-12-2026): el portal no porta directament al capítol següent sinó a una sala tancada amb un cap que representa un prejudici lingüístic. Vegeu 5.14.
 - Les partides **sempre comencen al capítol I**. El capítol més alt queda com a rècord.
 - Els capítols són infinits: segueixen les èpoques de la literatura (`ERES`) i, després de la desena, tornen a començar com a «reedició II, III…».
 
@@ -237,6 +245,13 @@ Vida (+10), Dany (+5%), Velocitat (+3%), Imant (+8%), Experiència (+5%), Regene
 - **Experiència per nivell:** `5 + 4·n + 0,55·n²`.
 - **Tinta de la partida:** per enemic, per segon, per cap (25 o 80), per paraula i per nivell, tot multiplicat pel capítol, el temps afegit i la vitalitat, més la tinta directa (Publicitat, cartes de recompensa).
 
+### 5.14 Sala del prejudici (idea de l'autor, 17-12-2026)
+
+- Decisions de l'autor: sala més petita i tancada, després del portal i abans del capítol següent; un cap que representa un **prejudici lingüístic**; tinta segons el temps: **1000** fins a 1:00, **300** fins a 2:00 i **100** si es triga més. És una **xifra fixa**, sense multiplicadors, que es desa (`save.tinta`) en el moment de vèncer-lo. En vèncer-lo, el joc mostra l'explicació del prejudici, **que escriu l'autor**: no n'inventis cap. Després, capítol següent.
+- Dades: `PREJUDICIS` (`id`, `name`, `col`, `text`; `text:''` = «Explicació pendent de l'autor»), `PREJ_REWARD`, `prejReward(t)` (segons sencers del rellotge), `ARENA_W`×`ARENA_H` = 1000×700. Mentre l'autor no doni la llista, hi ha deu noms provisionals, «PREJUDICI 1» … «PREJUDICI 10» (ids `p1`…`p10`, decisió de l'autor), un per capítol. Pantalla `#sPrejList` (menú «Prejudicis»): els vençuts, amb el millor temps i l'explicació.
+- Codi: `enterArena` (des de l'opció del portal), `arenaLogic`, `arenaWalls`, `arenaWin` (desa la tinta i `save.prej`), `openPrej` (pantalla `#sPrej`, estat `choice`, `G.prejOpen`), `prejContinue` → `nextChapter`. Dins la sala avança `G.arena.t` i no `G.ct`; no apareixen enemics, objectes ni caps del folklore.
+- Decisions de Claude pendents de revisió: vida del cap = dany per segon fet al gran cap × 60 s (`G.finalFight`); tres fases (`bossAI`, `case 'prej'`).
+
 ---
 
 ## 6. Arquitectura de `index.html`
@@ -258,11 +273,11 @@ El JavaScript és un sol bloc `<script>` al final del `<body>`, embolcallat en `
 | DECISIONS | `openChoice` / `resolveChoice` (tractes dolents i portal) |
 | PAUSA I FINAL | `pauseGame`, `gameOver` (càlcul de tinta) |
 | DIBUIX | fons de llibreta, `drawObj`, `render`, `drawHUD` (el HUD es dibuixa al llenç) |
-| PANTALLES | `SCREENS`, `showScreen`, menús en HTML (`#sMenu`, `#sSelect`, `#sShop`, `#sGloss`, `#sHelp`, `#sSave`, `#sCredits`, `#sLevel`, `#sChoice`, `#sFollet`, `#sPause`, `#sOver`) |
+| PANTALLES | `SCREENS`, `showScreen`, menús en HTML (`#sMenu`, `#sSelect`, `#sShop`, `#sGloss`, `#sHelp`, `#sSave`, `#sCredits`, `#sQuadern`, `#sPrejList`, `#sPrej`, `#sLevel`, `#sChoice`, `#sFollet`, `#sPause`, `#sOver`) |
 | ESDEVENIMENTS | teclat, ratolí, tàctil (palanca virtual), botons |
 | BUCLE | `loop` amb `requestAnimationFrame`; mesura el rendiment per a `PERF` |
 
-**Estats** (`state`): `menu`, `playing`, `levelup`, `choice` (tractes, portal i Follet), `paused`, `gameover`. Només `playing` fa avançar el joc.
+**Estats** (`state`): `menu`, `playing`, `levelup`, `choice` (tractes, portal, Follet i pantalla del prejudici), `paused`, `gameover`. Només `playing` fa avançar el joc.
 
 **Llistes d'entitats de `G`** (`enemies`, `projs`, `eprojs`, `gems`, `zones`, `chests`, `parts`, `floaters`, `slashes`, `deadFx`, `gusts`, `roots`, `bolts`, `objs`, `hazards`): s'eliminen marcant `dead=true` i es compacten a `cleanup()`. **Si crees una llista nova**, afegeix-la a `newRun`, a `ARRS` i a la neteja de `nextChapter`.
 
@@ -306,7 +321,7 @@ Entrada a `OBJS` (`good: true` verd, `false` morat, `null` neutre), dibuix a `dr
 1. Comprova la sintaxi: extreu l'últim `<script>` d'`index.html` a un fitxer i executa `node --check`.
 2. Obre `index.html` al navegador amb la consola oberta: no hi ha d'haver cap error.
 3. Prova en mida d'ordinador i de mòbil (390 × 780 amb tàctil).
-4. Per accelerar proves des de la consola: `__lb.start('fabra')`, `__lb.G.ct=290` (salta al gran cap), `__lb.G.p.hp=__lb.G.p.maxHp=1e6` (invulnerable).
+4. Per accelerar proves des de la consola: `__lb.start('fabra')`, `__lb.G.ct=290` (salta al gran cap), `__lb.G.p.hp=__lb.G.p.maxHp=1e6` (invulnerable), `__lb.enterArena()` (sala del prejudici).
 5. Si pots, fes servir Playwright amb Chrome sense finestra per automatitzar-ho i fer captures.
 6. Per cada canvi de regles, comprova també: límits (armes 10, toms 10), Follet, portal, temps afegit, glossari i desament.
 
@@ -324,7 +339,10 @@ Entrada a `OBJS` (`good: true` verd, `false` morat, `null` neutre), dibuix a `dr
 
 ## 10. Pendent
 
-- **Interfície, HUD, menús i fons de partida:** l'autor vol un toc més creatiu i farà propostes. No els redissenyis sense les seves indicacions.
+- **Prejudicis lingüístics:** l'autor ha de donar la llista (noms) i el text de l'explicació de cadascun (`PREJUDICIS`). Quan la doni, Claude proposarà una mecànica de combat per a cada prejudici.
+- **Revisió de l'autor** de les decisions visuals de Claude del 17-12-2026 (vespre): vel sobre el terra, marcs de cada tipus de paraula, efectes, colors dels prejudicis, fons del menú i lema «Salva la llengua. Defensa-la.» (vegeu `docs/disseny.md`). Els terres de les Homilies (B) i de la Renaixença (C) s'assemblen molt.
+
+- **Interfície i menús:** el HUD segueix la distribució «Centre compacte» i la pàgina inicial és el llibre obert, tots dos aprovats per l'autor (17-12-2026). La resta de menús no es redissenya sense les seves indicacions.
 - **Gràfics dels autors que falten:** el sprite de Costa i Llobera (el retrat ja hi és) i el retrat i el sprite de Maria Antònia Salvà i de Víctor Català (prompts a `docs/prompts-sprites.md`).
 - **Sprites dels caps del folklore.**
 - **Sprites dels atacs, del portal i dels objectes del mapa** (idea de l'autor, 17-12-2026; inventari a `docs/llista-sprites.md`). Les armes ja tenen el disseny de l'autor i els prompts a `docs/prompts-armes.md`; ja en són al joc onze; falta el Guionet (`python tools/sprites.py arma <imatge> <clau> <amplada del fitxer> [--graella CxF] [--sense-retall] [--separa-esquerra <amplada>]`).
