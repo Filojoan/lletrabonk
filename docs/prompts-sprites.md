@@ -10,6 +10,8 @@ Cada autor tindrà dues peces:
 | **Retrat** | Carta de selecció, pantalla final, crèdits | Il·lustració de tinta i aquarel·la, quadrada (1:1) |
 | **Sprite** | Camp de joc (substitueix el cercle amb inicials) | Animal en pixel art, full de 8 fotogrames (4 × 2) |
 
+**Estat (18-12-2026):** ja hi ha al joc els retrats i els sprites dels nou autors.
+
 El retrat de **Pompeu Fabra ja està fet** (original: `assets/originals/fabra-retrat.jpg`; versió del joc: `assets/retrats/fabra.webp`) i és la referència d'estil de tots els altres.
 
 Els prompts són en anglès perquè el model segueix amb més precisió les especificacions tècniques (graella, píxels, fons). Es poden enganxar tal com estan.

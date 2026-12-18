@@ -22,6 +22,11 @@ Decisions de disseny de l'autor (vegeu `docs/disseny.md`):
 - Primers sprites d'arma: el Diccionari normatiu (llibre vermell amb una Ç) i la Roda de l'Ars Magna (disc de fusta amb A, R, S, M, G, N). Si no carreguen, es dibuixen les formes de sempre.
 - `tools/sprites.py`: ordre `arma` per processar sprites d'arma i opció `--salt` per a personatges que caminen a salts.
 - Sprites de nou armes més, segons el disseny de l'autor: Espasa de Tirant (tall animat), Coloms de la plaça (amb una rosa al bec), Accents oberts i tancats, Punt volat, Flama del Canigó, Veles e vents (ventall i ràfega), Pi de Formentor (arrels que creixen), Rima consonant (llamp) i Apòstrof boomerang. Només el Guionet manté la forma antiga.
+- Sprite del Guionet (llança platejada amb dues puntes daurades): ja tenen dibuix propi les dotze armes.
+- Retrats de Maria Antònia Salvà i Víctor Català, i sprites animats de Costa i Llobera (cabra salvatge), Salvà (puput) i Català (teixó): ja tenen gràfics els nou autors.
+- Flama del Canigó, versió 2: una sola muntanya amb una foguera al cim, més petita (dos terços de la zona on crema), i un cercle suau que marca la zona.
+- `tools/sprites.py --estricte`: treu el fons magenta sense esborrar els liles del dibuix.
+- `docs/prompts-armes.md`: prompt de la versió 2 de la Flama del Canigó (una sola muntanya amb una foguera al cim), més petita i menys invasiva.
 - Els accents ja no giren en volar, perquè es distingeixi l'obert del tancat.
 - `tools/sprites.py arma` processa fulls de diversos fotogrames (`--graella`), cel·les senceres (`--sense-retall`) i objectes separats (`--separa-esquerra`); l'amplada indicada és ara la del fitxer final.
 

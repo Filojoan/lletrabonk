@@ -193,7 +193,9 @@ Background: one flat uniform colour #FF00FF (pure magenta) filling the whole can
 No text, no letters, no numbers, no signature.
 ```
 
-### 4.7 Flama del Canigó · `flama`
+### 4.7 Flama del Canigó · `flama` · versió 1
+
+**Estat:** substituïda per la versió 2 el 18-12-2026; l'autor la va considerar massa gran i invasiva. L'original es conserva a `assets/originals/flama-canigo-arma-v1.png`.
 
 **Especificació de l'autor:** «Muntanyes de roca calcària que es troben en flames. La muntanya central se salva i té neu (és el Canigó). Les muntanyes tenen forma circular i el Canigó està enmig.»
 
@@ -214,6 +216,49 @@ Style: crisp retro pixel art (16-bit era), upscaled with nearest-neighbour so ev
 Outline: 1-pixel dark outline in #1A1D2E around every shape, so the sprite stays readable on light cream paper. Simple two-tone shading, light from the top left.
 Background: one flat uniform colour #FF00FF (pure magenta) filling the whole canvas, no floor outside the scene, no cast shadow, no scenery. Never use magenta or pink inside the sprite.
 ```
+
+### 4.7 bis Flama del Canigó · `flama` · versió 2
+
+**Especificació de l'autor (18-12-2026):** «El sprite de la Flama del Canigó és massa gran i invasiu. Ha de ser una muntanya imponent (el Canigó), amb una foguera a dalt. Al seu voltant pot haver-hi altres formacions rocoses, però no com amb l'estil actual. El Canigó és un far d'esperança, un símbol.»
+
+**Decisions de Claude:**
+- Una sola muntanya alta i punxeguda de roca grisa, vista en tres quarts.
+- Al cim, una foguera feta de troncs, com la de la Flama del Canigó de cada Sant Joan.
+- La llum de far es fa amb raigs curts de píxels i guspires que pugen, sense resplendor transparent.
+- Al peu hi ha només tres o quatre roques baixes i separades, que no cremen i no formen cap anell.
+- La muntanya no porta neu, perquè la protagonista sigui la foguera. Si la vols amb neu, afegeix al prompt: `A few small patches of snow on the upper slopes, below the bonfire.`
+- Hi ha 4 fotogrames: només es mouen el foc, els raigs i les guspires.
+- Les roques són de 3 a 6 píxels d'alt, més baixes que el peu de la muntanya, perquè cap no superi els 96 píxels d'amplada de la graella.
+
+**Com es veurà al joc (decisió de programació de Claude):**
+- El dibuix farà uns **dos terços** de l'amplada de la zona on crema: de 65 a 125 px al nivell 1–10, i més amb l'Àrea. Ara en fa 1,05 vegades l'amplada.
+- La zona on fa mal es marcarà amb un cercle taronja molt suau a terra, dibuixat amb codi, perquè el jugador sàpiga fins on crema.
+
+```
+Create a pixel-art animation sheet of a ground fire attack for a top-down survival game.
+Scene, seen from above at a three-quarter angle, as in classic top-down RPGs: one single imposing mountain, the Canigó, standing alone. It is tall, steep and pointed, clearly the main shape: grey granite rock (#8C939C light, #5F6670 shade, #3E434B dark cracks), with a few ledges and rocky ridges on its slopes. Its base is a compact oval footprint.
+Bonfire: on the very summit burns a bonfire made of a small stack of crossed brown logs (#6D4C41, shading #4E342E) with tall, bright pixel flames (#FFF3B0 core, #FFE14D inner flame, #FF8A1F middle, #D8312B outer tongues). The bonfire is like a beacon of hope: around the flames, short straight pixel rays of light (#FFF3B0 and #FFE14D, each ray 1 pixel wide) point outwards in a crown, and a few small sparks rise above the fire. Only the summit burns: the slopes of the mountain have no flames and no smoke.
+Around the base: three or four small, low, separate rock formations (#A9A39A light, #7D776E shade), each one 3 to 6 pixels tall and lower than the foot of the mountain, scattered loosely around it. They do not touch each other, do not form a ring or a wall, and do not burn.
+Animation, 4 frames (a looping beacon): the mountain and the rocks are identical in every frame; only the bonfire flames, the light rays and the sparks change: the flames rise and fall, the rays grow a little longer and shorter, the sparks move upwards. Frame 4 must lead smoothly back to frame 1.
+Size: each frame is drawn on a grid of 96 × 96 pixels. The mountain with its bonfire is about 80 pixels tall and about 56 pixels wide at its base, centred horizontally, with its base in the lower part of the cell. The whole scene, rocks included, stays within 96 pixels wide.
+Layout: a sheet of 2 columns × 2 rows of equal square cells (frames 1 and 2 on the top row, frames 3 and 4 on the bottom row), canvas aspect ratio 1:1. The mountain and the rocks are in exactly the same position in all cells. Nothing touches or crosses its cell border. No grid lines, no numbers, no labels.
+No smoke clouds, no ground patch, no grass, no snow, no sky, no text.
+Image 1 is a style reference only: match its pixel density, 1-pixel dark outline, two-tone shading and flat palette treatment. Do not copy the owl or any of its objects.
+Style: crisp retro pixel art (16-bit era), upscaled with nearest-neighbour so every pixel is a sharp solid square. No anti-aliasing, no blur, no gradients, no soft glow, no semi-transparent pixels, no noisy dithering.
+Outline: 1-pixel dark outline in #1A1D2E around every shape, so the sprite stays readable on light cream paper. Simple two-tone shading, light from the top left.
+Background: one flat uniform colour #FF00FF (pure magenta) filling the whole canvas, no cast shadow, no scenery. Never use magenta or pink inside the sprite.
+```
+
+Si el resultat no surt bé:
+
+| Problema | Què escriure al torn següent |
+|---|---|
+| Torna a fer un anell de muntanyes | `Only ONE mountain. The small rocks around it are low, separate boulders, not mountains and not a ring.` |
+| Les vessants també cremen | `Remove every flame from the slopes. Only the bonfire on the summit burns.` |
+| La muntanya no sembla imponent | `Make the mountain taller, steeper and more pointed; it must dominate the scene.` |
+| La llum surt borrosa | `Draw the light as short solid pixel rays, no glow and no transparency.` |
+
+**Estat:** al joc des del 18-12-2026. L'original és `assets/originals/flama-canigo-arma.png` i el de la versió 1, `assets/originals/flama-canigo-arma-v1.png`.
 
 ### 4.8 Veles e vents · `veles`
 
@@ -362,7 +407,11 @@ assets/
 
 ## 7. Canvis al joc
 
-Estat a 17-12-2026: totes les armes tenen sprite menys el **Guionet**, que encara es dibuixa amb la forma antiga.
+Estat a 18-12-2026: les dotze armes tenen sprite. La Flama del Canigó ja és la versió 2 (apartat 4.7 bis).
+
+- **Flama del Canigó, versió 2 (fet):** el dibuix fa dos terços del diàmetre de la zona on crema, amb el peu de la muntanya al centre; un cercle taronja suau, amb la vora vermella, marca fins on fa mal.
+
+- **Guionet (fet):** la llança fa 56 px de llarg al joc (abans la línia en feia 44), creix amb l'Àrea i gira cap on va.
 
 Decisions de programació de Claude, pendents de revisió de l'autor:
 

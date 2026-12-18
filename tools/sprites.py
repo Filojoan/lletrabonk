@@ -7,6 +7,8 @@
       i desa assets/sprites/<id>.png. Escriu la línia que cal posar a SPRITES dins index.html.
       Amb --salt, els fotogrames de caminar (1-4) conserven l'alçada relativa entre ells
       (per a personatges que caminen a salts) i l'alçada del cos es mesura amb els fotogrames 5-7.
+      Amb --estricte (juntament amb --magenta), el fons es treu per distància al color #FF00FF:
+      cal quan el dibuix té liles o morats, que el mode normal esborraria. També val per a «arma».
   python tools/sprites.py retrat <imatge.jpg> <id>
       Redueix un retrat a 384 x 384 i desa assets/retrats/<id>.webp.
   python tools/sprites.py arma <imatge.png> <id> <amplada> [--graella CxF] [--sense-retall] [--separa-esquerra <amplada>]
@@ -63,9 +65,29 @@ def treu_magenta(img):
     return Image.fromarray(np.dstack([np.clip(out, 0, 255).astype(np.uint8), al]))
 
 
-def full(ruta, ident, magenta, salt=False):
+def treu_magenta_estricte(img):
+    """Treu el fons #FF00FF mirant la distància de cada píxel a aquest color.
+    Conserva els liles i morats del dibuix (per exemple, el fulard de Salvà), que
+    treu_magenta confondria amb el fons."""
+    a = np.array(img.convert('RGB')).astype(np.int32)
+    R, G, B = a[..., 0], a[..., 1], a[..., 2]
+    d = np.sqrt((R - 254) ** 2 + G ** 2 + (B - 254) ** 2)
+    al = np.where(d >= 90, 255, 0).astype(np.uint8)
+    out = a.astype(float)
+    prop = ndimage.binary_dilation(al == 0, iterations=2)
+    spill = prop & (al > 0) & (G < 30) & (np.minimum(R, B) - G > 25)
+    out[..., 0] = np.where(spill, np.minimum(out[..., 0], G + 25), out[..., 0])
+    out[..., 2] = np.where(spill, np.minimum(out[..., 2], G + 25), out[..., 2])
+    lab, n = ndimage.label(al > 0)
+    if n:
+        mides = ndimage.sum(al > 0, lab, range(1, n + 1))
+        al[np.isin(lab, np.nonzero(mides < 20)[0] + 1)] = 0
+    return Image.fromarray(np.dstack([np.clip(out, 0, 255).astype(np.uint8), al]))
+
+
+def full(ruta, ident, magenta, salt=False, estricte=False):
     img = Image.open(ruta)
-    img = treu_magenta(img) if magenta else img.convert('RGBA')
+    img = (treu_magenta_estricte(img) if estricte else treu_magenta(img)) if magenta else img.convert('RGBA')
     a = np.array(img)
     H, W = a.shape[:2]
     cw, ch = W // 4, H // 2
@@ -110,8 +132,8 @@ def full(ruta, ident, magenta, salt=False):
     print('Afegeix a SPRITES:', json.dumps({ident: {'fw': fw, 'fh': fh, 'body': BODY, 'frames': 8, 'cx': round(cx, 3)}}, separators=(',', ':'))[1:-1])
 
 
-def arma(ruta, ident, amplada, cols=1, files=1, retall=True, separa=0):
-    img = np.array(treu_magenta(Image.open(ruta)))
+def arma(ruta, ident, amplada, cols=1, files=1, retall=True, separa=0, estricte=False):
+    img = np.array((treu_magenta_estricte if estricte else treu_magenta)(Image.open(ruta)))
     H, W = img.shape[:2]
     cw, ch = W // cols, H // files
     cel = [img[r * ch:(r + 1) * ch, c * cw:(c + 1) * cw].copy() for r in range(files) for c in range(cols)]
@@ -234,12 +256,12 @@ if __name__ == '__main__':
     if len(sys.argv) < 4 or sys.argv[1] not in ('full', 'retrat', 'arma') or (sys.argv[1] == 'arma' and len(sys.argv) < 5):
         sys.exit(__doc__)
     if sys.argv[1] == 'full':
-        full(sys.argv[2], sys.argv[3], '--magenta' in sys.argv, '--salt' in sys.argv)
+        full(sys.argv[2], sys.argv[3], '--magenta' in sys.argv, '--salt' in sys.argv, '--estricte' in sys.argv)
     elif sys.argv[1] == 'arma':
         cols = files = 1
         if '--graella' in sys.argv:
             cols, files = (int(v) for v in sys.argv[sys.argv.index('--graella') + 1].lower().split('x'))
         separa = int(sys.argv[sys.argv.index('--separa-esquerra') + 1]) if '--separa-esquerra' in sys.argv else 0
-        arma(sys.argv[2], sys.argv[3], int(sys.argv[4]), cols, files, '--sense-retall' not in sys.argv, separa)
+        arma(sys.argv[2], sys.argv[3], int(sys.argv[4]), cols, files, '--sense-retall' not in sys.argv, separa, '--estricte' in sys.argv)
     else:
         retrat(sys.argv[2], sys.argv[3])

@@ -66,7 +66,7 @@ assets/ui/               Marcs de 9 trossos (`marc-*.png`) i efectes (`fx-*.png`
 assets/llicencies/       Llicència de cada paquet de tercers
 tools/terres.json        Rajoles de cada terra (per a `python tools/sprites.py terres`)
 tools/ui.json            Marcs i efectes (per a `python tools/sprites.py ui`)
-assets/armes/<clau>.png    Sprites de les armes (totes menys el Guionet), carregats a `WEAPON_ART`/`WART` i dibuixats amb `wdraw`
+assets/armes/<clau>.png    Sprites de les 12 armes, carregats a `WEAPON_ART`/`WART` i dibuixats amb `wdraw`
 tools/sprites.py        Processa fulls de fotogrames, retrats i sprites d'arma (Python: pillow, numpy, scipy)
 tools/paraules.js       Regenera docs/paraules.md i comprova la llista (Node)
 ```
@@ -296,7 +296,7 @@ El JavaScript és un sol bloc `<script>` al final del `<body>`, embolcallat en `
 
 ### Afegir un autor amb gràfics
 1. L'autor genera el retrat i el full de 8 fotogrames amb `docs/prompts-sprites.md`.
-2. `python tools/sprites.py full <full.png> <id>` (afegeix `--magenta` si el fons és #FF00FF, i `--salt` si el personatge camina a salts, com el falcó de March) i `python tools/sprites.py retrat <retrat.jpg> <id>`.
+2. `python tools/sprites.py full <full.png> <id>` (afegeix `--magenta` si el fons és #FF00FF, `--estricte` si el dibuix té liles o morats, com el fulard de Salvà, i `--salt` si el personatge camina a salts, com el falcó de March) i `python tools/sprites.py retrat <retrat.jpg> <id>`.
 3. Copia la línia que escriu l'eina a `SPRITES` i afegeix el retrat a `PORTRAITS`.
 4. Desa els originals a `assets/originals/` i anota'ls a `assets/README.md`.
 
@@ -343,9 +343,8 @@ Entrada a `OBJS` (`good: true` verd, `false` morat, `null` neutre), dibuix a `dr
 - **Revisió de l'autor** de les decisions visuals de Claude del 17-12-2026 (vespre): vel sobre el terra, marcs de cada tipus de paraula, efectes, colors dels prejudicis, fons del menú i lema «Salva la llengua. Defensa-la.» (vegeu `docs/disseny.md`). Els terres de les Homilies (B) i de la Renaixença (C) s'assemblen molt.
 
 - **Interfície i menús:** el HUD segueix la distribució «Centre compacte» i la pàgina inicial és el llibre obert, tots dos aprovats per l'autor (17-12-2026). La resta de menús no es redissenya sense les seves indicacions.
-- **Gràfics dels autors que falten:** el sprite de Costa i Llobera (el retrat ja hi és) i el retrat i el sprite de Maria Antònia Salvà i de Víctor Català (prompts a `docs/prompts-sprites.md`).
 - **Sprites dels caps del folklore.**
-- **Sprites dels atacs, del portal i dels objectes del mapa** (idea de l'autor, 17-12-2026; inventari a `docs/llista-sprites.md`). Les armes ja tenen el disseny de l'autor i els prompts a `docs/prompts-armes.md`; ja en són al joc onze; falta el Guionet (`python tools/sprites.py arma <imatge> <clau> <amplada del fitxer> [--graella CxF] [--sense-retall] [--separa-esquerra <amplada>]`).
+- **Sprites dels atacs, del portal i dels objectes del mapa** (idea de l'autor, 17-12-2026; inventari a `docs/llista-sprites.md`). Les armes ja tenen el disseny de l'autor i els prompts a `docs/prompts-armes.md`; ja hi són totes dotze. La Flama del Canigó ja és la versió 2 (18-12-2026). Pendent: els sprites del portal i dels objectes del mapa (`python tools/sprites.py arma <imatge> <clau> <amplada del fitxer> [--graella CxF] [--sense-retall] [--separa-esquerra <amplada>]`).
 - **Revisió filològica de les 115 paraules** (`docs/paraules.md`). Casos que l'autor ha de mirar especialment: «dona igual», «en quant a», les hipercorreccions «egoïsme» i «traduïr», les adaptacions «mossarel·la» i «tiramisú», i «café», «francés», «anglés» i «pagés», que l'IEC considera acceptables amb accent agut (vegeu `docs/disseny.md`, 17-12-2026).
 - **Equilibri** després que l'autor jugui amb els límits nous.
 - Publicar la `0.2.0` a GitHub quan l'autor ho decideixi (etiqueta `v0.2.0`).

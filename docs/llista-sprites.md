@@ -10,7 +10,7 @@ Llista elaborada per Claude a partir del codi de `index.html` (versió 0.2.0-dev
 
 ## 1. Armes (12)
 
-**Disseny de l'autor i prompts per generar-les:** `docs/prompts-armes.md` (17-12-2026). **Estat:** onze armes ja tenen el sprite de l'autor al joc; falta el Guionet. La columna «Sprite que caldria» d'aquesta taula era una proposta inicial; mana el disseny de l'autor.
+**Disseny de l'autor i prompts per generar-les:** `docs/prompts-armes.md` (17-12-2026). **Estat (18-12-2026):** les dotze armes ja tenen el sprite de l'autor al joc. La Flama del Canigó ja és la versió 2, més petita (18-12-2026). La columna «Sprite que caldria» d'aquesta taula era una proposta inicial; mana el disseny de l'autor.
 
 Qualsevol personatge pot obtenir **qualsevol de les 12 armes** en pujar de nivell (fins a 6 espais d'arma, o 9 amb el Follet). Nou d'aquestes armes són les inicials dels nou autors; tres (**Accents**, **Punt volat** i **Guionet**) no són inicials de cap autor i només s'obtenen durant la partida.
 

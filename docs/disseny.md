@@ -254,3 +254,40 @@ Les formes correctes (quan es corregeix una paraula) no porten el subratllat ond
 - Fons: el terra de l'època del capítol rècord, que es desplaça a poc a poc. Hi passen paraules errònies; de tant en tant, una es ratlla en vermell i es converteix en la forma correcta, en verd.
 
 **Lletra més espaiada** (proposta de Claude que l'autor va aprovar). Botó a la pausa i a «Com es juga». Als menús: espai entre lletres de 0,1 em, entre paraules de 0,35 em i interlineat de 1,7. Al camp de joc: el doble d'espai entre lletres i paraules dels enemics de 18 px com a mínim. L'opció es desa.
+
+## 2026-12-18 · Guionet i nova Flama del Canigó
+
+L'autor ha generat amb Nano Banana 3 i ha triat el sprite del Guionet (llança amb pal platejat i una punta daurada a cada extrem, segons la seva especificació del 17-12-2026). Ja tenen sprite les dotze armes.
+
+Paraules de l'autor sobre la Flama del Canigó:
+
+- «El sprite de la Flama del Canigó és massa gran i invasiu.»
+- «Ha de ser una muntanya imponent (el Canigó), amb una foguera a dalt. Al seu voltant pot haver-hi altres formacions rocoses, però no com amb l'estil actual. El Canigó és un far d'esperança, un símbol.»
+
+Estat: Claude n'ha redactat el prompt (versió 2, apartat 4.7 bis de `docs/prompts-armes.md`). L'autor generarà la imatge.
+
+### Com s'ha programat i concretat
+
+Decisions de Claude, pendents de revisió de l'autor:
+
+- **Guionet:** la llança fa 56 px de llarg al joc, creix amb l'Àrea i gira cap on va.
+- **Prompt de la Flama, versió 2:** una sola muntanya de granit gris, sense neu; al cim, una foguera de troncs (com la de la Flama del Canigó de Sant Joan); la llum de far es fa amb raigs curts i guspires; al peu, tres o quatre roques baixes i separades que no cremen; 4 fotogrames en què només es mou el foc.
+- **Com es veurà quan arribi:** el dibuix farà uns dos terços de l'amplada de la zona on crema (ara la cobreix sencera), i un cercle taronja molt suau, dibuixat amb codi, marcarà fins on fa mal.
+
+## 2026-12-18 (tarda) · Gràfics de tots els autors i Flama del Canigó nova
+
+L'autor ha generat amb Nano Banana 3 i ha triat:
+
+- els retrats de Maria Antònia Salvà i de Víctor Català;
+- els fulls de fotogrames de Costa i Llobera, de Salvà i de Català;
+- la versió 2 de la Flama del Canigó, segons la seva especificació del mateix dia: una muntanya imponent amb una foguera al cim, com un far d'esperança, i roques al voltant.
+
+Amb aquests gràfics, els nou autors tenen retrat i sprite, i les dotze armes tenen dibuix propi.
+
+### Com s'ha programat
+
+Decisions de programació de Claude, pendents de revisió de l'autor:
+
+- **Flama del Canigó:** el dibuix fa dos terços del diàmetre de la zona on crema, amb el peu de la muntanya al centre de la zona. Un cercle taronja suau, amb la vora vermella, marca fins on fa mal. La imatge generada porta una mica de neu a les vessants: el prompt no la demanava, però s'ha mantingut perquè l'autor ha triat aquesta imatge.
+- **Sprite de Salvà:** el fons magenta s'ha tret amb un mode nou de l'eina, més estricte, perquè el mode normal hauria esborrat el fulard lila i les notes musicals.
+- **Original de la Flama antiga:** la versió 2 es va desar amb el mateix nom que la versió 1; l'original de la versió 1 s'ha recuperat del repositori de GitHub i es conserva com a `assets/originals/flama-canigo-arma-v1.png`.
