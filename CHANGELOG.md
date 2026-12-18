@@ -25,6 +25,8 @@ Decisions de disseny de l'autor (vegeu `docs/disseny.md`):
 - Sprite del Guionet (llança platejada amb dues puntes daurades): ja tenen dibuix propi les dotze armes.
 - Retrats de Maria Antònia Salvà i Víctor Català, i sprites animats de Costa i Llobera (cabra salvatge), Salvà (puput) i Català (teixó): ja tenen gràfics els nou autors.
 - Flama del Canigó, versió 2: una sola muntanya amb una foguera al cim, més petita (dos terços de la zona on crema), i un cercle suau que marca la zona.
+- **Sprite del Follet** (cap del folklore): una versió gran, més del doble d'alta que el personatge, i una de petita per als tres follets de la fase 2. Camina, toca la flauta quan salta i dispara, fa cara de dolor en multiplicar-se i mira sempre cap al jugador. Té una ombra i un anell del seu color als peus, un centelleig blanc quan rep un cop i, en morir, deixa la seva figura ratllada. La zona de col·lisió s'ajusta al cos dibuixat, i els follets petits porten una barra de vida pròpia. Si la imatge no carrega, el Follet torna a ser una targeta de text.
+- `tools/sprites.py full`: opcions `--carpeta` (per desar els caps a `assets/caps/`) i `--cos` (alçada del cos al full).
 - `tools/sprites.py --estricte`: treu el fons magenta sense esborrar els liles del dibuix.
 - `docs/prompts-armes.md`: prompt de la versió 2 de la Flama del Canigó (una sola muntanya amb una foguera al cim), més petita i menys invasiva.
 - Els accents ja no giren en volar, perquè es distingeixi l'obert del tancat.

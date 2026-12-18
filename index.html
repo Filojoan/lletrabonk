@@ -438,6 +438,14 @@ const PORTRAITS={fabra:'assets/retrats/fabra.webp',llull:'assets/retrats/llull.w
 const ART={};
 for(const id in SPRITES){const img=new Image();ART[id]={img,ok:false};img.onload=()=>{ART[id].ok=true;};img.onerror=()=>{ART[id].ok=false;};img.src='assets/sprites/'+id+'.png';}
 for(const id in PORTRAITS){if(!ART[id])ART[id]={ok:false};const im=new Image();im.onerror=()=>{ART[id].por=false;};im.src=PORTRAITS[id];}
+// Sprites dels caps (assets/caps/<clau>.png), amb el mateix format de 8 fotogrames que els autors.
+// El Follet té dues versions: la gran (fase 1) i la petita (quan es multiplica a la fase 2).
+const BOSS_SPRITES={"follet":{"fw":200,"fh":260,"body":256,"frames":8,"cx":0.454},"follet-petit":{"fw":151,"fh":163,"body":160,"frames":8,"cx":0.514}};
+// Mida al joc de cada aspecte de cap: h = alçada del cos en px (l'autor fa 58), r = radi de col·lisió (com a màxim MAXR-4).
+// Xifres de Claude, pendents de revisió de l'autor (l'autor va demanar que el Follet fos com a mínim el doble del protagonista).
+const BOSS_LOOK={follet:{art:'follet',h:128,r:50},'follet-petit':{art:'follet-petit',h:76,r:30}};
+const BART={};
+for(const id in BOSS_SPRITES){const img=new Image();BART[id]={img,ok:false,white:null};img.onload=()=>{BART[id].ok=true;};img.onerror=()=>{BART[id].ok=false;};img.src='assets/caps/'+id+'.png';}
 // Sprites de les armes (assets/armes/<clau>.png). Si un no carrega, el joc dibuixa la forma de sempre.
 // n: fotogrames en una fila. Les altres xifres situen el dibuix (en píxels del fitxer o en fracció del fotograma).
 const WEAPON_ART={
@@ -696,6 +704,36 @@ function enemySprite(e,flash){
   const T=ETYPES[e.type];
   return cardSprite(e.word,T.color,e.elite?T.size+4:T.size,e.elite?'E':'N',flash);
 }
+// Sprite d'un cap, si en té i s'ha carregat; si no, null (i el cap es dibuixa com a targeta de text).
+function bossArt(e){const L=e.look&&BOSS_LOOK[e.look];if(!L)return null;const A=BART[L.art];return A&&A.ok?{L,A,sp:BOSS_SPRITES[L.art]}:null;}
+// Full blanc per al centelleig quan rep un cop (es fa una vegada per full).
+function bossWhite(A){
+  if(A.white===null){try{const c=document.createElement('canvas');c.width=A.img.naturalWidth;c.height=A.img.naturalHeight;const g=c.getContext('2d');
+    g.drawImage(A.img,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='rgba(255,255,255,.55)';g.fillRect(0,0,c.width,c.height);A.white=c;}catch(err){A.white=false;}}
+  return A.white||null;
+}
+function bossFrame(e,b){
+  if(e.hurtT>0)return 6;
+  if(e.tele||e.atkT>0||e.charge||e.slam)return 7;
+  if(e.rootT>0)return 4+Math.floor(G.t*2)%2;
+  return Math.floor(G.t*8+e.id*.7)%4;
+}
+// Dibuixa el cap amb els peus a e.y + h/2: el cercle de col·lisió queda al centre del cos.
+function drawBoss(e,b){
+  const {L,A,sp}=b,k=L.h/sp.body,DH=sp.fh*k,DW=sp.fw*k,feet=e.y+L.h*.5;
+  ctx.fillStyle='rgba(26,29,46,.22)';ctx.beginPath();ctx.ellipse(e.x,feet,L.r*1.05,L.r*.32,0,0,TAU);ctx.fill();
+  ctx.save();ctx.globalAlpha=.85;ctx.strokeStyle=e.final?'#c98a00':(e.col||BOSSK[e.bk].col);ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(e.x,feet,L.r*1.2,L.r*.4,0,0,TAU);ctx.stroke();ctx.restore();
+  if(e.rootT>0){ctx.strokeStyle='#2e7d32';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(e.x,feet,L.r*.9,L.r*.3,0,0,TAU);ctx.stroke();}
+  const fr=bossFrame(e,b),src=e.flash>0?(bossWhite(A)||A.img):A.img;
+  ctx.save();ctx.translate(e.x,feet);if(e.flipX)ctx.scale(-1,1);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.drawImage(src,fr*sp.fw,0,sp.fw,sp.fh,-sp.cx*DW,-DH,DW,DH);ctx.restore();
+  if(e.split&&e.hp<e.maxHp){const bw=L.r*1.8;ctx.fillStyle='rgba(26,29,46,.3)';ctx.fillRect(e.x-bw/2,feet+L.r*.45,bw,5);ctx.fillStyle='#d8312b';ctx.fillRect(e.x-bw/2,feet+L.r*.45,bw*clamp(e.hp/e.maxHp,0,1),5);}
+}
+// Figura del cap (fotograma de cop rebut) per a l'efecte de mort, centrada al cos.
+function bossDeadSprite(e,b){
+  const {L,A,sp}=b,k=L.h/sp.body,DH=sp.fh*k,DW=sp.fw*k,half=DW*Math.max(sp.cx,1-sp.cx),w=half*2,h=L.h+Math.max(0,DH-L.h)*2;
+  return getSprite('bd|'+L.art+'|'+(e.flipX?1:0),w,h,g=>{g.translate(half,h/2+L.h*.5);if(e.flipX)g.scale(-1,1);g.imageSmoothingEnabled=true;g.drawImage(A.img,6*sp.fw,0,sp.fw,sp.fh,-sp.cx*DW,-DH,DW,DH);});
+}
 function gemSprite(ch,gold,big){
   const r=big?12:9;
   return getSprite('g|'+ch+'|'+(gold?1:0)+(big?1:0),r*2+4,r*2+4,g=>{
@@ -836,8 +874,9 @@ function spawnEnemy(type,opt){
   const s=enemySprite(e,false);e.r=clamp(Math.max(T.r*(elite?1.3:1),s.w*.34),10,MAXR-4);
   e.maxHp=e.hp;G.enemies.push(e);return e;
 }
-function makeBoss(kind,x,y,hp,final,group,word,r){
-  const e={id:++G.eid,type:'calc',bk:kind,word:word||BOSSK[kind].name,x,y,hp,maxHp:hp,speed:BOSSK[kind].speed*(final?1.1:1),dmg:(final?26:20)*dmgScale(),xp:0,elite:false,boss:true,final,group,
+function makeBoss(kind,x,y,hp,final,group,word,r,look){
+  look=look||(BOSS_LOOK[kind]?kind:null);if(!r&&look)r=BOSS_LOOK[look].r;
+  const e={look,hurtT:0,atkT:0,flipX:false,id:++G.eid,type:'calc',bk:kind,word:word||BOSSK[kind].name,x,y,hp,maxHp:hp,speed:BOSSK[kind].speed*(final?1.1:1),dmg:(final?26:20)*dmgScale(),xp:0,elite:false,boss:true,final,group,
     flash:0,kx:0,ky:0,slowT:0,rootT:0,lastHit:{},ultId:0,dead:false,r:r||MAXR-4,t1:2.5,t2:4,t3:0,phase2:false,split:false,tele:null,charge:null,slam:null,seen:0,invis:false,spA:0};
   G.enemies.push(e);return e;
 }
@@ -867,7 +906,7 @@ function bossAI(e,dt,dx,dy,d){
     return true;}
   switch(e.bk){
     case 'follet': // salta a prop del jugador i, a la meitat de la vida, es multiplica
-      if(e.tele){e.tele.t-=dt;if(e.tele.t<=0){e.x=e.tele.x;e.y=e.tele.y;e.tele=null;ering(e,8,210,.5);}}
+      if(e.tele){e.tele.t-=dt;if(e.tele.t<=0){e.x=e.tele.x;e.y=e.tele.y;e.tele=null;e.atkT=.45;ering(e,8,210,.5);}}
       else{e.t1-=dt;if(e.t1<=0){e.t1=P2?2.2:3.5;const a=rand(0,TAU);e.tele={x:G.p.x+Math.cos(a)*150,y:G.p.y+Math.sin(a)*150,t:.5};}}
       return false;
     case 'bruixa': // espiral de trets i invocacions
@@ -904,9 +943,11 @@ function bossAI(e,dt,dx,dy,d){
   return false;
 }
 function splitFollet(e){
-  const hp=G.groups[e.group].max*.5/3;e.hp=hp;e.maxHp=hp;e.split=true;e.word='follet';e.r=30;
-  for(let i=0;i<2;i++){const a=rand(0,TAU);const o=makeBoss('follet',e.x+Math.cos(a)*80,e.y+Math.sin(a)*80,hp,e.final,e.group,'follet',30);o.split=true;o.phase2=true;o.speed=e.speed;o.t1=rand(1,3);}
-  addFloater(e.x,e.y-60,'Es multiplica!','#1d7a5c',22,1.4,true);
+  const sm=BOSS_LOOK['follet-petit'];
+  const hp=G.groups[e.group].max*.5/3;e.hp=hp;e.maxHp=hp;e.split=true;e.word='follet';e.look='follet-petit';e.r=sm.r;e.hurtT=.5;
+  for(let i=0;i<2;i++){const a=rand(0,TAU);const o=makeBoss('follet',e.x+Math.cos(a)*80,e.y+Math.sin(a)*80,hp,e.final,e.group,'follet',sm.r,'follet-petit');o.split=true;o.phase2=true;o.speed=e.speed;o.t1=rand(1,3);o.flipX=e.flipX;}
+  for(let i=0;i<24;i++)addPart(e.x+rand(-40,40),e.y+rand(-50,50),BOSSK.follet.col);
+  addFloater(e.x,e.y+sm.h*.5+34,'Es multiplica!','#1d7a5c',22,1.4,true);
 }
 function updateHazards(dt){
   const p=G.p;
@@ -938,6 +979,7 @@ function updateEnemies(dt){
     e.flash=Math.max(0,e.flash-dt);e.slowT=Math.max(0,e.slowT-dt);
     const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1;
     if(!e.boss&&d>far){const a=p.moving?p.face+rand(-.8,.8):rand(0,TAU);const sd=spawnDist();e.x=p.x+Math.cos(a)*sd;e.y=p.y+Math.sin(a)*sd;continue;}
+    if(e.boss){e.hurtT=Math.max(0,e.hurtT-dt);e.atkT=Math.max(0,e.atkT-dt);if(dx<-4)e.flipX=true;else if(dx>4)e.flipX=false;}
     let own=false;if(e.boss)own=bossAI(e,dt,dx,dy,d);
     if(!own){
       let sp=e.speed*G.enemySpeed*(e.slowT>0?.65:1);if(e.rootT>0){e.rootT-=dt;sp=0;}
@@ -979,7 +1021,7 @@ function killEnemy(e){
   if(e.dead)return;e.dead=true;G.kills++;
   if(!G.ultFx)G.ult=Math.min(100,G.ult+(e.elite?6:.7)*G.p.ultGain);
   G.tintaAcc+=.25*chMul()*otMul();
-  if(G.deadFx.length<70)G.deadFx.push({s:enemySprite(e,false),x:e.x,y:e.y,t:0,dur:.35,dead:false});
+  if(G.deadFx.length<70){const ba=e.boss&&bossArt(e);G.deadFx.push(ba?{s:bossDeadSprite(e,ba),x:e.x,y:e.y,t:0,dur:.6,dead:false}:{s:enemySprite(e,false),x:e.x,y:e.y,t:0,dur:.35,dead:false});}
   const col=e.boss?(e.col||BOSSK[e.bk].col):ETYPES[e.type].color;
   for(let i=0;i<(e.boss?40:5);i++)addPart(e.x,e.y,col);
   if(e.boss){bossDown(e);return;}
@@ -1666,7 +1708,9 @@ function render(dt){
     ctx.globalAlpha=1-k;ctx.drawImage(s.c,d.x-s.w/2,d.y-s.h/2-k*12,s.w,s.h);
     ctx.strokeStyle='#d8312b';ctx.lineWidth=3;ctx.beginPath();const lw=s.w*.8*Math.min(1,k*3);ctx.moveTo(d.x-s.w*.4,d.y-k*12);ctx.lineTo(d.x-s.w*.4+lw,d.y-k*12-3);ctx.stroke();ctx.globalAlpha=1;}
   // enemics
-  for(const e of G.enemies){if(e.dead||!vis(e.x,e.y,e.boss?200:0))continue;const s=enemySprite(e,e.flash>0);const by=e.boss?Math.sin(G.t*3)*4:0;
+  for(const e of G.enemies){if(e.dead||!vis(e.x,e.y,e.boss?200:0))continue;
+    if(e.boss){const ba=bossArt(e);if(ba){if(e.invis)ctx.globalAlpha=e.flash>0?.6:.2;drawBoss(e,ba);ctx.globalAlpha=1;continue;}}
+    const s=enemySprite(e,e.flash>0);const by=e.boss?Math.sin(G.t*3)*4:0;
     if(e.rootT>0){ctx.strokeStyle='#2e7d32';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(e.x,e.y+s.h/2,s.w*.4,6,0,0,TAU);ctx.stroke();}
     const sh=e.st==='tele'?rand(-2.5,2.5):0;
     if(e.invis)ctx.globalAlpha=e.flash>0?.6:.2;
@@ -2019,7 +2063,7 @@ applySpaced();renderMenu();
 requestAnimationFrame(loop);
 
 // Ganxo de proves (inofensiu)
-window.__lb={get state(){return state;},get G(){return G;},save:()=>save,start:c=>{selChar=c||'fabra';startRun();},choose,resolveChoice,pause:pauseGame,resume,keys,gameOver,spawnObject,nextChapter,enterArena,arenaWin,PREJUDICIS,PREJ_REWARD,prejReward,spawnEnemy,makeBoss,spawnBoss,genChoices,openChest,applyTome,removeTome,TOMES,WEAPONS,PERF,ETYPES,WART};
+window.__lb={get state(){return state;},get G(){return G;},save:()=>save,start:c=>{selChar=c||'fabra';startRun();},choose,resolveChoice,pause:pauseGame,resume,keys,gameOver,spawnObject,nextChapter,enterArena,arenaWin,PREJUDICIS,PREJ_REWARD,prejReward,spawnEnemy,makeBoss,spawnBoss,genChoices,openChest,applyTome,removeTome,TOMES,WEAPONS,PERF,ETYPES,WART,BOSS_SPRITES,BOSS_LOOK,BART};
 }
 </script>
 </body>

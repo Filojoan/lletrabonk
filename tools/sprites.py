@@ -7,6 +7,9 @@
       i desa assets/sprites/<id>.png. Escriu la línia que cal posar a SPRITES dins index.html.
       Amb --salt, els fotogrames de caminar (1-4) conserven l'alçada relativa entre ells
       (per a personatges que caminen a salts) i l'alçada del cos es mesura amb els fotogrames 5-7.
+      Amb --carpeta <nom>, desa el full a assets/<nom>/<id>.png en lloc d'assets/sprites/ (per exemple,
+      --carpeta caps per als caps). Amb --cos <px>, el cos fa <px> d'alçada al full en lloc de 112
+      (els caps es dibuixen més grans que els autors i necessiten més resolució).
       Amb --estricte (juntament amb --magenta), el fons es treu per distància al color #FF00FF:
       cal quan el dibuix té liles o morats, que el mode normal esborraria. També val per a «arma».
   python tools/sprites.py retrat <imatge.jpg> <id>
@@ -85,7 +88,7 @@ def treu_magenta_estricte(img):
     return Image.fromarray(np.dstack([np.clip(out, 0, 255).astype(np.uint8), al]))
 
 
-def full(ruta, ident, magenta, salt=False, estricte=False):
+def full(ruta, ident, magenta, salt=False, estricte=False, carpeta='sprites', cos=BODY):
     img = Image.open(ruta)
     img = (treu_magenta_estricte(img) if estricte else treu_magenta(img)) if magenta else img.convert('RGBA')
     a = np.array(img)
@@ -118,18 +121,18 @@ def full(ruta, ident, magenta, salt=False, estricte=False):
     m = 4
     retalls = [Image.fromarray(s[max(0, dalt - m):base + 1, max(0, x0 - m):x1 + m + 1]) for s in alineats]
     w0, h0 = retalls[0].size
-    esc = BODY / (base - dalt7)
+    esc = cos / (base - dalt7)
     fw, fh = round(w0 * esc), round(h0 * esc)
     sortida = Image.new('RGBA', (fw * 8, fh))
     for i, r in enumerate(retalls):
         sortida.paste(r.resize((fw, fh), Image.LANCZOS), (i * fw, 0))
-    os.makedirs(os.path.join(ARREL, 'assets', 'sprites'), exist_ok=True)
-    desti = os.path.join(ARREL, 'assets', 'sprites', ident + '.png')
+    os.makedirs(os.path.join(ARREL, 'assets', carpeta), exist_ok=True)
+    desti = os.path.join(ARREL, 'assets', carpeta, ident + '.png')
     sortida.save(desti, optimize=True)
     al = np.array(retalls[4])[..., 3]
     cx = np.nonzero(al[al.shape[0] // 2:] > 0)[1].mean() / w0
     print('Desat', desti)
-    print('Afegeix a SPRITES:', json.dumps({ident: {'fw': fw, 'fh': fh, 'body': BODY, 'frames': 8, 'cx': round(cx, 3)}}, separators=(',', ':'))[1:-1])
+    print('Afegeix a ' + ('SPRITES' if carpeta == 'sprites' else 'BOSS_SPRITES') + ':', json.dumps({ident: {'fw': fw, 'fh': fh, 'body': cos, 'frames': 8, 'cx': round(cx, 3)}}, separators=(',', ':'))[1:-1])
 
 
 def arma(ruta, ident, amplada, cols=1, files=1, retall=True, separa=0, estricte=False):
@@ -256,7 +259,9 @@ if __name__ == '__main__':
     if len(sys.argv) < 4 or sys.argv[1] not in ('full', 'retrat', 'arma') or (sys.argv[1] == 'arma' and len(sys.argv) < 5):
         sys.exit(__doc__)
     if sys.argv[1] == 'full':
-        full(sys.argv[2], sys.argv[3], '--magenta' in sys.argv, '--salt' in sys.argv, '--estricte' in sys.argv)
+        carpeta = sys.argv[sys.argv.index('--carpeta') + 1] if '--carpeta' in sys.argv else 'sprites'
+        cos = int(sys.argv[sys.argv.index('--cos') + 1]) if '--cos' in sys.argv else BODY
+        full(sys.argv[2], sys.argv[3], '--magenta' in sys.argv, '--salt' in sys.argv, '--estricte' in sys.argv, carpeta, cos)
     elif sys.argv[1] == 'arma':
         cols = files = 1
         if '--graella' in sys.argv:

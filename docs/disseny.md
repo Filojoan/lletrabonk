@@ -291,3 +291,27 @@ Decisions de programació de Claude, pendents de revisió de l'autor:
 - **Flama del Canigó:** el dibuix fa dos terços del diàmetre de la zona on crema, amb el peu de la muntanya al centre de la zona. Un cercle taronja suau, amb la vora vermella, marca fins on fa mal. La imatge generada porta una mica de neu a les vessants: el prompt no la demanava, però s'ha mantingut perquè l'autor ha triat aquesta imatge.
 - **Sprite de Salvà:** el fons magenta s'ha tret amb un mode nou de l'eina, més estricte, perquè el mode normal hauria esborrat el fulard lila i les notes musicals.
 - **Original de la Flama antiga:** la versió 2 es va desar amb el mateix nom que la versió 1; l'original de la versió 1 s'ha recuperat del repositori de GitHub i es conserva com a `assets/originals/flama-canigo-arma-v1.png`.
+
+## 2026-12-18 (vespre) · Sprite del Follet i enciclopèdia de criatures
+
+L'autor ha generat amb Nano Banana 3 i ha triat dos fulls de fotogrames del Follet (versió gran i versió petita) i el seu retrat.
+
+Paraules de l'autor:
+
+- «Implementar sprites i retrats dels caps de les fases i dels canvis de capítols.»
+- «Aplica els sprites del follet que hi ha a la carpeta de assets originals. El retrat encara no l'apliquis enlloc perquè he tengut una idea de crear una espècie d'enciclopèdia de criatures, un inventari.»
+- «Has de tenir en compte que el Follet té versió gran i petita, quan es duplica.»
+- «Vull que el follet sigui més gran que el personatge protagonista. És un cap de fase. Fes els ajustos necessaris perquè es noti que és un cap i que les col·lisions i jugabilitat s'ha d'adequar. Al menys hauria de ser el doble de gran que el personatge protagonista.»
+
+Estat: el Follet ja té sprite al joc. L'enciclopèdia de criatures queda pendent de les indicacions de l'autor; el retrat del Follet no s'usa enlloc fins aleshores.
+
+### Com s'ha programat
+
+Decisions de programació de Claude, pendents de revisió de l'autor:
+
+- **Mida:** el Follet gran fa 128 px d'alçada al joc (l'autor protagonista en fa 58: 2,2 vegades més). Cadascun dels tres follets petits de la fase 2 en fa 76 (1,3 vegades el protagonista).
+- **Col·lisions:** el cercle de col·lisió és al centre del cos, amb un radi de 50 px per al gran i de 30 per als petits. Les armes hi toquen dins aquest radi; el Follet fa mal per contacte quan la distància al jugador és inferior al 85% d'aquest radi més el radi del jugador (la mateixa regla que la resta d'enemics). Abans, com a targeta de text, el radi era de 56.
+- **Que es noti que és un cap:** ombra i anell del color del cap als peus (daurat si fos el gran cap del capítol), centelleig blanc quan rep un cop i, en morir, la figura amb cara de dolor que s'esvaeix ratllada en vermell. Els follets petits porten una barra de vida sota els peus; la barra del grup continua a dalt de la pantalla.
+- **Animació:** fotogrames 1–4 quan camina; 5–6 quan està atrapat per les arrels del Pi; el 7 (cara de dolor) quan es multiplica; el 8 (tocant la flauta, amb notes) mentre prepara el salt i just després, quan dispara l'anell. Sempre mira cap al jugador.
+- **Fase 2:** el Follet gran es converteix en un de petit i en surten dos més, com fins ara; el text «Es multiplica!» es mostra sota els seus peus perquè no tapi el de «FASE 2».
+- El comportament (salts, anells de trets, velocitat i vida) no canvia.

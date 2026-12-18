@@ -66,6 +66,7 @@ assets/ui/               Marcs de 9 trossos (`marc-*.png`) i efectes (`fx-*.png`
 assets/llicencies/       Llicència de cada paquet de tercers
 tools/terres.json        Rajoles de cada terra (per a `python tools/sprites.py terres`)
 tools/ui.json            Marcs i efectes (per a `python tools/sprites.py ui`)
+assets/caps/<clau>.png     Sprites dels caps (8 fotogrames), carregats a `BOSS_SPRITES`/`BART`; mida al joc a `BOSS_LOOK`
 assets/armes/<clau>.png    Sprites de les 12 armes, carregats a `WEAPON_ART`/`WART` i dibuixats amb `wdraw`
 tools/sprites.py        Processa fulls de fotogrames, retrats i sprites d'arma (Python: pillow, numpy, scipy)
 tools/paraules.js       Regenera docs/paraules.md i comprova la llista (Node)
@@ -154,7 +155,7 @@ Patrons decidits per Claude, pendents de revisió de l'autor. Cada cap passa a l
 | `ciclop` | El Cíclop | Ventalls de trets apuntats; envestides a la fase 2 |
 | `gegant` | El Gegant | Lent; cops de peu en cercle avisats que fan mal dins el radi |
 
-Ara els caps es dibuixen com a targetes de text. Està previst fer-ne sprites.
+**Sprites dels caps:** el Follet ja en té (18-12-2026): versió gran (cos de 128 px al joc, més del doble dels 58 px de l'autor; radi de col·lisió 50) i versió petita per als tres follets de la fase 2 (76 px; radi 30). Els altres caps encara es dibuixen com a targetes de text. Cada cap té un aspecte (`e.look`, clau de `BOSS_LOOK`); `bossArt(e)` torna el sprite si s'ha carregat i, si no, el cap es dibuixa com a targeta (`enemySprite`). Dibuix: `drawBoss` (peus a `e.y + h/2`, de manera que el cercle de col·lisió queda al centre del cos; ombra i anell del color del cap, daurat si és el gran cap); fotogrames a `bossFrame` (6 en canviar de fase, `e.hurtT`; 7 mentre ataca, `e.tele`, `e.atkT`, `e.charge`, `e.slam`; 4-5 si està atrapat; 0-3 caminant); mira cap al jugador (`e.flipX`); centelleig blanc en rebre un cop (`bossWhite`); en morir deixa la seva figura ratllada (`bossDeadSprite`). Els follets petits porten una barra de vida pròpia.
 
 ### 5.8 Enemics: categories d'error (idea de l'autor sobre l'inventari; comportaments decidits per Claude)
 
@@ -311,6 +312,8 @@ Entrada a `ETYPES` amb `name`, `color`, `beh`, `unlock`, `w`, estadístiques i `
 ### Afegir un cap
 Entrada a `BOSSK`, posició a `FOLK`, `case` a `bossAI` (retorna `true` si controla el seu propi moviment) i, si té avisos visuals, dibuixa'ls a «avisos dels caps» dins `render`.
 
+Sprite d'un cap: `python tools/sprites.py full <full.png> <clau> --magenta --carpeta caps --cos 256` (`--cos 160` per a una versió petita). Copia la línia que escriu l'eina a `BOSS_SPRITES` i afegeix l'aspecte a `BOSS_LOOK` (`art`, `h` alçada del cos al joc, `r` radi de col·lisió, com a màxim `MAXR-4` = 56). Si l'aspecte té la mateixa clau que el cap a `BOSSK`, `makeBoss` l'aplica sol; si no, passa-l'hi com a darrer argument (com fa `splitFollet` amb `follet-petit`). Anota l'original a `assets/README.md`.
+
 ### Afegir un objecte del mapa
 Entrada a `OBJS` (`good: true` verd, `false` morat, `null` neutre), dibuix a `drawObj`, efecte a `applyGood` o `applyBad`, i regles d'aparició a `pickObjKind` si cal.
 
@@ -343,7 +346,8 @@ Entrada a `OBJS` (`good: true` verd, `false` morat, `null` neutre), dibuix a `dr
 - **Revisió de l'autor** de les decisions visuals de Claude del 17-12-2026 (vespre): vel sobre el terra, marcs de cada tipus de paraula, efectes, colors dels prejudicis, fons del menú i lema «Salva la llengua. Defensa-la.» (vegeu `docs/disseny.md`). Els terres de les Homilies (B) i de la Renaixença (C) s'assemblen molt.
 
 - **Interfície i menús:** el HUD segueix la distribució «Centre compacte» i la pàgina inicial és el llibre obert, tots dos aprovats per l'autor (17-12-2026). La resta de menús no es redissenya sense les seves indicacions.
-- **Sprites dels caps del folklore.**
+- **Sprites dels caps del folklore:** fet el Follet (gran i petit); falten la bruixa, el dimoni, la mòpia, el cíclop, el gegant i els prejudicis.
+- **Enciclopèdia de criatures** (idea de l'autor, 18-12-2026): un inventari de criatures amb els retrats dels caps. El retrat del Follet (`assets/originals/follet-retrat.png`) es reserva per a aquesta enciclopèdia; no l'apliquis enlloc fins que l'autor en doni les indicacions.
 - **Sprites dels atacs, del portal i dels objectes del mapa** (idea de l'autor, 17-12-2026; inventari a `docs/llista-sprites.md`). Les armes ja tenen el disseny de l'autor i els prompts a `docs/prompts-armes.md`; ja hi són totes dotze. La Flama del Canigó ja és la versió 2 (18-12-2026). Pendent: els sprites del portal i dels objectes del mapa (`python tools/sprites.py arma <imatge> <clau> <amplada del fitxer> [--graella CxF] [--sense-retall] [--separa-esquerra <amplada>]`).
 - **Revisió filològica de les 115 paraules** (`docs/paraules.md`). Casos que l'autor ha de mirar especialment: «dona igual», «en quant a», les hipercorreccions «egoïsme» i «traduïr», les adaptacions «mossarel·la» i «tiramisú», i «café», «francés», «anglés» i «pagés», que l'IEC considera acceptables amb accent agut (vegeu `docs/disseny.md`, 17-12-2026).
 - **Equilibri** després que l'autor jugui amb els límits nous.
