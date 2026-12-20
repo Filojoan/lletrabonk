@@ -2,6 +2,10 @@
 
 ## [0.2.0-dev] · en desenvolupament
 
+**Sprite de la mòpia (20-12-2026):** imatge de l'autor.
+- La mòpia té sprite animat, de la mida de la bruixa. Continua gairebé invisible mentre es mou; quan apareix de cop al costat del jugador, buida el gerro d'aigua mentre dispara.
+- Ja tenen sprite tots els caps del folklore. El retrat de la mòpia es reserva per a l'enciclopèdia de criatures.
+
 **Sprites de la bruixa, el dimoni, el cíclop i el gegant (20-12-2026):** imatges de l'autor.
 - Els quatre caps tenen sprite animat, més del doble d'alts que el personatge; els grans caps del capítol (el dimoni i el gegant) són els més grans. La bruixa camina volant amb l'escombra.
 - Cada cap fa el seu fotograma d'atac quan ataca (invocacions de la bruixa, anells i fogueres del dimoni, ventalls de trets del cíclop, cops de peu del gegant) i el de cop rebut quan passa a la fase 2.

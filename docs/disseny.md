@@ -439,3 +439,22 @@ Decisions de programació de Claude, pendents de revisió de l'autor (seguint la
 - **Bruixa:** als fotogrames de caminar vola amb l'escombra; al joc s'enlaira 16 px per sobre de la seva ombra i es gronxa una mica.
 - **Fotograma d'atac:** la bruixa, quan invoca enemics; el dimoni, quan llança l'anell de foc i les fogueres; el cíclop, quan dispara el ventall i mentre envesteix; el gegant, mentre prepara el cop de peu. Tots fan el fotograma de cop rebut quan passen a la fase 2.
 - El comportament dels caps (patrons, vida i velocitat) no canvia.
+
+## 2026-12-20 (vespre) · Sprite de la mòpia i enciclopèdia de criatures al compte
+
+L'autor ha generat amb Nano Banana 3 i ha triat el full de fotogrames i el retrat de la mòpia.
+
+Paraules de l'autor:
+
+- «He afegit el retrat i sprites de la mòpia. Processa les imatges.»
+- «Els retrats serviran per una enciclopèdia que desbloquejarà el jugador a mesura que avanci en el joc. Haurà d'aparèixer a la seva fitxa del compte que tengui creat. Però encara he de definir les definicions i explicacions de les criatures.»
+
+Estat: la mòpia ja té sprite al joc; ara tots els caps del folklore en tenen. L'enciclopèdia de criatures concreta la idea del 18-12-2026: es desbloqueja a mesura que el jugador avança i es mostra a la fitxa del seu compte. No es programa fins que l'autor escrigui les definicions i explicacions de cada criatura. Els retrats (Follet, bruixa, dimoni, mòpia, cíclop i gegant) es processaran per al joc en aquell moment.
+
+### Com s'ha programat
+
+Decisions de programació de Claude, pendents de revisió de l'autor:
+
+- **Mida:** 128 px d'alçada al joc (com la bruixa; el protagonista en fa 58), radi de col·lisió 46. La mòpia és el primer cap del capítol II, no un gran cap.
+- **Fotograma d'atac:** quan reapareix de cop al costat del jugador i dispara l'anell, buida el gerro (fotograma 7); també mentre es prepara per desaparèixer.
+- La invisibilitat i el comportament del cap no canvien: mentre es mou, el sprite es dibuixa gairebé transparent.

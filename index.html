@@ -591,12 +591,14 @@ for(const id in PORTRAITS){if(!ART[id])ART[id]={ok:false};const im=new Image();i
 // Sprites dels caps (assets/caps/<clau>.png), amb el mateix format de 8 fotogrames que els autors.
 // El Follet té dues versions: la gran (fase 1) i la petita (quan es multiplica a la fase 2).
 const BOSS_SPRITES={"follet":{"fw":200,"fh":260,"body":256,"frames":8,"cx":0.454},"follet-petit":{"fw":151,"fh":163,"body":160,"frames":8,"cx":0.514},
-  "bruixa":{"fw":291,"fh":292,"body":288,"frames":8,"cx":0.512},"dimoni":{"fw":284,"fh":292,"body":288,"frames":8,"cx":0.494},"ciclop":{"fw":278,"fh":292,"body":288,"frames":8,"cx":0.495},"gegant":{"fw":290,"fh":292,"body":288,"frames":8,"cx":0.476}};
+  "bruixa":{"fw":291,"fh":292,"body":288,"frames":8,"cx":0.512},"dimoni":{"fw":284,"fh":292,"body":288,"frames":8,"cx":0.494},"ciclop":{"fw":278,"fh":292,"body":288,"frames":8,"cx":0.495},"gegant":{"fw":290,"fh":292,"body":288,"frames":8,"cx":0.476},
+  "mopia":{"fw":318,"fh":293,"body":288,"frames":8,"cx":0.49}};
 // Mida al joc de cada aspecte de cap: h = alçada del cos en px (l'autor fa 58), r = radi de col·lisió (com a màxim MAXR-4),
 // fly = px que s'enlaira mentre camina (la bruixa camina volant amb l'escombra). Els grans caps (dimoni, gegant) són els més grans.
 // Xifres de Claude, pendents de revisió de l'autor (l'autor va demanar que el Follet fos com a mínim el doble del protagonista).
 const BOSS_LOOK={follet:{art:'follet',h:128,r:50},'follet-petit':{art:'follet-petit',h:76,r:30},
-  bruixa:{art:'bruixa',h:128,r:46,fly:16},ciclop:{art:'ciclop',h:136,r:50},dimoni:{art:'dimoni',h:150,r:56},gegant:{art:'gegant',h:160,r:56}};
+  bruixa:{art:'bruixa',h:128,r:46,fly:16},ciclop:{art:'ciclop',h:136,r:50},dimoni:{art:'dimoni',h:150,r:56},gegant:{art:'gegant',h:160,r:56},
+  mopia:{art:'mopia',h:128,r:46}};
 const BART={};
 for(const id in BOSS_SPRITES){const img=new Image();BART[id]={img,ok:false,white:null};img.onload=()=>{BART[id].ok=true;};img.onerror=()=>{BART[id].ok=false;};img.src='assets/caps/'+id+'.png';}
 // Sprites de les armes (assets/armes/<clau>.png). Si un no carrega, el joc dibuixa la forma de sempre.
@@ -1074,7 +1076,7 @@ function bossAI(e,dt,dx,dy,d){
         for(let i=0;i<n;i++){const a=rand(0,TAU),r=i?rand(70,150):0;G.hazards.push({x:G.p.x+Math.cos(a)*r,y:G.p.y+Math.sin(a)*r,r:72,arm:.9,life:3,tick:0,dmg:e.dmg*.45,dead:false});}}
       return false;
     case 'mopia': // invisible mentre es mou; apareix de cop a prop del jugador
-      if(e.tele){e.tele.t-=dt;if(e.tele.t<=0){e.x=e.tele.x;e.y=e.tele.y;e.tele=null;e.seen=1.3;ering(e,P2?14:10,210,.55);}}
+      if(e.tele){e.tele.t-=dt;if(e.tele.t<=0){e.x=e.tele.x;e.y=e.tele.y;e.tele=null;e.seen=1.3;e.atkT=.45;ering(e,P2?14:10,210,.55);}}
       else{e.t1-=dt;if(e.t1<=0){e.t1=P2?2.8:4;const a=rand(0,TAU);e.tele={x:G.p.x+Math.cos(a)*220,y:G.p.y+Math.sin(a)*220,t:.8};}}
       e.seen=Math.max(0,e.seen-dt);e.invis=e.seen<=0&&!e.tele;
       return false;
