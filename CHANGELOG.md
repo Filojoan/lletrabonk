@@ -2,6 +2,13 @@
 
 ## [0.2.0-dev] · en desenvolupament
 
+**Comptes i classificacions en línia (20-12-2026):** decisió de l'autor (vegeu `docs/disseny.md`).
+- Comptes amb nom i contrasenya, sense correu (pantalla «Compte»): crear, entrar, sortir, canviar la contrasenya i esborrar el compte.
+- Classificació («Classificació»): capítol més alt i errors corregits en una partida, de sempre i de la setmana.
+- Cada partida es comprova al servidor amb l'hora del servidor; la pantalla final diu si ha entrat a la classificació.
+- Política de privadesa al joc. El joc continua funcionant igual sense connexió i sense compte.
+- Carpeta nova `servidor/`: esquema de Supabase, tasca de neteja i consultes de moderació per a l'autor.
+
 Decisions de disseny de l'autor (vegeu `docs/disseny.md`):
 
 - Armes fins al nivell 10 i toms fins a 10 vegades; recompenses a l'atzar (vida, tinta o vitalitat) quan tot és al màxim.

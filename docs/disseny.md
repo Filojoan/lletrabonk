@@ -315,3 +315,78 @@ Decisions de programació de Claude, pendents de revisió de l'autor:
 - **Animació:** fotogrames 1–4 quan camina; 5–6 quan està atrapat per les arrels del Pi; el 7 (cara de dolor) quan es multiplica; el 8 (tocant la flauta, amb notes) mentre prepara el salt i just després, quan dispara l'anell. Sempre mira cap al jugador.
 - **Fase 2:** el Follet gran es converteix en un de petit i en surten dos més, com fins ara; el text «Es multiplica!» es mostra sota els seus peus perquè no tapi el de «FASE 2».
 - El comportament (salts, anells de trets, velocitat i vida) no canvia.
+
+## 2026-12-19 i 2026-12-20 · Comptes i classificacions en línia
+
+Aquesta decisió canvia la del concepte inicial (15-12-2026): «que funcioni en local, sense servidor ni classificacions». El joc continua funcionant en local i sense connexió; la part en línia és opcional.
+
+Paraules de l'autor (19-12-2026):
+
+- «Publicació del web en línia (ja està en línia) amb l'opció d'emmagatzemar usuaris i contrasenyes per poder establir una classificació de les millors puntuacions (paraules corregides) i dels capítols avançats.»
+- «Els usuaris i contrasenyes haurien de poder emmagatzemar-se de manera segura, però això és un joc modest, no calen dades de registre com un web professional. Ara bé, el jugador no ha de poder modificar les classificacions de cap manera.»
+- Com a referència, l'autor va esmentar que en un altre joc del gènere els jugadors poden accedir al seu compte des de diferents dispositius i continuar el seu progrés.
+
+Respostes de l'autor a les preguntes de Claude (19-12-2026):
+
+| Pregunta | Decisió |
+|---|---|
+| Correu electrònic als comptes? | No: només nom d'usuari i contrasenya. Qui l'oblidi no la pot recuperar, però l'autor la hi pot canviar. |
+| Progrés en diversos dispositius? | Sí, en una segona fase, després de les classificacions. |
+| Quines classificacions? | Més errors corregits en una partida, capítol més alt i una classificació per període (setmana o mes, pendent de decidir). |
+| Hi jugaran alumnes menors d'edat? | El joc és per al públic general. |
+
+Paraules de l'autor en acceptar el pla de Claude (20-12-2026):
+
+- «Accept el pla que em proposes.»
+- «Les còpies de seguretat en CSV no inclouen els comptes. Si s'hagués de restaurar, es perdrien els usuaris i les contrasenyes. Seria millor una còpia completa amb l'eina de Supabase (supabase db dump), o bé acceptar aquest risc de manera conscient.»
+- «Comptes creats per bots: no hi ha cap captcha. Per començar es pot acceptar, perquè els comptes bloquejats i el límit de partides per hora ja ajuden.»
+- «Partides que queden obertes quan algú tanca la pestanya: convé una neteja automàtica, per exemple marcar-les com a abandonades passades 48 h.»
+- «Les normes de CLAUDE.md quant a crear comptes i usuaris les podem canviar. L'aplicació té bona acollida i ara val la pena afegir les classificacions.»
+- Altres observacions de l'autor: la classificació d'errors és la més fàcil de falsejar i dependrà de la moderació, i la de capítols és més sòlida perquè depèn del temps real; les dades públiques s'han de limitar a columnes segures i a 100 files; cal revisar els límits per adreça IP de Supabase; i cal confirmar que no hi ha cap manera d'arribar a un capítol nou abans dels 300 s.
+
+L'autor ha creat el compte de Supabase (amb el seu compte de GitHub) i el projecte `Lletrabonk`, dins l'organització `lletrabonk`, a Frankfurt.
+
+### Com s'ha programat (decisions de Claude, pendents de revisió de l'autor)
+
+- **Servei:** Supabase, pla gratuït (base de dades PostgreSQL i comptes). El joc continua a GitHub Pages. Es van descartar Firebase (validar al servidor demana un pla de pagament) i un servidor propi (més risc d'errors de seguretat i més manteniment).
+- **Comptes sense correu:** Supabase demana una adreça electrònica; el joc en fa servir una d'inventada, `nom@jugadors.lletrabonk.invalid`, que no rep mai res (el domini `.invalid` està reservat i no existeix). Noms de 3 a 16 caràcters, només `a-z`, `0-9` i `_`, perquè formen part d'aquesta adreça. Hi ha una llista de paraules prohibides que l'autor pot ampliar.
+- **Seguretat:** cap jugador no pot llegir ni escriure les taules directament; tot passa per funcions del servidor (`servidor/esquema.sql`).
+- **Comprovació feta al codi del joc (20-12-2026):** no hi ha cap manera d'arribar a un capítol nou abans dels 300 s. El gran cap només surt quan el rellotge del capítol arriba a 300 s; l'única porta al capítol següent és gran cap → portal → sala del prejudici → continuar; i el temps de joc no avança mai més de pressa que el rellotge real.
+- **Comprovacions del servidor:**
+  - El temps de joc no pot superar el temps real des de l'inici de la partida, amb un marge de 30 s per als retards de la xarxa.
+  - Per arribar al capítol N calen com a mínim 300·(N−1) s de joc, i el joc ha d'haver enviat una «fita» en entrar a cada capítol nou.
+  - Les fites es comproven respecte a l'inici de la partida i no entre elles, perquè una fita que arriba tard per un tall de xarxa no faci rebutjar una partida legítima.
+  - Màxim de 30 partides per hora i compte; una partida pot estar oberta 48 h com a màxim.
+- **Sostre d'errors corregits:** 500 per segon de joc + 2000. Mesura del 20-12-2026: un jugador simulat invulnerable, amb nou armes al nivell 10, tots els toms al màxim, nivell 1000 i la llengua en perill no passa d'uns 170 errors per segon, perquè el joc no fa aparèixer més de 150 enemics per segon. El sostre només atura xifres impossibles; les trampes creïbles depenen de la moderació (`servidor/revisio.sql`).
+- **Classificacions:** la millor partida de cada jugador; 100 files com a màxim; només nom, autor jugat, capítol, errors, temps i data. Desempat: menys temps de joc i, després, qui hi ha arribat abans. La setmana comença el dilluns i el mes, el dia 1, amb l'hora de Madrid i Palma. La pestanya que es mostra primer és la de capítols, la més sòlida.
+- **Capítol de la classificació:** el capítol on era el jugador en acabar la partida (`G.chapter`). El rècord desat al navegador (`save.maxChapter`) ja puja quan s'obre el portal; són dues xifres diferents.
+- **Partides que no compten:** les començades sense connexió i aquelles en què s'ha fet servir el ganxo de proves `__lb` des de la consola.
+- **Neteja:** una tasca diària marca com a abandonades les partides obertes de més de 48 h; també es fa cada vegada que el jugador comença una partida.
+- **L'adreça del compte no es pot canviar:** una prova del 20-12-2026 va mostrar que Supabase només ho impedia de retruc (no pot enviar l'avís a una adreça inventada). L'esquema ho bloqueja explícitament.
+- **Canviar la contrasenya:** el jugador la pot canviar des de la pantalla Compte quan ha entrat; si l'oblida, l'autor n'hi pot posar una de nova (`servidor/revisio.sql`).
+- **Menú:** dos botons nous a la graella, «Classificació» i «Compte» (el segon mostra el nom quan s'ha entrat), i la frase del peu de la pàgina dreta canvia a «El progrés es desa en aquest navegador. La classificació en línia és opcional.». La resta del menú no canvia.
+- **Pantalla de la classificació:** pestanyes «Capítol més alt» (la primera) i «Errors corregits», i dos períodes: «Sempre» i «Aquesta setmana» (decisió de l'autor, 20-12-2026; vegeu més avall). Cada fila mostra el nom, l'autor jugat, el capítol, els errors i el temps; la fila pròpia es ressalta i, si el jugador és fora dels 100 primers, se li diu la posició.
+- **Pantalla final:** una línia diu si la partida ha entrat a la classificació (i la millor posició del jugador), per què no compta, o que s'enviarà quan torni la connexió.
+- **Política de privadesa** (`#sPrivadesa`): text de Claude; convé que l'autor el revisi (i, si cal, algú expert) abans de publicar. Hi consta com a contacte el perfil de GitHub de l'autor: pendent que l'autor triï el canal per demanar una contrasenya nova o exercir els drets.
+
+### Decisions de l'autor del 20-12-2026 (vespre)
+
+Paraules de l'autor:
+
+- Sobre la classificació per període: «Mostra només la de "Aquesta setmana".»
+- Sobre el contacte per demanar una contrasenya nova: «Posaries un mail de contacte? Puc crear una adreça de mail per als jocs. Per exemple a tutamail o a protonmail. Que sigui lletrabonk@...»
+- Sobre les còpies de seguretat: «Em sembla bé la proposta de Github Actions.»
+- Sobre els *magic links* (inici de sessió per correu, que el joc no fa servir), que Claude va suggerir desactivar: «Desactivat.»
+
+Estat: la pestanya «Aquest mes» s'ha tret del joc (el servidor encara la sap calcular). L'adreça de contacte i les còpies queden pendents.
+
+Paraules de l'autor en llegir la política de privadesa i en aprovar les còpies (20-12-2026):
+
+- «La política de privadesa em sembla bé. Realment no és important el tema de l'edat. El joc es pot difondre entre un públic general. No hi ha perill de res per continguts. Els usuaris no poden modificar el joc.»
+- Sobre el repositori privat de còpies: «Crea el que necessitis».
+
+Claude va crear el repositori privat `Filojoan/lletrabonk-copies` amb la tasca setmanal (GitHub Actions; eina de Supabase 3.7.0, fixada).
+
+Assaig de restauració (20-12-2026): l'autor va crear el projecte de proves `lletrabonk-assaig`. Una còpia restaurada amb la tasca «Restauració» del repositori privat va funcionar sencera: un compte de prova va entrar amb la seva contrasenya, la classificació i les funcions del joc anaven bé i les taules continuaven tancades. Es va comprovar que la còpia no inclou els disparadors sobre `auth.users` ni la tasca diària; la restauració els refà amb l'esquema de Lletrabonk.
+
+Adreça de contacte (20-12-2026). Paraules de l'autor: «L'adreça és lletrabonk@protonmail.com. Actualitza-la i després publica la versió actual del joc.» S'ha posat a la política de privadesa (responsable i drets) i a la pantalla Compte (contrasenya oblidada).

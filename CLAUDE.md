@@ -33,13 +33,14 @@ Aquestes regles són la base de la protecció de l'obra. No les saltis mai.
 ## 3. Regles tècniques del projecte
 
 - **Un sol fitxer de joc:** tot el joc és `index.html` (HTML + CSS + JavaScript en línia). No hi ha cap pas de compilació, ni npm, ni frameworks, ni dependències externes. **No n'afegeixis** sense que l'autor ho demani.
-- **Ha de funcionar sense servidor ni connexió**, obrint `index.html` amb doble clic (`file://`) en Chrome, Firefox, Safari o Edge, i també a GitHub Pages. Res de `fetch` a internet ni classificacions en línia.
+- **Ha de funcionar sense servidor ni connexió**, obrint `index.html` amb doble clic (`file://`) en Chrome, Firefox, Safari o Edge, i també a GitHub Pages.
+- **Comptes i classificacions en línia** (decisió de l'autor, 19 i 20-12-2026; vegeu `docs/disseny.md`): l'**única** connexió a internet permesa és la del projecte Supabase de Lletrabonk (`https://nkuduphpineuswqfvvfw.supabase.co`), amb `fetch` directe a la seva API i **sense cap biblioteca externa**. És opcional: sense connexió, el joc funciona igual i només desapareix la part en línia. Al codi hi va només la clau pública (`sb_publishable_…`); **la clau secreta i la contrasenya de la base de dades no han d'aparèixer mai** al joc, al repositori ni a la conversa. Els jugadors no escriuen mai directament a les taules: tot passa per les funcions de `servidor/esquema.sql` (`SECURITY DEFINER`, `search_path` buit i noms complets `public.…`, `auth.…`). Cada canvi a l'esquema s'ha de provar amb `curl` cridant cada funció almenys una vegada. I s'ha de copiar també al repositori privat de còpies (`Filojoan/lletrabonk-copies`, `restauracio/lletrabonk-esquema.sql`), que el fa servir per restaurar. La sessió es desa fora de `save` (que s'exporta en el codi de desament).
 - **Tipografia: Atkinson Hyperlegible Next** (decisió de l'autor, 17-12-2026, per a les persones amb dislèxia; substitueix la decisió anterior de fer servir només les del sistema). El fitxer oficial, sense modificar, és a `assets/fonts/AtkinsonHyperlegibleNext.ttf`, amb `assets/fonts/OFL.txt` (SIL Open Font License 1.1: la llicència ha d'acompanyar sempre el fitxer; no el retallis ni el modifiquis). Al codi: constant `FONT` i variables CSS `--txt` i `--hand`. Mai no la carreguis d'internet. Espai entre lletres: `LSP(mida)` i `setLS(ctx,…)`. Les paraules dels enemics fan com a mínim 16 px. Opció «Lletra més espaiada» (`save.spaced`, classe `body.spaced`): `LSP` passa de 0,06 a 0,12 de la mida i les paraules dels enemics, a 18 px com a mínim; en canviar-la, cal buidar `spriteCache` (`applySpaced`).
 - **Imatges:** es carreguen per ruta relativa des de `assets/`. Si una imatge no carrega, el joc ha de continuar funcionant (l'autor sense sprite es dibuixa com un cercle amb inicials; sense `assets/terra/` torna el quadern de línies; sense `assets/ui/`, les vores dibuixades amb codi). Terres: `floorPattern(era)` i `drawPaper(…,era,vel)`; marcs: `nineSlice(g,clau,color,x,y,w,h,mida)` i `tinted(clau,color)`.
 - **Idioma:** tots els textos del joc, del codi (comentaris) i de la documentació són en **català normatiu**. La norma de referència és la de l'**Institut d'Estudis Catalans** (ortografia, gramàtica i DIEC2); l'AVL no s'hi té en compte (decisió de l'autor, 17-12-2026). Revisa ortografia i concordances (és un joc sobre la llengua: un error al joc és especialment greu). Quan citis literalment l'autor a `docs/disseny.md`, respecta la seva forma (és balear: «tenguis», «derrotam»… no ho «corregeixis»).
 - **Avís de copyright:** la capçalera de `index.html` i la pantalla de Crèdits porten «© 2026 Joan González Sastre» i la llicència. No les treguis.
 - **Desament:** `localStorage` amb la clau `lletrabonk_v2` (si no existeix, es migra de `lletrabonk_v1`). Tota lectura passa per `sanitize()`. Si afegeixes camps al desament, afegeix-los a `defaultSave()` i a `sanitize()` perquè els desaments antics continuïn carregant. **No canviïs la clau** sense un pla de migració.
-- **Ganxo de proves:** `window.__lb` exposa l'estat i funcions útils per depurar des de la consola (`__lb.start('fabra')`, `__lb.G`, `__lb.spawnEnemy(...)`, `__lb.makeBoss(...)`, `__lb.PERF`…). És inofensiu; mantén-lo actualitzat si canvies noms.
+- **Ganxo de proves:** `window.__lb` (un `Proxy`: qualsevol accés fa que les partides deixin de comptar per a la classificació) exposa l'estat i funcions útils per depurar des de la consola (`__lb.start('fabra')`, `__lb.G`, `__lb.spawnEnemy(...)`, `__lb.makeBoss(...)`, `__lb.PERF`…). És inofensiu; mantén-lo actualitzat si canvies noms.
 
 ---
 
@@ -70,6 +71,10 @@ assets/caps/<clau>.png     Sprites dels caps (8 fotogrames), carregats a `BOSS_S
 assets/armes/<clau>.png    Sprites de les 12 armes, carregats a `WEAPON_ART`/`WART` i dibuixats amb `wdraw`
 tools/sprites.py        Processa fulls de fotogrames, retrats i sprites d'arma (Python: pillow, numpy, scipy)
 tools/paraules.js       Regenera docs/paraules.md i comprova la llista (Node)
+servidor/esquema.sql    Taules, seguretat i funcions de Supabase (comptes i classificacions)
+servidor/cron.sql       Tasca diària de neteja de partides abandonades
+servidor/revisio.sql    Consultes de moderació per a l'autor
+servidor/README.md      Posada en marxa, seguretat i moderació (per a l'autor)
 ```
 
 ---
@@ -274,7 +279,8 @@ El JavaScript és un sol bloc `<script>` al final del `<body>`, embolcallat en `
 | DECISIONS | `openChoice` / `resolveChoice` (tractes dolents i portal) |
 | PAUSA I FINAL | `pauseGame`, `gameOver` (càlcul de tinta) |
 | DIBUIX | fons de llibreta, `drawObj`, `render`, `drawHUD` (el HUD es dibuixa al llenç) |
-| PANTALLES | `SCREENS`, `showScreen`, menús en HTML (`#sMenu`, `#sSelect`, `#sShop`, `#sGloss`, `#sHelp`, `#sSave`, `#sCredits`, `#sQuadern`, `#sPrejList`, `#sPrej`, `#sLevel`, `#sChoice`, `#sFollet`, `#sPause`, `#sOver`) |
+| PANTALLES | `SCREENS`, `showScreen`, menús en HTML (`#sMenu`, `#sSelect`, `#sShop`, `#sGloss`, `#sHelp`, `#sSave`, `#sCredits`, `#sQuadern`, `#sPrejList`, `#sCompte`, `#sClass`, `#sPrivadesa`, `#sPrej`, `#sLevel`, `#sChoice`, `#sFollet`, `#sPause`, `#sOver`) |
+| EN LÍNIA | Comptes i classificacions amb Supabase (opcional). `NET` (sessió), `netReq`, `netToken` (renova la sessió), `netRpc`, `netSignup`/`netLogin`/`netLogout`/`netChangePw`/`netDelete`; partides: `netStart` (a `startRun`), `netFita` (a `nextChapter`), `netFinish` (a `gameOver`, escriu a `#overNet`), cua `netQueue`/`netFlush`; pantalles `renderCompte`, `renderClass`. Claus de `localStorage`: `lletrabonk_compte` (sessió) i `lletrabonk_pendent` (fites i finals per enviar), **mai dins `save`**. `G.tocada`: la partida no compta (s'ha accedit a `window.__lb`, que ara és un `Proxy` que marca `lbUsed`) |
 | ESDEVENIMENTS | teclat, ratolí, tàctil (palanca virtual), botons |
 | BUCLE | `loop` amb `requestAnimationFrame`; mesura el rendiment per a `PERF` |
 
@@ -327,6 +333,7 @@ Entrada a `OBJS` (`good: true` verd, `false` morat, `null` neutre), dibuix a `dr
 4. Per accelerar proves des de la consola: `__lb.start('fabra')`, `__lb.G.ct=290` (salta al gran cap), `__lb.G.p.hp=__lb.G.p.maxHp=1e6` (invulnerable), `__lb.enterArena()` (sala del prejudici).
 5. Si pots, fes servir Playwright amb Chrome sense finestra per automatitzar-ho i fer captures.
 6. Per cada canvi de regles, comprova també: límits (armes 10, toms 10), Follet, portal, temps afegit, glossari i desament.
+7. **Part en línia.** Qualsevol accés a `window.__lb` fa que les partides deixin de comptar: per provar una partida «legítima», fes una còpia d'`index.html` al scratchpad que exposi l'objecte `LB` sense el `Proxy`. El servidor compara el temps de joc amb el temps real: les proves amb temps virtual (`--virtual-time-budget`) són rebutjades, i cal fer-les en temps real (Chromium amb `--remote-debugging-port`; el bucle del joc avança sol). Proves del servidor: comptes de prova `prova_claude_*`, que s'esborren en acabar (`esborra_compte`). Cada canvi a `servidor/esquema.sql` l'ha d'executar l'autor a l'editor SQL de Supabase; després, crida cada funció almenys una vegada.
 
 ---
 
@@ -351,4 +358,5 @@ Entrada a `OBJS` (`good: true` verd, `false` morat, `null` neutre), dibuix a `dr
 - **Sprites dels atacs, del portal i dels objectes del mapa** (idea de l'autor, 17-12-2026; inventari a `docs/llista-sprites.md`). Les armes ja tenen el disseny de l'autor i els prompts a `docs/prompts-armes.md`; ja hi són totes dotze. La Flama del Canigó ja és la versió 2 (18-12-2026). Pendent: els sprites del portal i dels objectes del mapa (`python tools/sprites.py arma <imatge> <clau> <amplada del fitxer> [--graella CxF] [--sense-retall] [--separa-esquerra <amplada>]`).
 - **Revisió filològica de les 115 paraules** (`docs/paraules.md`). Casos que l'autor ha de mirar especialment: «dona igual», «en quant a», les hipercorreccions «egoïsme» i «traduïr», les adaptacions «mossarel·la» i «tiramisú», i «café», «francés», «anglés» i «pagés», que l'IEC considera acceptables amb accent agut (vegeu `docs/disseny.md`, 17-12-2026).
 - **Equilibri** després que l'autor jugui amb els límits nous.
+- **Comptes i classificacions** (20-12-2026): l'autor ha triat la classificació «Aquesta setmana» (no la del mes) i les còpies amb GitHub Actions al repositori privat `Filojoan/lletrabonk-copies` (fetes i assajades el 20-12-2026; vegeu `servidor/README.md`); queden pendents el desempat (ara, menys temps de joc), noms amb accents o no, la revisió de la política de privadesa (`#sPrivadesa`). Fase 2: progrés al núvol.
 - Publicar la `0.2.0` a GitHub quan l'autor ho decideixi (etiqueta `v0.2.0`).

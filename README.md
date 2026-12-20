@@ -36,6 +36,7 @@ El fitxer `index.html` ha d'estar al costat de la carpeta `assets/`, que conté 
 - **Retrats i sprites animats dels nou autors:** Pompeu Fabra, Ramon Llull, Tirant lo Blanc, Mercè Rodoreda, Jacint Verdaguer, Ausiàs March, Miquel Costa i Llobera, Maria Antònia Salvà i Víctor Català.
 - **Sprites de les armes** dissenyats per l'autor: les dotze armes tenen dibuix propi en pixel art.
 - **Progrés permanent**: Biblioteca de millores sense límit, glossari de correccions i desament al navegador amb codi d'exportació.
+- **Comptes i classificació en línia** (opcional): amb un nom i una contrasenya, sense correu, les partides entren a la classificació del capítol més alt i dels errors corregits (de sempre i de la setmana). El servidor comprova cada partida. Sense compte o sense connexió, el joc funciona igual. La política de privadesa és dins el joc; el detall tècnic és a [`servidor/`](servidor/README.md).
 
 ## Estat
 
