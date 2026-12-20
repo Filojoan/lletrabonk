@@ -2,6 +2,14 @@
 
 ## [0.2.0-dev] · en desenvolupament
 
+**Cofre, tret enemic i lletres d'experiència nous (20-12-2026):** imatges de l'autor (vegeu `docs/disseny.md`).
+- El cofre és un bagul de fusta amb detalls d'or; el tret enemic, una bola de foc que gira cap on va (sense el «!»); les lletres, tecles de màquina d'escriure blaves, verdes i daurades.
+- Les fitxes de les lletres són una mica més grans (20 px; 26 px les grosses), perquè els accents i la cedilla es llegeixin bé.
+- Prompt nou per al disc del remolí del portal, que el joc farà girar darrere l'arc.
+
+**Prompts dels elements del mapa (20-12-2026):** especificacions de l'autor (vegeu `docs/disseny.md`).
+- Document nou `docs/prompts-mapa.md`: prompts de Nano Banana 3 per al portal, el cofre, les lletres d'experiència, el tret enemic, els 13 objectes del mapa i cinc propostes de títol. Encara no hi ha cap canvi al joc.
+
 **Sprite de la mòpia (20-12-2026):** imatge de l'autor.
 - La mòpia té sprite animat, de la mida de la bruixa. Continua gairebé invisible mentre es mou; quan apareix de cop al costat del jugador, buida el gerro d'aigua mentre dispara.
 - Ja tenen sprite tots els caps del folklore. El retrat de la mòpia es reserva per a l'enciclopèdia de criatures.

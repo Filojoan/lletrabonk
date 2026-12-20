@@ -458,3 +458,52 @@ Decisions de programació de Claude, pendents de revisió de l'autor:
 - **Mida:** 128 px d'alçada al joc (com la bruixa; el protagonista en fa 58), radi de col·lisió 46. La mòpia és el primer cap del capítol II, no un gran cap.
 - **Fotograma d'atac:** quan reapareix de cop al costat del jugador i dispara l'anell, buida el gerro (fotograma 7); també mentre es prepara per desaparèixer.
 - La invisibilitat i el comportament del cap no canvien: mentre es mou, el sprite es dibuixa gairebé transparent.
+
+## 2026-12-20 (nit) · Disseny del portal, el cofre, les lletres, el tret enemic i el títol
+
+L'autor ha demanat els prompts de Nano Banana 3 per als elements del mapa, en el mateix estil *pixel art* dels personatges i dels enemics. Les especificacions són seves.
+
+Paraules de l'autor:
+
+- «Genera un prompt en estil pixel art d'acord amb l'estil pixel art dels personatges i dels enemics. Aquesta vegada fes-ho per als elements del mapa que apareixen:»
+- «Portal: Entrada en arc de mig punt. Estil clàssic. El fons ha de ser un remolí de color daurat i blanc.»
+- «Cofre: Bagul de fusta i detalls d'or.»
+- «3 tipus de cercles per a l'experiència. Segueix els colors actuals (blau, verd i groc), però que siguin més originals.»
+- «Atac enemic: petita bola de foc vermella i taronja.»
+- «Genera prompts per als objectes del mapa: Els que ajuden la llengua, Els que la malmeten, El pacte amb el follet, Arma del follet»
+- «Títol del joc. M'agrada la idea actual de Lletra(en un color)+Bonk (en un altre color) i subratllat com una errada, però vull veure altres propostes.»
+- «Tot ho puc generar amb Nano Banana 3.»
+
+Estat: prompts a `docs/prompts-mapa.md`. Les imatges encara no s'han generat.
+
+### Propostes de Claude (pendents de la decisió de l'autor)
+
+- **Objectes del mapa:** l'autor no n'ha descrit el dibuix. Claude n'ha proposat un per a cadascun a partir del que es veu ara al joc (per exemple, el Diccionari obert amb les tapes vermelles de l'arma de Fabra, la Rosa i llibre de Sant Jordi, el Cofre de calcs morat i amb paper de calcar perquè no es confongui amb el cofre bo).
+- **Pacte amb el Follet:** el mateix personatge del cap, petit i assegut en una soca, demanant amb la mà oberta, amb tres toms al costat.
+- **Arma del Follet:** una base (soca amb un drap de retalls dels colors del barret del Follet) sobre la qual el joc dibuixaria el sprite de l'arma; alternativa: només el sprite de l'arma amb la lluïssor.
+- **Lletres d'experiència:** dues propostes, tecles de màquina d'escriure (recomanada) o segells de lacre; cada tipus es distingeix també per la forma, no només pel color.
+- **Tret enemic:** desapareix el «!» blanc que porta ara.
+- **Títol:** a més de la idea actual de l'autor (proposta 1), quatre suggeriments de Claude: tipus mòbils, cop de diccionari, caplletra i rúbrica, i correcció de mestre.
+
+## 2026-12-20 (nit) · Cofre, tret enemic i lletres d'experiència al joc; disc del remolí del portal
+
+L'autor ha generat amb Nano Banana 3 el portal, el tret enemic, les lletres d'experiència i el cofre, amb els prompts de `docs/prompts-mapa.md`.
+
+Paraules de l'autor:
+
+- «Estic d'acord amb els prompts.»
+- «Analitza la carpeta de assets perquè hi ha els arxius nous corresponents al portal, el tret enemic, les lletres d'experiència i el cofre.»
+- «Creus que funcionarà correctament aquesta manera de funcionar? O crearà problemes a l'hora de carregar imatges sprites?»
+
+Anàlisi de Claude: les imatges es poden fer servir i el sistema de càrrega no dona problemes (el joc no carrega els originals, sinó còpies petites; funciona obrint el fitxer i a GitHub Pages; si una imatge falta, es dibuixa la forma de sempre). El portal té un problema: només hi ha dos dibuixos diferents i el remolí gairebé no gira. Claude va proposar dues solucions (generar un disc de remolí a part que el joc faria girar darrere l'arc, o alternar els dos dibuixos) i fer les fitxes una mica més grans perquè els accents i la cedilla no toquin l'anella.
+
+L'autor ha acceptat aquestes propostes de Claude: «Sí. Fes això mateix.» Per tant: el cofre, el tret i les lletres van al joc; les fitxes passen a 20 i 26 px; i el portal es completarà amb el disc del remolí (prompt a `docs/prompts-mapa.md`, apartat 4.1 bis).
+
+### Com s'ha programat
+
+Decisions de programació de Claude, pendents de revisió de l'autor:
+
+- **Lletres:** es fa servir la proposta A (tecles de màquina d'escriure), que era la que l'autor ha generat. Normal i daurada, 20 px (abans 18); grossa, 26 px (abans 24); la daurada grossa és la daurada a 26 px. La lletra la continua escrivint el joc a sobre, amb la mateixa mida (12 px; 14 px a la grossa).
+- **Cofre:** 38 px d'amplada, amb el gronxament de sempre.
+- **Tret enemic:** el diàmetre de la bola és el del cercle on fa mal més 2 px; el dibuix gira cap on va el tret, amb el centre de la bola al punt exacte del tret; 10 fotogrames per segon. Es treu el «!» blanc i es manté la lluïssor vermella del darrere.
+- **Eina:** `tools/sprites.py arma` té dues opcions noves: `--carpeta` (desa a una altra carpeta d'`assets/`) i `--retall-propi` (cada cel·la es retalla per separat, per a les tres fitxes de mides diferents).

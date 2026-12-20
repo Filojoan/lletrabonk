@@ -626,6 +626,13 @@ for(const k of TERRA_KEYS)loadImg('assets/terra/'+k+'.png',TERRA,k);
 // Marcs (Fantasy UI Borders, blancs: el joc els tenyeix) i efectes (Particle Pack). Quan arriben, es refan els sprites de les paraules.
 for(const k of ['marc-paraula','marc-elit','marc-cap','marc-gran','marc-hud','fx-orbe','fx-foc'])loadImg('assets/ui/'+k+'.png',UI,k,()=>{spriteCache.clear();});
 loadImg('assets/ui/marc-llibre.png',UI,'marc-llibre',()=>{document.body.classList.add('framed');});
+// Sprites del mapa (assets/mapa/<clau>.png, imatges de l'autor): cofre, tret enemic (2 fotogrames) i lletres d'experiència
+// (3 fotogrames: normal, grossa i daurada). Si un no carrega, el joc dibuixa la forma de sempre.
+// Les lletres es desen a la memòria cau: quan arriba la imatge, es refan.
+const MART={};
+for(const k of ['cofre','foc','lletres'])loadImg('assets/mapa/'+k+'.png',MART,k,()=>{spriteCache.clear();});
+const martOk=k=>MART[k]&&MART[k].ok;
+const FOC_AX=.729,FOC_D=.528; // centre de la bola (fracció de l'amplada del fotograma) i diàmetre de la bola / amplada
 // Dibuixa el fotograma f d'un sprite d'arma amb la cantonada a (x,y) i mida w×h.
 function wdraw(id,f,x,y,w,h){const A=WART[id];ctx.drawImage(A.img,f*A.fw,0,A.fw,A.fh,x,y,w,h);}
 
@@ -891,11 +898,14 @@ function bossDeadSprite(e,b){
   const {L,A,sp}=b,k=L.h/sp.body,DH=sp.fh*k,DW=sp.fw*k,half=DW*Math.max(sp.cx,1-sp.cx),w=half*2,h=L.h+Math.max(0,DH-L.h)*2;
   return getSprite('bd|'+L.art+'|'+(e.flipX?1:0),w,h,g=>{g.translate(half,h/2+L.h*.5);if(e.flipX)g.scale(-1,1);g.imageSmoothingEnabled=true;g.drawImage(A.img,6*sp.fw,0,sp.fw,sp.fh,-sp.cx*DW,-DH,DW,DH);});
 }
+// Fitxa d'una lletra d'experiència: 20 px (26 px si és grossa). La lletra l'escriu sempre el joc.
 function gemSprite(ch,gold,big){
-  const r=big?12:9;
-  return getSprite('g|'+ch+'|'+(gold?1:0)+(big?1:0),r*2+4,r*2+4,g=>{
-    g.translate(r+2,r+2);g.beginPath();g.arc(0,0,r,0,TAU);g.fillStyle=gold?'#ffe14d':(big?'#1d7a5c':'#1f3fbf');g.fill();
-    g.lineWidth=1.5;g.strokeStyle='#1a1d2e';g.stroke();
+  const r=big?13:10,art=martOk('lletres');
+  return getSprite('g|'+ch+'|'+(gold?1:0)+(big?1:0)+(art?1:0),r*2+4,r*2+4,g=>{
+    g.translate(r+2,r+2);
+    if(art){const A=MART.lletres.img,fw=A.width/3;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(A,(gold?2:big?1:0)*fw,0,fw,A.height,-r,-r,2*r,2*r);}
+    else{g.beginPath();g.arc(0,0,r,0,TAU);g.fillStyle=gold?'#ffe14d':(big?'#1d7a5c':'#1f3fbf');g.fill();
+    g.lineWidth=1.5;g.strokeStyle='#1a1d2e';g.stroke();}
     g.fillStyle=gold?'#1a1d2e':'#fff';g.font=`bold ${big?14:12}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText(ch,0,1);
   });
 }
@@ -1844,6 +1854,7 @@ function render(dt){
   for(const g of G.gems){if(!vis(g.x,g.y))continue;const s=gemSprite(g.ch,g.ch===need,g.big);ctx.drawImage(s.c,g.x-s.w/2,g.y-s.h/2,s.w,s.h);}
   // cofres
   for(const c of G.chests){if(!vis(c.x,c.y))continue;const b=Math.sin(G.t*4)*3;
+    if(martOk('cofre')){const A=MART.cofre.img,w=38,h=w*A.height/A.width;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(A,c.x-w/2,c.y-h/2+b,w,h);continue;}
     ctx.fillStyle='#ffe14d';ctx.strokeStyle='#1a1d2e';ctx.lineWidth=2.5;rrect(ctx,c.x-18,c.y-14+b,36,28,5);ctx.fill();ctx.stroke();
     ctx.beginPath();ctx.moveTo(c.x-18,c.y-4+b);ctx.lineTo(c.x+18,c.y-4+b);ctx.stroke();ctx.fillStyle='#1a1d2e';ctx.fillRect(c.x-3,c.y-7+b,6,8);}
   // fogueres del dimoni
@@ -1878,8 +1889,13 @@ function render(dt){
   // projectils enemics
   ctx.textAlign='center';ctx.textBaseline='middle';
   {const glow=tinted('fx-orbe','#ff3b2f');ctx.font='bold 11px '+FONT;setLS(ctx,'0px');ctx.textAlign='center';ctx.textBaseline='middle';
+  const foc=martOk('foc')?MART.foc.img:null,ffw=foc?foc.width/2:0,ff=Math.floor(G.t*10)%2;
+  if(foc){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';}
   for(const b of G.eprojs){if(!vis(b.x,b.y))continue;
     if(glow){const d=b.r*4.2;ctx.globalAlpha=.75;ctx.drawImage(glow,b.x-d/2,b.y-d/2,d,d);ctx.globalAlpha=1;}
+    if(foc){ // bola de foc: el centre de la bola, al punt del tret; la cua, enrere
+      const w=(2*b.r+2)/FOC_D,h=w*foc.height/ffw;ctx.save();ctx.translate(b.x,b.y);ctx.rotate(Math.atan2(b.vy,b.vx));
+      ctx.drawImage(foc,ff*ffw,0,ffw,foc.height,-w*FOC_AX,-h/2,w,h);ctx.restore();continue;}
     ctx.fillStyle='#d8312b';ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,TAU);ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#1a1d2e';ctx.stroke();ctx.fillStyle='#fff';ctx.fillText('!',b.x,b.y+1);}}
   // ràfegues de vent
   if(wartOk('veles')&&wartOk('veles-objecte')){const A=WART.veles,F=WART['veles-objecte'];ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
@@ -2483,7 +2499,7 @@ applySpaced();showScreen(NET.sess?'sMenu':'sInici');// sense sessió, primer la 
 requestAnimationFrame(loop);
 
 // Ganxo de proves (inofensiu)
-const LB={get state(){return state;},get G(){return G;},NET,netFlush,save:()=>save,start:c=>{selChar=c||'fabra';startRun();},choose,resolveChoice,pause:pauseGame,resume,keys,gameOver,spawnObject,nextChapter,enterArena,arenaWin,PREJUDICIS,PREJ_REWARD,prejReward,spawnEnemy,makeBoss,spawnBoss,genChoices,openChest,applyTome,removeTome,TOMES,WEAPONS,PERF,ETYPES,WART,BOSS_SPRITES,BOSS_LOOK,BART};
+const LB={get state(){return state;},get G(){return G;},NET,netFlush,save:()=>save,start:c=>{selChar=c||'fabra';startRun();},choose,resolveChoice,pause:pauseGame,resume,keys,gameOver,spawnObject,nextChapter,enterArena,arenaWin,PREJUDICIS,PREJ_REWARD,prejReward,spawnEnemy,makeBoss,spawnBoss,genChoices,openChest,applyTome,removeTome,TOMES,WEAPONS,PERF,ETYPES,WART,MART,BOSS_SPRITES,BOSS_LOOK,BART};
 // Qualsevol accés al ganxo des de la consola fa que les partides deixin de comptar per a la classificació.
 window.__lb=new Proxy(LB,{get(t,k){lbUsed=true;if(G)G.tocada=true;return t[k];}});
 }

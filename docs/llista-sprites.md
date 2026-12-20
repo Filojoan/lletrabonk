@@ -51,6 +51,10 @@ Mentre la fa, el personatge ja mostra el fotograma 8 del seu full (atac especial
 
 ## 2. Portal
 
+**Prompts (20-12-2026):** el portal, el cofre, les lletres d'experiència, el tret enemic, els objectes del mapa i el títol tenen els prompts a `docs/prompts-mapa.md` (especificacions de l'autor per al portal, el cofre, les lletres, el tret i el títol; propostes de Claude per als objectes).
+
+**Estat (20-12-2026):** el cofre, el tret enemic i les lletres d'experiència ja són al joc. El portal espera el disc del remolí.
+
 | Element | Què es veu ara | Sprite que caldria | Mida al joc |
 |---|---|---|---|
 | **Portal al capítol següent** | 3 arcs (blau, groc i morat) que giren dins un cercle blau translúcid; a sobre, el rètol «Portal · capítol II» | Portal animat (4–8 fotogrames, o una imatge que el codi faci girar). El rètol de text el continuaria posant el codi | ≈ 96 px de diàmetre |

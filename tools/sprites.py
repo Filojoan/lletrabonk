@@ -15,6 +15,7 @@
   python tools/sprites.py retrat <imatge.jpg> <id>
       Redueix un retrat a 384 x 384 i desa assets/retrats/<id>.webp.
   python tools/sprites.py arma <imatge.png> <id> <amplada> [--graella CxF] [--sense-retall] [--separa-esquerra <amplada>]
+                                [--carpeta <nom>] [--retall-propi]
       Treu el fons magenta d'un sprite d'arma, el retalla i el desa a assets/armes/<id>.png.
       <amplada> és l'amplada de cada fotograma al fitxer final (en general, el doble de la que
       tindrà al joc; més si l'efecte creix amb el nivell).
@@ -24,6 +25,11 @@
       --sense-retall: conserva cada cel·la sencera (per exemple, el llamp, que ha de tocar les vores).
       --separa-esquerra <amplada>: treu de tots els fotogrames l'objecte de l'esquerra del primer
         (el ventall de Veles e vents) i el desa a part com a <id>-objecte.png.
+      --carpeta <nom>: desa a assets/<nom>/ en lloc d'assets/armes/ (per exemple, --carpeta mapa
+        per al cofre, el tret enemic i les lletres d'experiència).
+      --retall-propi: cada cel·la es retalla amb la seva pròpia caixa, quadrada i centrada, i es
+        desa a <amplada> x <amplada>. Serveix per a peces diferents i gairebé rodones (les tres
+        lletres d'experiència), no per a fotogrames d'una animació.
 
   python tools/sprites.py terres tools/terres.json --paquets <carpeta>
       Compon el terra de cada època amb rajoles de 16 px dels paquets CC0 de Kenney (descomprimits
@@ -135,12 +141,12 @@ def full(ruta, ident, magenta, salt=False, estricte=False, carpeta='sprites', co
     print('Afegeix a ' + ('SPRITES' if carpeta == 'sprites' else 'BOSS_SPRITES') + ':', json.dumps({ident: {'fw': fw, 'fh': fh, 'body': cos, 'frames': 8, 'cx': round(cx, 3)}}, separators=(',', ':'))[1:-1])
 
 
-def arma(ruta, ident, amplada, cols=1, files=1, retall=True, separa=0, estricte=False):
+def arma(ruta, ident, amplada, cols=1, files=1, retall=True, separa=0, estricte=False, carpeta='armes', propi=False):
     img = np.array((treu_magenta_estricte if estricte else treu_magenta)(Image.open(ruta)))
     H, W = img.shape[:2]
     cw, ch = W // cols, H // files
     cel = [img[r * ch:(r + 1) * ch, c * cw:(c + 1) * cw].copy() for r in range(files) for c in range(cols)]
-    desti_dir = os.path.join(ARREL, 'assets', 'armes')
+    desti_dir = os.path.join(ARREL, 'assets', carpeta)
     os.makedirs(desti_dir, exist_ok=True)
     if separa:
         lab, n = ndimage.label(cel[0][..., 3] > 0)
@@ -161,6 +167,25 @@ def arma(ruta, ident, amplada, cols=1, files=1, retall=True, separa=0, estricte=
                 yy, xx = np.nonzero(lb == k)
                 if caixa[0] <= xx.mean() <= caixa[2] and caixa[1] <= yy.mean() <= caixa[3]:
                     c[lb == k] = 0
+    if propi:
+        sortida = Image.new('RGBA', (amplada * len(cel), amplada))
+        for i, c in enumerate(cel):
+            ys, xs = np.nonzero(c[..., 3] > 0)
+            if not len(xs):
+                sys.exit(f'El fotograma {i + 1} és buit.')
+            if xs.min() == 0 or ys.min() == 0 or xs.max() == cw - 1 or ys.max() == ch - 1:
+                print(f'Avís: el fotograma {i + 1} toca la vora de la seva cel·la.')
+            costat = max(xs.max() - xs.min(), ys.max() - ys.min()) + 1 + 4
+            q = np.zeros((costat, costat, 4), np.uint8)
+            tros = c[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+            ox, oy = (costat - tros.shape[1]) // 2, (costat - tros.shape[0]) // 2
+            q[oy:oy + tros.shape[0], ox:ox + tros.shape[1]] = tros
+            print(f'Fotograma {i + 1}: caixa x {xs.min()}-{xs.max()}, y {ys.min()}-{ys.max()}; quadrat de {costat} px')
+            sortida.paste(Image.fromarray(q).resize((amplada, amplada), Image.LANCZOS), (i * amplada, 0))
+        desti = os.path.join(desti_dir, ident + '.png')
+        sortida.save(desti, optimize=True)
+        print('Desat', desti, f'({len(cel)} fotogrames de {amplada} x {amplada} px)')
+        return
     if retall:
         caixes = []
         for i, c in enumerate(cel):
@@ -267,6 +292,8 @@ if __name__ == '__main__':
         if '--graella' in sys.argv:
             cols, files = (int(v) for v in sys.argv[sys.argv.index('--graella') + 1].lower().split('x'))
         separa = int(sys.argv[sys.argv.index('--separa-esquerra') + 1]) if '--separa-esquerra' in sys.argv else 0
-        arma(sys.argv[2], sys.argv[3], int(sys.argv[4]), cols, files, '--sense-retall' not in sys.argv, separa, '--estricte' in sys.argv)
+        carpeta = sys.argv[sys.argv.index('--carpeta') + 1] if '--carpeta' in sys.argv else 'armes'
+        arma(sys.argv[2], sys.argv[3], int(sys.argv[4]), cols, files, '--sense-retall' not in sys.argv, separa, '--estricte' in sys.argv,
+             carpeta, '--retall-propi' in sys.argv)
     else:
         retrat(sys.argv[2], sys.argv[3])

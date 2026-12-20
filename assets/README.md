@@ -6,6 +6,7 @@ Gràfics dels autors. Els que encara no hi són es dibuixen amb codi (cercle amb
 - `sprites/<id>.png`: una fila de 8 fotogrames de 128 px d'alçada (0-3 caminar, 4-5 repòs, 6 cop, 7 atac especial). Per afegir-ne un, cal la seva entrada a `SPRITES` dins `index.html`.
 - `caps/<clau>.png`: sprites dels caps, amb el mateix format de 8 fotogrames que els autors però més resolució (el cos fa 256 px al full del Follet gran, 160 px al de la versió petita i 288 px als de la bruixa, el dimoni, el cíclop, el gegant i la mòpia). Per afegir-ne un, cal la seva entrada a `BOSS_SPRITES` i `BOSS_LOOK` dins `index.html`.
 - `armes/<clau>.png`: sprites de les armes, en una fila de fotogrames. Els projectils es desen al doble de la mida que tenen al joc; els efectes que creixen amb el nivell (Espasa, Flama, Veles e vents, Pi, Rima), més grans. Per afegir-ne un, cal la seva entrada a `WEAPON_ART` dins `index.html` i el dibuix corresponent a `render`.
+- `mapa/<clau>.png`: sprites del mapa (cofre, tret enemic i lletres d'experiència), al doble de la mida que tenen al joc o més. Es preparen amb `tools/sprites.py arma … --carpeta mapa` i es carreguen a `MART` dins `index.html`.
 
 Per a cada imatge que s'hi afegeixi, anota aquí:
 
@@ -55,6 +56,10 @@ Per a cada imatge que s'hi afegeixi, anota aquí:
 | armes/rima.png | Nano Banana 3 | 2026-12-17 | Disseny de l'autor (llamp de tempesta groc i blau cel; 3 variants); generat per l'autor amb el prompt de `docs/prompts-armes.md`; original `originals/llamp-arma.png`; fons magenta tret, retall i reducció amb `tools/sprites.py arma` (`--graella 1x3 --sense-retall`) |
 | armes/apos.png | Nano Banana 3 | 2026-12-17 | Disseny de l'autor (apòstrof normatiu taronja en forma de boomerang); generat per l'autor amb el prompt de `docs/prompts-armes.md`; original `originals/apostrof-arma.png`; fons magenta tret, retall i reducció amb `tools/sprites.py arma` |
 | armes/guio.png | Nano Banana 3 | 2026-12-18 | Disseny de l'autor (llança amb pal platejat i una punta daurada a cada extrem); generat per l'autor amb el prompt de `docs/prompts-armes.md`; original `originals/spear-arma.png`; fons magenta tret, retall i reducció amb `tools/sprites.py arma` |
+| mapa/cofre.png | Nano Banana 3 | 2026-12-20 | Disseny de l'autor (bagul de fusta amb detalls d'or); generat per l'autor amb el prompt de `docs/prompts-mapa.md`; original `originals/mapa-cofre.png`; fons magenta tret, retall i reducció amb `tools/sprites.py arma … 84 --carpeta mapa` |
+| mapa/foc.png | Nano Banana 3 | 2026-12-20 | Disseny de l'autor (petita bola de foc vermella i taronja; 2 fotogrames); generat per l'autor amb el prompt de `docs/prompts-mapa.md`; original `originals/mapa-foc.png`; fons magenta tret, retall i reducció amb `tools/sprites.py arma … 72 --graella 2x1 --carpeta mapa` |
+| mapa/lletres.png | Nano Banana 3 | 2026-12-20 | Especificació de l'autor (tres cercles d'experiència, blau, verd i groc, més originals); disseny de tecles de màquina d'escriure proposat per Claude; generat per l'autor amb el prompt de `docs/prompts-mapa.md`; original `originals/mapa-lletres.png`; fons magenta tret, retall i reducció amb `tools/sprites.py arma … 64 --graella 3x1 --retall-propi --carpeta mapa` (cada fitxa amb la seva caixa) |
+| (encara sense fitxer al joc) | Nano Banana 3 | 2026-12-20 | Portal (arc de mig punt clàssic amb remolí daurat i blanc), disseny de l'autor; generat per l'autor amb el prompt de `docs/prompts-mapa.md`; original `originals/mapa-portal.png`. Pendent del disc del remolí (`docs/prompts-mapa.md`, apartat 4.1 bis) |
 
 Les imatges originals, tal com les va generar l'eina, són a `originals/`.
 
