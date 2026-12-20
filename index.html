@@ -590,10 +590,13 @@ for(const id in SPRITES){const img=new Image();ART[id]={img,ok:false};img.onload
 for(const id in PORTRAITS){if(!ART[id])ART[id]={ok:false};const im=new Image();im.onerror=()=>{ART[id].por=false;};im.src=PORTRAITS[id];}
 // Sprites dels caps (assets/caps/<clau>.png), amb el mateix format de 8 fotogrames que els autors.
 // El Follet té dues versions: la gran (fase 1) i la petita (quan es multiplica a la fase 2).
-const BOSS_SPRITES={"follet":{"fw":200,"fh":260,"body":256,"frames":8,"cx":0.454},"follet-petit":{"fw":151,"fh":163,"body":160,"frames":8,"cx":0.514}};
-// Mida al joc de cada aspecte de cap: h = alçada del cos en px (l'autor fa 58), r = radi de col·lisió (com a màxim MAXR-4).
+const BOSS_SPRITES={"follet":{"fw":200,"fh":260,"body":256,"frames":8,"cx":0.454},"follet-petit":{"fw":151,"fh":163,"body":160,"frames":8,"cx":0.514},
+  "bruixa":{"fw":291,"fh":292,"body":288,"frames":8,"cx":0.512},"dimoni":{"fw":284,"fh":292,"body":288,"frames":8,"cx":0.494},"ciclop":{"fw":278,"fh":292,"body":288,"frames":8,"cx":0.495},"gegant":{"fw":290,"fh":292,"body":288,"frames":8,"cx":0.476}};
+// Mida al joc de cada aspecte de cap: h = alçada del cos en px (l'autor fa 58), r = radi de col·lisió (com a màxim MAXR-4),
+// fly = px que s'enlaira mentre camina (la bruixa camina volant amb l'escombra). Els grans caps (dimoni, gegant) són els més grans.
 // Xifres de Claude, pendents de revisió de l'autor (l'autor va demanar que el Follet fos com a mínim el doble del protagonista).
-const BOSS_LOOK={follet:{art:'follet',h:128,r:50},'follet-petit':{art:'follet-petit',h:76,r:30}};
+const BOSS_LOOK={follet:{art:'follet',h:128,r:50},'follet-petit':{art:'follet-petit',h:76,r:30},
+  bruixa:{art:'bruixa',h:128,r:46,fly:16},ciclop:{art:'ciclop',h:136,r:50},dimoni:{art:'dimoni',h:150,r:56},gegant:{art:'gegant',h:160,r:56}};
 const BART={};
 for(const id in BOSS_SPRITES){const img=new Image();BART[id]={img,ok:false,white:null};img.onload=()=>{BART[id].ok=true;};img.onerror=()=>{BART[id].ok=false;};img.src='assets/caps/'+id+'.png';}
 // Sprites de les armes (assets/armes/<clau>.png). Si un no carrega, el joc dibuixa la forma de sempre.
@@ -868,14 +871,16 @@ function bossFrame(e,b){
   if(e.rootT>0)return 4+Math.floor(G.t*2)%2;
   return Math.floor(G.t*8+e.id*.7)%4;
 }
+// Distància del centre del cap fins a dalt del cap (per posar-hi textos).
+function bossTop(e){const L=bossArt(e)&&BOSS_LOOK[e.look];return L?L.h*.5+(L.fly||0):e.r;}
 // Dibuixa el cap amb els peus a e.y + h/2: el cercle de col·lisió queda al centre del cos.
 function drawBoss(e,b){
   const {L,A,sp}=b,k=L.h/sp.body,DH=sp.fh*k,DW=sp.fw*k,feet=e.y+L.h*.5;
   ctx.fillStyle='rgba(26,29,46,.22)';ctx.beginPath();ctx.ellipse(e.x,feet,L.r*1.05,L.r*.32,0,0,TAU);ctx.fill();
   ctx.save();ctx.globalAlpha=.85;ctx.strokeStyle=e.final?'#c98a00':(e.col||BOSSK[e.bk].col);ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(e.x,feet,L.r*1.2,L.r*.4,0,0,TAU);ctx.stroke();ctx.restore();
   if(e.rootT>0){ctx.strokeStyle='#2e7d32';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(e.x,feet,L.r*.9,L.r*.3,0,0,TAU);ctx.stroke();}
-  const fr=bossFrame(e,b),src=e.flash>0?(bossWhite(A)||A.img):A.img;
-  ctx.save();ctx.translate(e.x,feet);if(e.flipX)ctx.scale(-1,1);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  const fr=bossFrame(e,b),src=e.flash>0?(bossWhite(A)||A.img):A.img,lift=L.fly&&fr<4?L.fly+Math.sin(G.t*4+e.id)*3:0;
+  ctx.save();ctx.translate(e.x,feet-lift);if(e.flipX)ctx.scale(-1,1);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   ctx.drawImage(src,fr*sp.fw,0,sp.fw,sp.fh,-sp.cx*DW,-DH,DW,DH);ctx.restore();
   if(e.split&&e.hp<e.maxHp){const bw=L.r*1.8;ctx.fillStyle='rgba(26,29,46,.3)';ctx.fillRect(e.x-bw/2,feet+L.r*.45,bw,5);ctx.fillStyle='#d8312b';ctx.fillRect(e.x-bw/2,feet+L.r*.45,bw*clamp(e.hp/e.maxHp,0,1),5);}
 }
@@ -1044,7 +1049,7 @@ function ering(e,n,sp,dm){const off=rand(0,TAU);for(let i=0;i<n;i++)eshoot(e,off
 function summon(e,type,n){for(let i=0;i<n;i++){const a=i*TAU/n;if(G.enemies.length<enCap()+20)spawnEnemy(type,{x:e.x+Math.cos(a)*90,y:e.y+Math.sin(a)*90});}}
 // retorna true si el cap controla el seu propi moviment aquest fotograma
 function bossAI(e,dt,dx,dy,d){
-  if(e.bk!=='prej'&&!e.phase2&&!e.split&&e.hp<e.maxHp*.5){e.phase2=true;e.speed*=1.25;addFloater(e.x,e.y-e.r-24,'FASE 2','#b3261e',22,1.4,true);sfx('boss');if(e.bk==='follet')splitFollet(e);}
+  if(e.bk!=='prej'&&!e.phase2&&!e.split&&e.hp<e.maxHp*.5){e.phase2=true;e.speed*=1.25;e.hurtT=.5;addFloater(e.x,e.y-bossTop(e)-24,'FASE 2','#b3261e',22,1.4,true);sfx('boss');if(e.bk==='follet')splitFollet(e);}
   const P2=e.phase2||(e.final&&G.ct>CH_TIME);
   if(e.charge){const c=e.charge;c.t-=dt;
     if(c.phase==='tele'){if(c.t<=0){c.phase='go';c.t=.7;sfx('dash');}}
@@ -1061,11 +1066,11 @@ function bossAI(e,dt,dx,dy,d){
       return false;
     case 'bruixa': // espiral de trets i invocacions
       e.t3-=dt;if(e.t3<=0){e.t3=P2?.1:.17;e.spA+=.45;eshoot(e,e.spA,170,.45);if(P2)eshoot(e,e.spA+Math.PI,170,.45);}
-      e.t2-=dt;if(e.t2<=0){e.t2=7;summon(e,e.final?'dier':'falta',6);}
+      e.t2-=dt;if(e.t2<=0){e.t2=7;e.atkT=.6;summon(e,e.final?'dier':'falta',6);}
       return false;
     case 'dimoni': // anells de foc i fogueres sota el jugador
-      e.t1-=dt;if(e.t1<=0){e.t1=P2?2.8:4;ering(e,P2?16:12,190,.55);}
-      e.t2-=dt;if(e.t2<=0){e.t2=P2?3.2:4.5;const n=P2?2:1;
+      e.t1-=dt;if(e.t1<=0){e.t1=P2?2.8:4;e.atkT=.5;ering(e,P2?16:12,190,.55);}
+      e.t2-=dt;if(e.t2<=0){e.t2=P2?3.2:4.5;e.atkT=.5;const n=P2?2:1;
         for(let i=0;i<n;i++){const a=rand(0,TAU),r=i?rand(70,150):0;G.hazards.push({x:G.p.x+Math.cos(a)*r,y:G.p.y+Math.sin(a)*r,r:72,arm:.9,life:3,tick:0,dmg:e.dmg*.45,dead:false});}}
       return false;
     case 'mopia': // invisible mentre es mou; apareix de cop a prop del jugador
@@ -1074,7 +1079,7 @@ function bossAI(e,dt,dx,dy,d){
       e.seen=Math.max(0,e.seen-dt);e.invis=e.seen<=0&&!e.tele;
       return false;
     case 'ciclop': // ventalls de trets apuntats; a la fase 2, envestides
-      e.t1-=dt;if(e.t1<=0){e.t1=P2?2:2.6;const n=P2?7:5,a0=Math.atan2(dy,dx);for(let i=0;i<n;i++)eshoot(e,a0+(i-(n-1)/2)*.13,260,.5);sfx('boss');}
+      e.t1-=dt;if(e.t1<=0){e.t1=P2?2:2.6;e.atkT=.4;const n=P2?7:5,a0=Math.atan2(dy,dx);for(let i=0;i<n;i++)eshoot(e,a0+(i-(n-1)/2)*.13,260,.5);sfx('boss');}
       if(P2){e.t2-=dt;if(e.t2<=0){e.t2=5;e.charge={phase:'tele',t:.75,a:Math.atan2(dy,dx)};return true;}}
       return false;
     case 'gegant': // lent; cops de peu en cercle

@@ -417,3 +417,25 @@ Respostes de l'autor a les preguntes de Claude (opcions proposades per Claude):
 - **Peticions al servidor:** la taula es demana en obrir el menú i es guarda 60 s; es torna a demanar després d'una partida desada i en entrar, sortir o esborrar el compte. Sense connexió, la fitxa ho diu i el joc funciona igual.
 - **Política de privadesa:** com que ara el menú demana la classificació també als convidats, la frase inicial diu que el navegador la demana al servidor «quan es mostra la classificació (al menú o a la seva pantalla)». El botó «Compte» de la política de privadesa ara és «Enrere» i torna a la pantalla d'on s'ha obert (benvinguda, Compte o Crèdits).
 - No ha calgut canviar el servidor ni el desament.
+
+
+## 2026-12-20 · Sprites de la bruixa, el dimoni, el cíclop i el gegant
+
+L'autor ha generat amb Nano Banana 3 i ha triat els fulls de fotogrames i els retrats de la bruixa, el dimoni, el cíclop i el gegant.
+
+Paraules de l'autor:
+
+- «Afegeix les imatges noves corresponents a la bruixa, el dimoni, el cíclop i el gegant.»
+- «Hi ha els retrats i els sprites en fotogrames.»
+
+Estat: els quatre caps ja tenen sprite al joc. Els retrats, com el del Follet, es reserven per a l'enciclopèdia de criatures (idea de l'autor, 18-12-2026) i no s'usen enlloc fins que l'autor en doni les indicacions.
+
+### Com s'ha programat
+
+Decisions de programació de Claude, pendents de revisió de l'autor (seguint la indicació de l'autor del 18-12-2026 que els caps siguin com a mínim el doble del protagonista):
+
+- **Mides (alçada del cos al joc; el protagonista en fa 58):** bruixa 128 px, cíclop 136, dimoni 150 i gegant 160. El dimoni i el gegant són els grans caps del capítol I i del II, i per això són els més grans.
+- **Col·lisions (radi):** bruixa 46, cíclop 50, dimoni i gegant 56 (el màxim que permet el joc). Les ales del dimoni i el mall del gegant queden fora del cercle, perquè el jugador no rebi mal en tocar-los.
+- **Bruixa:** als fotogrames de caminar vola amb l'escombra; al joc s'enlaira 16 px per sobre de la seva ombra i es gronxa una mica.
+- **Fotograma d'atac:** la bruixa, quan invoca enemics; el dimoni, quan llança l'anell de foc i les fogueres; el cíclop, quan dispara el ventall i mentre envesteix; el gegant, mentre prepara el cop de peu. Tots fan el fotograma de cop rebut quan passen a la fase 2.
+- El comportament dels caps (patrons, vida i velocitat) no canvia.

@@ -2,6 +2,11 @@
 
 ## [0.2.0-dev] · en desenvolupament
 
+**Sprites de la bruixa, el dimoni, el cíclop i el gegant (20-12-2026):** imatges de l'autor.
+- Els quatre caps tenen sprite animat, més del doble d'alts que el personatge; els grans caps del capítol (el dimoni i el gegant) són els més grans. La bruixa camina volant amb l'escombra.
+- Cada cap fa el seu fotograma d'atac quan ataca (invocacions de la bruixa, anells i fogueres del dimoni, ventalls de trets del cíclop, cops de peu del gegant) i el de cop rebut quan passa a la fase 2.
+- El text «FASE 2» surt per sobre del cap dibuixat. Si una imatge no carrega, el cap torna a ser una targeta de text. Els retrats es reserven per a l'enciclopèdia de criatures.
+
 **Benvinguda i classificació al menú (20-12-2026):** idea de l'autor (vegeu `docs/disseny.md`).
 - Pantalla de benvinguda quan no hi ha sessió: jugar com a convidat o entrar amb compte (o crear-ne un).
 - Fitxa a la dreta del menú amb els 20 primers per capítol més alt, d'aquesta setmana o de sempre; a les pantalles estretes, els 10 primers sota els botons.
