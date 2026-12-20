@@ -390,3 +390,30 @@ Claude va crear el repositori privat `Filojoan/lletrabonk-copies` amb la tasca s
 Assaig de restauració (20-12-2026): l'autor va crear el projecte de proves `lletrabonk-assaig`. Una còpia restaurada amb la tasca «Restauració» del repositori privat va funcionar sencera: un compte de prova va entrar amb la seva contrasenya, la classificació i les funcions del joc anaven bé i les taules continuaven tancades. Es va comprovar que la còpia no inclou els disparadors sobre `auth.users` ni la tasca diària; la restauració els refà amb l'esquema de Lletrabonk.
 
 Adreça de contacte (20-12-2026). Paraules de l'autor: «L'adreça és lletrabonk@protonmail.com. Actualitza-la i després publica la versió actual del joc.» S'ha posat a la política de privadesa (responsable i drets) i a la pantalla Compte (contrasenya oblidada).
+
+## 2026-12-20 · Benvinguda amb compte o convidat i classificació al menú
+
+Paraules de l'autor:
+
+- «Com que en l'estat actual ja hi ha la possibilitat de crear un compte i de veure la classificació, voldria fer aquest apartat més visible.»
+- «A la pantalla inicial mostra un menú inicial que demani al jugador si vol jugar com a Convidat (sense compte ni classificació) o vol accedir amb compte (usuari+contrasenya existent o crear un compte nou).»
+- «Una vegada el jugador accedeix com a convidat o amb el compte, veu la pàgina adjunta. Però a la pàgina és difícil veure la classificació, i no incentiva a jugar.»
+- «Planifica una taula visible, i amb l'estil del joc en un lateral o cantó a la qual es vegin els 20 primers classificats.»
+
+Respostes de l'autor a les preguntes de Claude (opcions proposades per Claude):
+
+| Pregunta | Decisió |
+|---|---|
+| Quan surt la benvinguda? | Si no hi ha cap sessió iniciada. Qui ja ha entrat va directament al llibre; el convidat la veu cada vegada que obre el joc. |
+| On va la taula a l'ordinador? | En una fitxa a la dreta del llibre. |
+| Quina classificació mostra? | Capítol més alt, amb les pestanyes «Aquesta setmana» (la primera) i «Sempre». |
+| I al mòbil? | Sota els botons, els 10 primers i un botó cap a la classificació completa. |
+
+### Com s'ha programat (decisions de Claude, pendents de revisió de l'autor)
+
+- **Benvinguda** (`#sInici`): llibre obert amb el títol i el lema a l'esquerra; a la dreta, la fitxa «Juga amb el teu compte» (nom, contrasenya, «Entra» i «Crea el compte», amb les mateixes notes que la pantalla Compte, inclòs l'enllaç a la política de privadesa); a sota del títol, la fitxa «Juga com a convidat». Al mòbil, una columna: títol, compte i convidat. Si es vol entrar més tard, el botó del menú diu «Entra amb compte» (abans «Compte») quan no s'ha entrat.
+- **Fitxa de la classificació** (`#menuRank`): 300 px d'amplada, a la mateixa alçada que el llibre. Cada fila porta la posició, un retrat petit de l'autor jugat, el nom i el capítol en xifres romanes. Els tres primers duen una estrella i la posició en or, plata i bronze; la fila pròpia es ressalta. Peu: als convidats, «Juga amb un compte per sortir-hi.» i el botó «Entra amb compte»; a qui ha entrat i no surt a la llista, la seva posició o «Encara no hi surts. Juga una partida!»; a tothom, «Classificació completa», que obre la pantalla Classificació amb el mateix període.
+- **Pantalles estretes:** per sota de 1180 px d'amplada (també les tauletes, on la fitxa lateral ja no hi cap bé), la taula va sota els botons del menú amb els 10 primers.
+- **Peticions al servidor:** la taula es demana en obrir el menú i es guarda 60 s; es torna a demanar després d'una partida desada i en entrar, sortir o esborrar el compte. Sense connexió, la fitxa ho diu i el joc funciona igual.
+- **Política de privadesa:** com que ara el menú demana la classificació també als convidats, la frase inicial diu que el navegador la demana al servidor «quan es mostra la classificació (al menú o a la seva pantalla)». El botó «Compte» de la política de privadesa ara és «Enrere» i torna a la pantalla d'on s'ha obert (benvinguda, Compte o Crèdits).
+- No ha calgut canviar el servidor ni el desament.

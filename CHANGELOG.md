@@ -2,6 +2,11 @@
 
 ## [0.2.0-dev] · en desenvolupament
 
+**Benvinguda i classificació al menú (20-12-2026):** idea de l'autor (vegeu `docs/disseny.md`).
+- Pantalla de benvinguda quan no hi ha sessió: jugar com a convidat o entrar amb compte (o crear-ne un).
+- Fitxa a la dreta del menú amb els 20 primers per capítol més alt, d'aquesta setmana o de sempre; a les pantalles estretes, els 10 primers sota els botons.
+- El botó «Compte» del menú diu «Entra amb compte» quan no s'ha entrat. La política de privadesa explica que el menú demana la classificació al servidor; el seu botó «Enrere» torna a la pantalla d'on s'ha obert.
+
 **Comptes i classificacions en línia (20-12-2026):** decisió de l'autor (vegeu `docs/disseny.md`).
 - Comptes amb nom i contrasenya, sense correu (pantalla «Compte»): crear, entrar, sortir, canviar la contrasenya i esborrar el compte.
 - Classificació («Classificació»): capítol més alt i errors corregits en una partida, de sempre i de la setmana.

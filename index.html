@@ -114,6 +114,41 @@ body.spaced textarea{letter-spacing:0;word-spacing:0}
   .kstats{gap:6px}.kstats div{padding:4px 8px;flex-direction:row;justify-content:space-between;align-items:baseline;gap:6px}.kstats span{font-size:12px}.kstats b{font-size:14px;white-space:nowrap}
   .motto{font-size:19px}.pgR .hide-m{display:none}.show-m{display:block!important}}
 .show-m{display:none}
+/* Benvinguda: convidat o compte (idea de l'autor, 20-12-2026; disposició decidida per Claude) */
+.wel{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-areas:"t f" "g f";grid-template-rows:auto 1fr}
+.wT,.wG{padding:4px 28px 4px 0;border-right:2px solid rgba(26,29,46,.22);box-shadow:inset -16px 0 18px -16px rgba(26,29,46,.4)}
+.wT{grid-area:t}.wG{grid-area:g;padding-top:14px}
+.wF{grid-area:f;padding:4px 0 4px 28px;box-shadow:inset 16px 0 18px -16px rgba(26,29,46,.4)}
+.wcard{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:14px 16px;box-shadow:3px 3px 0 var(--ink)}
+.wcard h3{font-size:20px;margin:0 0 6px;color:var(--pen)}
+.wcard .btn.big{font-size:19px;min-height:52px}
+@media(max-width:720px){.wel{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "f" "g";grid-template-rows:auto}
+  .wT,.wG,.wF{border:0;box-shadow:none;padding:0}.wF{margin:14px 0}.wG{padding:0}}
+/* Classificació al menú (idea de l'autor, 20-12-2026; disseny decidit per Claude) */
+.mwrap{display:flex;gap:18px;align-items:stretch;justify-content:center;width:100%;max-width:1420px}
+.mwrap>.book{flex:1 1 auto;width:auto}
+.panel.rk{flex:0 0 300px;padding:0}
+.panel.rk::before{display:none}
+.panel.rk>.rkIn{position:absolute;inset:0;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.rkh{display:flex;flex-direction:column;gap:0}
+.rkh h3{font:800 22px/1.2 var(--hand);color:var(--pen);margin:0}
+.rk .tabs,.rkM .tabs{margin:0;gap:6px;flex-wrap:nowrap}.rk .tabs .btn,.rkM .tabs .btn{min-height:34px;padding:3px 10px;font-size:14px}
+.rklist{list-style:none;margin:0;padding:0;font-variant-numeric:tabular-nums}
+.rk .rklist{flex:1 1 0;min-height:0;overflow:auto}
+.rklist li,.rkhd{display:grid;grid-template-columns:30px 24px minmax(0,1fr) auto;gap:6px;align-items:center;padding:1px 4px;font-size:15px;line-height:22px;border-bottom:1px dashed var(--line)}
+.rkhd{font-size:12px;color:var(--mute);font-weight:700;border-bottom:2px solid var(--line)}
+.rkn{text-align:right;font-weight:800;color:var(--mute)}
+.rklist li.p1 .rkn{color:#b8860b}.rklist li.p2 .rkn{color:#6f7b8a}.rklist li.p3 .rkn{color:#a0522d}
+.rklist li.p1 .rkn::before,.rklist li.p2 .rkn::before,.rklist li.p3 .rkn::before{content:"★ ";font-size:11px}
+.rknom{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.rkc{font-weight:800;color:var(--pen);text-align:right}
+.rkav{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink);object-fit:cover;background:#f3ebdd;display:inline-flex;align-items:center;justify-content:center;font:800 9px var(--txt);color:#fff;overflow:hidden}
+.rklist li.me{background:rgba(31,63,191,.12)}
+.rkft{display:flex;flex-direction:column;gap:6px}
+.rkft p{margin:0}.rkft .btn{min-height:36px;padding:4px 10px;font-size:14px;width:100%}
+.rkM{display:none;margin-top:18px;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:12px 14px;box-shadow:3px 3px 0 var(--ink);max-width:420px}
+.rkM>.rkIn{display:flex;flex-direction:column;gap:8px}
+@media(max-width:1180px){.panel.rk{display:none}.rkM{display:block}}
 .plist{display:flex;flex-direction:column;gap:10px}
 /* Comptes i classificació (en línia) */
 .field{display:flex;flex-direction:column;gap:4px;margin:0 0 12px;font-weight:700}
@@ -141,8 +176,45 @@ ul.help li{margin:3px 0}
 <div id="hudBtns"><button class="btn" id="bPause" aria-label="Pausa">Pausa</button></div>
 <div id="touch"><button class="btn round" id="bUlt">ULTI</button><button class="btn round" id="bDash">ESQUIVA</button></div>
 
+<!-- BENVINGUDA: convidat o compte (surt si no hi ha sessió iniciada) -->
+<div class="screen" id="sInici"><div class="panel book">
+  <div class="wel">
+    <div class="wT">
+      <div class="small">Versió 0.2.0 en desenvolupament · un <b>bonk</b> de la llengua catalana</div>
+      <h1>Lletra<span>bonk</span> <sup>2</sup></h1>
+      <p class="motto">Salva la llengua. <span style="white-space:nowrap">Defensa-la.</span></p>
+      <p class="lead" style="margin-bottom:0">Com vols jugar?</p>
+    </div>
+    <div class="wF">
+      <div class="wcard">
+        <h3>Juga amb el teu compte</h3>
+        <p class="small">Entra a la classificació i competeix amb altres jugadors. Només cal un nom i una contrasenya; no cal correu.</p>
+        <form id="inForm" autocomplete="on">
+          <label class="field">Nom d'usuari<input id="inNom" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="16" required></label>
+          <label class="field">Contrasenya<input id="inPw" name="password" type="password" autocomplete="current-password" maxlength="72" required></label>
+          <div class="row"><button class="btn go" id="bInEntra" type="submit">Entra</button><button class="btn" id="bInCrea" type="button">Crea el compte</button></div>
+        </form>
+        <p class="small" id="inMsg" role="status" style="margin:10px 0 0"></p>
+        <ul class="notes small">
+          <li>El nom fa de 3 a 16 caràcters: lletres sense accents (a-z), xifres i guió baix (_). Surt a la classificació: no facis servir el teu nom real.</li>
+          <li>La contrasenya ha de tenir com a mínim 8 caràcters. <b>Si l'oblides, no es pot recuperar</b>; pots escriure a <a href="mailto:lletrabonk@protonmail.com">lletrabonk@protonmail.com</a> i l'autor te'n pot posar una de nova.</li>
+          <li>Cal tenir 14 anys o el permís dels pares. En crear el compte acceptes la <button class="btn" data-go="sPrivadesa" data-back="sInici" type="button" style="min-height:0;padding:0 6px;font-size:14px;box-shadow:none">política de privadesa</button>.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="wG">
+      <div class="wcard">
+        <h3>Juga com a convidat</h3>
+        <p class="small">Juga sense compte. El progrés es desa en aquest navegador, però les partides no surten a la classificació. Pots entrar amb un compte més endavant des del menú.</p>
+        <button class="btn big" id="bConvidat" type="button">Juga com a convidat</button>
+      </div>
+      <p class="small" style="margin-top:14px">© 2026 Joan González Sastre · Ús no comercial (PolyForm Noncommercial 1.0.0)</p>
+    </div>
+  </div>
+</div></div>
+
 <!-- MENÚ -->
-<div class="screen on" id="sMenu"><div class="panel book">
+<div class="screen on" id="sMenu"><div class="mwrap"><div class="panel book">
   <div class="book2">
     <div class="pgL">
       <div class="small">Versió 0.2.0 en desenvolupament · un <b>bonk</b> de la llengua catalana</div>
@@ -162,6 +234,7 @@ ul.help li{margin:3px 0}
         <button class="btn" data-go="sCredits">Crèdits</button>
         <button class="btn" id="bMute">So: activat</button>
       </div>
+      <div class="rkM" id="menuRankM"></div>
       <p class="small show-m" style="margin-top:14px">© 2026 Joan González Sastre · Ús no comercial (PolyForm Noncommercial 1.0.0)</p>
     </div>
     <div class="pgR">
@@ -171,6 +244,8 @@ ul.help li{margin:3px 0}
       <p class="small hide-m" style="margin:0">© 2026 Joan González Sastre · <a href="https://github.com/Filojoan/lletrabonk" target="_blank" rel="noopener">github.com/Filojoan/lletrabonk</a> · Ús no comercial (PolyForm Noncommercial 1.0.0)</p>
     </div>
   </div>
+</div>
+<aside class="panel rk" id="menuRank" aria-label="Classificació"></aside>
 </div></div>
 
 <!-- EL TEU QUADERN -->
@@ -282,7 +357,7 @@ ul.help li{margin:3px 0}
   <div class="stat"><span>Programació</span><b>Amb l'assistència de Claude (Anthropic), sota la direcció de l'autor</b></div>
   <div class="stat"><span>Retrats i sprites</span><b>Direcció artística de Joan González Sastre, generats amb Nano Banana 3 (Google)</b></div>
   <div class="stat"><span>Tipografia</span><b>Atkinson Hyperlegible Next, de Braille Institute i col·laboradors (SIL Open Font License 1.1; vegeu assets/fonts/OFL.txt)</b></div>
-  <div class="stat"><span>Comptes i classificació</span><b>Supabase, amb servidors a Frankfurt (UE); vegeu la <button class="btn" data-go="sPrivadesa" type="button" style="min-height:0;padding:0 6px;font-size:14px;box-shadow:none">política de privadesa</button></b></div>
+  <div class="stat"><span>Comptes i classificació</span><b>Supabase, amb servidors a Frankfurt (UE); vegeu la <button class="btn" data-go="sPrivadesa" data-back="sCredits" type="button" style="min-height:0;padding:0 6px;font-size:14px;box-shadow:none">política de privadesa</button></b></div>
   <div class="stat"><span>Terres, marcs i efectes</span><b>Kenney (kenney.nl), domini públic (CC0); vegeu assets/llicencies/</b></div>
   <p class="small" style="margin-top:12px">Els autors de la literatura catalana que hi apareixen són un homenatge. Cap institució ni hereu no està vinculat amb aquest joc.</p>
   <h3 style="margin-top:14px">Llicència</h3>
@@ -304,7 +379,7 @@ ul.help li{margin:3px 0}
     <ul class="notes small">
       <li>El nom fa de 3 a 16 caràcters: lletres sense accents (a-z), xifres i guió baix (_). Surt a la classificació: no facis servir el teu nom real.</li>
       <li>La contrasenya ha de tenir com a mínim 8 caràcters. <b>Si l'oblides, no es pot recuperar</b>; pots escriure a <a href="mailto:lletrabonk@protonmail.com">lletrabonk@protonmail.com</a> i l'autor te'n pot posar una de nova.</li>
-      <li>Cal tenir 14 anys o el permís dels pares. En crear el compte acceptes la <button class="btn" data-go="sPrivadesa" type="button" style="min-height:0;padding:0 6px;font-size:14px;box-shadow:none">política de privadesa</button>.</li>
+      <li>Cal tenir 14 anys o el permís dels pares. En crear el compte acceptes la <button class="btn" data-go="sPrivadesa" data-back="sCompte" type="button" style="min-height:0;padding:0 6px;font-size:14px;box-shadow:none">política de privadesa</button>.</li>
     </ul>
   </div>
   <div id="cuOn" hidden>
@@ -335,7 +410,7 @@ ul.help li{margin:3px 0}
 <!-- PRIVADESA -->
 <div class="screen" id="sPrivadesa"><div class="panel" style="max-width:760px">
   <h2>Política de privadesa</h2>
-  <p class="small">Sobretot s'aplica si crees un compte. Sense compte, el joc no envia cap dada teva; només quan obres la classificació, el navegador la demana al servidor (que, com qualsevol web, en veu l'adreça IP).</p>
+  <p class="small">Sobretot s'aplica si crees un compte. Sense compte, el joc no envia cap dada teva; només, quan es mostra la classificació (al menú o a la seva pantalla), el navegador la demana al servidor (que, com qualsevol web, en veu l'adreça IP).</p>
   <div class="stat"><span>Responsable</span><b>Joan González Sastre, autor del joc. Contacte: <a href="mailto:lletrabonk@protonmail.com">lletrabonk@protonmail.com</a></b></div>
   <div class="stat"><span>Què es desa</span><b>El nom d'usuari, la contrasenya xifrada (ningú no la pot llegir, tampoc l'autor) i, de cada partida jugada amb el compte, l'autor triat, el temps, el capítol, els errors corregits, el nivell i la data.</b></div>
   <div class="stat"><span>Per a què</span><b>Per identificar el compte i fer les classificacions. Res més: ni publicitat ni cessió a ningú.</b></div>
@@ -346,7 +421,7 @@ ul.help li{margin:3px 0}
   <div class="stat"><span>Edat</span><b>Cal tenir 14 anys o el permís dels pares o tutors.</b></div>
   <div class="stat"><span>Base legal</span><b>El teu consentiment en crear el compte. El pots retirar quan vulguis esborrant-lo.</b></div>
   <div class="stat"><span>Els teus drets</span><b>Pots consultar, corregir o esborrar les teves dades (botó «Esborra el compte») escrivint a lletrabonk@protonmail.com, i reclamar a l'Agència Espanyola de Protecció de Dades (aepd.es).</b></div>
-  <div class="row" style="margin-top:16px"><button class="btn" data-go="sCompte">Compte</button><button class="btn" data-go="sMenu">Menú</button></div>
+  <div class="row" style="margin-top:16px"><button class="btn" data-go="sCompte" id="bPrivBack">Enrere</button><button class="btn" data-go="sMenu">Menú</button></div>
 </div></div>
 
 <!-- CARTES -->
@@ -1991,15 +2066,15 @@ function drawHUD(){
 }
 
 // ================= PANTALLES =================
-const SCREENS=['sMenu','sSelect','sShop','sGloss','sHelp','sSave','sCredits','sQuadern','sPrejList','sCompte','sClass','sPrivadesa','sLevel','sChoice','sFollet','sPrej','sPause','sOver'];
-const MENU_SCREENS=['sMenu','sSelect','sShop','sGloss','sHelp','sSave','sCredits','sQuadern','sPrejList','sCompte','sClass','sPrivadesa'];
+const SCREENS=['sInici','sMenu','sSelect','sShop','sGloss','sHelp','sSave','sCredits','sQuadern','sPrejList','sCompte','sClass','sPrivadesa','sLevel','sChoice','sFollet','sPrej','sPause','sOver'];
+const MENU_SCREENS=['sInici','sMenu','sSelect','sShop','sGloss','sHelp','sSave','sCredits','sQuadern','sPrejList','sCompte','sClass','sPrivadesa'];
 function hideScreens(){for(const s of SCREENS)$(s).classList.remove('on');}
 function showScreen(id){
   for(const s of SCREENS)$(s).classList.toggle('on',s===id);
   if(MENU_SCREENS.includes(id)){state='menu';G=null;setHud(false);}
-  if(id==='sMenu')renderMenu();if(id==='sSelect')renderSelect();if(id==='sShop')renderShop();if(id==='sGloss')renderGloss();if(id==='sQuadern')renderQuadern();if(id==='sPrejList')renderPrejList();if(id==='sHelp'||id==='sPause')spacedLabels();if(id==='sCompte')renderCompte();if(id==='sClass')renderClass();
+  if(id==='sMenu'){renderMenu();renderMenuRank();}if(id==='sSelect')renderSelect();if(id==='sShop')renderShop();if(id==='sGloss')renderGloss();if(id==='sQuadern')renderQuadern();if(id==='sPrejList')renderPrejList();if(id==='sHelp'||id==='sPause')spacedLabels();if(id==='sCompte')renderCompte();if(id==='sClass')renderClass();
   if(id==='sSave'){$('exportBox').value=encodeSave();$('importMsg').textContent='';$('copyMsg').textContent='';resetArmed=false;$('bReset').textContent='Esborra tot el progrés';}
-  const f=$(id).querySelector('.btn.go,.card');if(f&&!isTouch&&MENU_SCREENS.includes(id)){try{f.focus({preventScroll:true});}catch(e){}}
+  const f=id==='sInici'?$('inNom'):$(id).querySelector('.btn.go,.card');if(f&&!isTouch&&MENU_SCREENS.includes(id)){try{f.focus({preventScroll:true});}catch(e){}}
 }
 function setHud(on){$('hudBtns').style.display=on?'block':'none';$('touch').style.display=on&&isTouch?'flex':'none';}
 function blurActive(){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}
@@ -2200,6 +2275,7 @@ function netFinish(){
     if(!r){el.textContent='Classificació: no hi ha connexió. La partida s\'enviarà quan tornis a obrir el joc amb connexió (dins les 48 h).';return;}
     if(!r.ok||!r.d){el.textContent='Classificació: '+netErr(r);return;}
     if(r.d.estat!=='acabada'){el.textContent='Aquesta partida no compta per a la classificació'+(r.d.motiu?' ('+r.d.motiu+')':'')+'.';return;}
+    MR.cache={};// la taula del menú es tornarà a demanar
     const [a,b]=await Promise.all([netRpc('la_meva_posicio',{p_tipus:'capitols',p_periode:'total'},true),netRpc('la_meva_posicio',{p_tipus:'errors',p_periode:'total'},true)]);
     const pc=a.ok&&a.d&&a.d[0],pe=b.ok&&b.d&&b.d[0];
     el.textContent='Partida desada a la classificació.'+(pc?' La teva millor posició: '+pc.posicio+' en capítols':'')+(pe?(pc?' i ':' La teva millor posició: ')+pe.posicio+' en errors corregits':'')+(pc||pe?'.':'');
@@ -2212,31 +2288,39 @@ function renderCompte(){
   if(on){$('cuNomOn').textContent=NET.sess.nom;$('cuNomHidden').value=NET.sess.nom;}
   $('cuMsg').textContent='';$('cuMsgOn').textContent='';delArmed=false;$('bEsborraCompte').textContent='Esborra el compte';
 }
-function compteLabel(){const t=NET.sess?'Compte: '+NET.sess.nom:'Compte';for(const id of ['bCompte','bCompte2'])if($(id))$(id).textContent=t;}
+function compteLabel(){const t=NET.sess?'Compte: '+NET.sess.nom:'Entra amb compte';for(const id of ['bCompte','bCompte2'])if($(id))$(id).textContent=t;}
 let delArmed=false;
-async function compteAct(kind){
+// Entra o crea el compte des d'un formulari: f = {nom, pw, msg} (ids dels camps) i ok(kind), què fer quan va bé.
+// El fan servir la pantalla del compte (CU_F) i la benvinguda (IN_F).
+async function compteAct(kind,f){
   if(NET.busy)return;
-  const msg=$('cuMsg'),nom=$('cuNom').value.trim().toLowerCase(),pw=$('cuPw').value;
+  const msg=$(f.msg),nom=$(f.nom).value.trim().toLowerCase(),pw=$(f.pw).value;
   if(!nomOk(nom)){msg.textContent='El nom ha de tenir de 3 a 16 caràcters: lletres sense accents (a-z), xifres i guió baix (_).';return;}
   if(pw.length<8){msg.textContent='La contrasenya ha de tenir com a mínim 8 caràcters.';return;}
   NET.busy=true;msg.textContent=kind==='crea'?'Creant el compte…':'Entrant…';
   const err=kind==='crea'?await netSignup(nom,pw):await netLogin(nom,pw);NET.busy=false;
   if(err){msg.textContent=err;return;}
-  $('cuPw').value='';renderCompte();compteLabel();$('cuMsgOn').textContent=kind==='crea'?'Compte creat. Benvingut!':'Has entrat.';
+  $(f.pw).value='';msg.textContent='';MR.cache={};compteLabel();f.ok(kind);
 }
-$('cuForm').addEventListener('submit',e=>{e.preventDefault();compteAct('entra');});
-$('bCrea').onclick=()=>compteAct('crea');
+const CU_F={nom:'cuNom',pw:'cuPw',msg:'cuMsg',ok:kind=>{renderCompte();$('cuMsgOn').textContent=kind==='crea'?'Compte creat. Benvingut!':'Has entrat.';}};
+const IN_F={nom:'inNom',pw:'inPw',msg:'inMsg',ok:()=>{if($('sInici').classList.contains('on'))showScreen('sMenu');}};
+$('cuForm').addEventListener('submit',e=>{e.preventDefault();compteAct('entra',CU_F);});
+$('bCrea').onclick=()=>compteAct('crea',CU_F);
+// ----- benvinguda -----
+$('inForm').addEventListener('submit',e=>{e.preventDefault();compteAct('entra',IN_F);});
+$('bInCrea').onclick=()=>compteAct('crea',IN_F);
+$('bConvidat').onclick=()=>showScreen('sMenu');
 $('cuPwForm').addEventListener('submit',async e=>{e.preventDefault();if(NET.busy)return;const m=$('cuMsgOn'),pw=$('cuPwNew').value;
   if(pw.length<8){m.textContent='La contrasenya ha de tenir com a mínim 8 caràcters.';return;}
   NET.busy=true;m.textContent='Canviant la contrasenya…';const err=await netChangePw(pw);NET.busy=false;
   if(!NET.sess){renderCompte();compteLabel();$('cuMsg').textContent='La sessió ha caducat. Torna a entrar.';return;}
   m.textContent=err||'Contrasenya canviada.';if(!err)$('cuPwNew').value='';});
-$('bSurt').onclick=async()=>{if(NET.busy)return;NET.busy=true;await netLogout();NET.busy=false;renderCompte();compteLabel();$('cuMsg').textContent='Has sortit del compte.';};
+$('bSurt').onclick=async()=>{if(NET.busy)return;NET.busy=true;await netLogout();NET.busy=false;MR.cache={};renderCompte();compteLabel();$('cuMsg').textContent='Has sortit del compte.';};
 $('bEsborraCompte').onclick=async()=>{if(NET.busy)return;
   if(!delArmed){delArmed=true;$('bEsborraCompte').textContent='Segur? Torna a clicar';return;}
   NET.busy=true;$('cuMsgOn').textContent='Esborrant el compte…';const err=await netDelete();NET.busy=false;
   if(err){$('cuMsgOn').textContent=err;delArmed=false;$('bEsborraCompte').textContent='Esborra el compte';return;}
-  renderCompte();compteLabel();$('cuMsg').textContent='Compte esborrat.';};
+  MR.cache={};renderCompte();compteLabel();$('cuMsg').textContent='Compte esborrat.';};
 
 // ----- pantalla de la classificació -----
 const CL={tipus:'capitols',periode:'total',n:0};
@@ -2259,12 +2343,65 @@ async function renderClass(){
 $('clTipus').addEventListener('click',e=>{const b=e.target.closest('[data-cl]');if(b){CL.tipus=b.dataset.cl;renderClass();}});
 $('clPeriode').addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(b){CL.periode=b.dataset.cp;renderClass();}});
 $('bClRefresh').onclick=()=>renderClass();
+// ----- classificació al menú (idea de l'autor, 20-12-2026) -----
+// Els 20 primers per capítol més alt, a la fitxa de la dreta (#menuRank); a les pantalles estretes,
+// els 10 primers sota els botons (#menuRankM). Pestanyes «Aquesta setmana» (per defecte) i «Sempre».
+// Les respostes es guarden 60 s per no demanar-les cada vegada que es torna al menú.
+const MR={periode:'setmana',n:0,cache:{}},MR_TTL=60000;
+function rkRow(x,me){
+  const c=CHARS.find(k=>k.id===x.autor),p=Number(x.posicio)||0;
+  const av=!c?'<span class="rkav"></span>':PORTRAITS[c.id]?`<img class="rkav" src="${PORTRAITS[c.id]}" alt="${esc(c.name)}" title="${esc(c.name)}">`:`<span class="rkav" style="background:${c.color}" title="${esc(c.name)}">${esc(c.ini)}</span>`;
+  return `<li class="${x.nom===me?'me':''}${p>=1&&p<=3?' p'+p:''}"><span class="rkn">${p||''}</span>${av}<span class="rknom">${esc(x.nom)}</span><span class="rkc">${roman(Math.max(1,Number(x.capitol)||1))}</span></li>`;
+}
+function rkHtml(c,max){
+  const me=NET.sess&&NET.sess.nom,P=MR.periode;
+  let h='<div class="rkh"><h3>Classificació</h3><span class="small">Capítol més alt</span></div>'+
+    '<div class="row tabs">'+[['setmana','Aquesta setmana'],['total','Sempre']].map(([k,t])=>`<button class="btn${P===k?' sel':''}" data-mr="${k}" type="button">${t}</button>`).join('')+'</div>';
+  const ok=c&&c.r&&c.r.ok&&Array.isArray(c.r.d);
+  if(!c)h+='<p class="small">Carregant…</p>';
+  else if(!ok)h+='<p class="small">'+(c.r.st===0?'La classificació no està disponible sense connexió.':esc(netErr(c.r)))+'</p>';
+  else if(!c.r.d.length)h+='<p class="small">'+(P==='setmana'?'Encara no hi ha cap partida aquesta setmana':'Encara no hi ha cap partida')+': la primera posició t\'espera.</p>';
+  else h+='<div class="rkhd"><span class="rkn">#</span><span></span><span>Nom</span><span>Capítol</span></div><ol class="rklist">'+c.r.d.slice(0,max).map(x=>rkRow(x,me)).join('')+'</ol>';
+  let ft='';
+  if(ok){
+    if(!me)ft='<p class="small">Juga amb un compte per sortir-hi.</p><button class="btn go" data-go="sCompte" type="button">Entra amb compte</button>';
+    else{const i=c.r.d.findIndex(x=>x.nom===me),pos=i>=0?Number(c.r.d[i].posicio):c.mine;
+      if(i<0||i>=max){if(pos)ft='<p class="small">La teva posició: <b>'+pos+'</b>.</p>';else if(pos===0)ft='<p class="small">Encara no hi surts. Juga una partida!</p>';}}
+    if(c.r.d.length)ft+='<button class="btn" data-mrall="1" type="button">Classificació completa</button>';
+  }
+  return h+(ft?'<div class="rkft">'+ft+'</div>':'');
+}
+function paintRank(c){
+  const a=$('menuRank'),b=$('menuRankM');
+  if(a)a.innerHTML='<div class="rkIn">'+rkHtml(c,20)+'</div>';
+  if(b)b.innerHTML='<div class="rkIn">'+rkHtml(c,10)+'</div>';
+}
+async function renderMenuRank(force){
+  const n=++MR.n,P=MR.periode,old=MR.cache[P];
+  if(old&&!force&&Date.now()-old.ts<MR_TTL){paintRank(old);return;}
+  paintRank(old||null);// mentre es carrega, la llista anterior (si n'hi ha) o «Carregant…»
+  const r=await netRpc('classificacio',{p_tipus:'capitols',p_periode:P},false);if(n!==MR.n)return;
+  // c.mine: posició de qui ha entrat si no surt entre els que ha tornat el servidor (0 = encara no hi surt; null = no se sap)
+  const c={ts:Date.now(),r:{ok:r.ok,st:r.st,d:r.d},mine:null};
+  const me=NET.sess&&NET.sess.nom;
+  if(r.ok&&Array.isArray(r.d)){
+    if(me&&!r.d.some(x=>x.nom===me)){const m=await netRpc('la_meva_posicio',{p_tipus:'capitols',p_periode:P},true);if(n!==MR.n)return;
+      if(m.ok&&Array.isArray(m.d))c.mine=m.d[0]?Number(m.d[0].posicio)||null:0;}
+    MR.cache[P]=c;// només es guarden les respostes bones
+  }
+  paintRank(c);
+}
+for(const id of ['menuRank','menuRankM'])$(id).addEventListener('click',e=>{
+  const b=e.target.closest('[data-mr],[data-mrall]');if(!b)return;
+  if(b.dataset.mr){if(b.dataset.mr!==MR.periode){MR.periode=b.dataset.mr;renderMenuRank();}return;}
+  CL.tipus='capitols';CL.periode=MR.periode;showScreen('sClass');
+});
 compteLabel();netFlush();
 
 // ================= ESDEVENIMENTS =================
 document.addEventListener('click',e=>{
   const t=e.target.closest('button,[data-c]');if(!t)return;audioInit();
-  if(t.dataset.go){showScreen(t.dataset.go);return;}
+  if(t.dataset.go){if(t.dataset.go==='sPrivadesa')$('bPrivBack').dataset.go=t.dataset.back||'sCompte';showScreen(t.dataset.go);return;}
   if(t.dataset.tg){toggleFollet(t.dataset.tg);return;}
   if(t.dataset.buy){e.stopPropagation();const c=CHARS.find(x=>x.id===t.dataset.buy);if(c&&!save.unlocked[c.id]&&save.tinta>=c.cost){save.tinta-=c.cost;save.unlocked[c.id]=true;selChar=c.id;persist();sfx('buy');renderSelect();}return;}
   if(t.dataset.shop){const s=SHOP.find(x=>x.id===t.dataset.shop);const l=lv(s.id),c=shopCost(s,l);if(save.tinta>=c){save.tinta-=c;save.shop[s.id]=l+1;persist();sfx('buy');renderShop();}return;}
@@ -2335,7 +2472,7 @@ function loop(ts){
 }
 resize();
 selChar=save.unlocked[save.lastChar]?save.lastChar:'fabra';
-applySpaced();renderMenu();
+applySpaced();showScreen(NET.sess?'sMenu':'sInici');// sense sessió, primer la benvinguda (convidat o compte)
 requestAnimationFrame(loop);
 
 // Ganxo de proves (inofensiu)
