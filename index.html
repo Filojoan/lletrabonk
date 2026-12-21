@@ -604,6 +604,10 @@ const BOSS_SPRITES={"follet":{"fw":200,"fh":260,"body":256,"frames":8,"cx":0.454
 const BOSS_LOOK={follet:{art:'follet',h:128,r:50},'follet-petit':{art:'follet-petit',h:76,r:30},
   bruixa:{art:'bruixa',h:128,r:46,fly:16},ciclop:{art:'ciclop',h:136,r:50},dimoni:{art:'dimoni',h:150,r:56},gegant:{art:'gegant',h:160,r:56},
   mopia:{art:'mopia',h:128,r:46}};
+// Flauta del Follet (idea de l'autor, 21-12-2026): mentre toca, les paraules properes corren cap a ell.
+// cada/dura: segons entre tocades i durada (follet gran); cadaP/duraP: el mateix per als follets petits;
+// r: radi d'atracció; mul: velocitat de les paraules atretes. Xifres de Claude, pendents de revisió de l'autor.
+const FLAUTA={cada:7,dura:3,cadaP:8,duraP:2,r:560,mul:1.7};
 const BART={};
 for(const id in BOSS_SPRITES){const img=new Image();BART[id]={img,ok:false,white:null};img.onload=()=>{BART[id].ok=true;};img.onerror=()=>{BART[id].ok=false;};img.src='assets/caps/'+id+'.png';}
 // Sprites de les armes (assets/armes/<clau>.png). Si un no carrega, el joc dibuixa la forma de sempre.
@@ -637,7 +641,13 @@ loadImg('assets/ui/marc-llibre.png',UI,'marc-llibre',()=>{document.body.classLis
 // Les lletres es desen a la memòria cau: quan arriba la imatge, es refan.
 const MART={};
 for(const k of ['cofre','foc','lletres','portal','remoli'])loadImg('assets/mapa/'+k+'.png',MART,k,()=>{spriteCache.clear();});
+// Àrees dels caps (4 fotogrames en una fila): foguera del Dimoni i bassal verd de la Bruixa.
+for(const k of ['foguera','bassal'])loadImg('assets/mapa/'+k+'.png',MART,k);
 const martOk=k=>MART[k]&&MART[k].ok;
+// Geometria de les àrees, en fraccions de l'amplada d'un fotograma: cx, cy centre del terra (o del bassal);
+// rx, ry els seus radis. El dibuix és una mica ovalat i el joc l'estira en vertical perquè el cercle
+// on fa mal coincideixi amb el terra; fps: fotogrames per segon de l'animació (xifres de Claude).
+const HAZ_GEO={foc:{art:'foguera',cx:.4987,cy:.5544,rx:.4973,ry:.4358,fps:8},verd:{art:'bassal',cx:.4953,cy:.4502,rx:.4863,ry:.4342,fps:4}};
 // Títol en imatge (proposta 3): si no carrega, torna el títol en text
 for(const im of document.querySelectorAll('h1.logo img')){const no=()=>im.parentNode.classList.add('noimg');if(im.complete&&!im.naturalWidth)no();else im.addEventListener('error',no);}
 // Geometria de l'arc del portal, en fraccions de la seva amplada: h alçada; ax, ay centre del mig punt i r el seu radi;
@@ -893,7 +903,7 @@ function bossWhite(A){
 }
 function bossFrame(e,b){
   if(e.hurtT>0)return 6;
-  if(e.tele||e.atkT>0||e.charge||e.slam)return 7;
+  if(e.tele||e.flute||e.atkT>0||e.charge||e.slam)return 7;
   if(e.rootT>0)return 4+Math.floor(G.t*2)%2;
   return Math.floor(G.t*8+e.id*.7)%4;
 }
@@ -960,7 +970,8 @@ const SFX={
   dash:[.1,()=>tone(380,900,.12,'sine',.04)],
   ult:[.5,()=>{tone(80,1200,.7,'sawtooth',.06);tone(1200,90,.7,'square',.025);}],
   boss:[.5,()=>tone(110,50,.6,'sawtooth',.07)],
-  buy:[.08,()=>tone(660,990,.1,'triangle',.05)]
+  buy:[.08,()=>tone(660,990,.1,'triangle',.05)],
+  flauta:[.5,()=>arp([1047,1175,1319,1568,1319],'sine',.05,.09)]
 };
 function sfx(n){
   if(!AC||save.muted||AC.state!=='running')return;const d=SFX[n];if(!d)return;const now=AC.currentTime;
@@ -970,7 +981,7 @@ function sfx(n){
 // ================= PARTIDA =================
 let state='menu';let G=null;
 const DASH_CD=2.2;
-const MAX_GEMS=360,MAX_PROJ=480,MAX_PART=320,MAX_EPROJ=600;
+const MAX_GEMS=360,MAX_PROJ=480,MAX_PART=320,MAX_EPROJ=600,MAX_HAZ=40;
 // Límit d'enemics adaptatiu: puja si el dispositiu va sobrat i baixa si es satura.
 const PERF={cap:isTouch?240:340,min:160,max:isTouch?420:650,acc:0,n:0,t:0};
 const enCap=()=>PERF.cap;
@@ -1061,7 +1072,7 @@ function spawnEnemy(type,opt){
 function makeBoss(kind,x,y,hp,final,group,word,r,look){
   look=look||(BOSS_LOOK[kind]?kind:null);if(!r&&look)r=BOSS_LOOK[look].r;
   const e={look,hurtT:0,atkT:0,flipX:false,id:++G.eid,type:'calc',bk:kind,word:word||BOSSK[kind].name,x,y,hp,maxHp:hp,speed:BOSSK[kind].speed*(final?1.1:1),dmg:(final?26:20)*dmgScale(),xp:0,elite:false,boss:true,final,group,
-    flash:0,kx:0,ky:0,slowT:0,rootT:0,lastHit:{},ultId:0,dead:false,r:r||MAXR-4,t1:2.5,t2:4,t3:0,phase2:false,split:false,tele:null,charge:null,slam:null,seen:0,invis:false,spA:0};
+    flash:0,kx:0,ky:0,slowT:0,rootT:0,lastHit:{},ultId:0,dead:false,r:r||MAXR-4,t1:2.5,t2:4,t3:0,t4:5,flute:null,phase2:false,split:false,tele:null,charge:null,slam:null,seen:0,invis:false,spA:0};
   G.enemies.push(e);return e;
 }
 function spawnBoss(idx){
@@ -1078,7 +1089,10 @@ function ering(e,n,sp,dm){const off=rand(0,TAU);for(let i=0;i<n;i++)eshoot(e,off
 function summon(e,type,n){for(let i=0;i<n;i++){const a=i*TAU/n;if(G.enemies.length<enCap()+20)spawnEnemy(type,{x:e.x+Math.cos(a)*90,y:e.y+Math.sin(a)*90});}}
 // retorna true si el cap controla el seu propi moviment aquest fotograma
 function bossAI(e,dt,dx,dy,d){
-  if(e.bk!=='prej'&&!e.phase2&&!e.split&&e.hp<e.maxHp*.5){e.phase2=true;e.speed*=1.25;e.hurtT=.5;addFloater(e.x,e.y-bossTop(e)-24,'FASE 2','#b3261e',22,1.4,true);sfx('boss');if(e.bk==='follet')splitFollet(e);}
+  if(e.bk!=='prej'&&!e.phase2&&!e.split&&e.hp<e.maxHp*.5){e.phase2=true;e.speed*=e.bk==='bruixa'?1.6:1.25;e.hurtT=.5;addFloater(e.x,e.y-bossTop(e)-24,'FASE 2','#b3261e',22,1.4,true);sfx('boss');
+    if(e.bk==='follet')splitFollet(e);
+    else if(e.bk==='bruixa')addFloater(e.x,e.y+bossTop(e)+34,'Més ràpida!',BOSSK.bruixa.col,22,1.4,true);
+    else if(e.bk==='dimoni'){e.dmg*=2;addFloater(e.x,e.y+bossTop(e)+34,'Doble de mal!',BOSSK.dimoni.col,22,1.4,true);}}
   const P2=e.phase2||(e.final&&G.ct>CH_TIME);
   if(e.charge){const c=e.charge;c.t-=dt;
     if(c.phase==='tele'){if(c.t<=0){c.phase='go';c.t=.7;sfx('dash');}}
@@ -1089,18 +1103,26 @@ function bossAI(e,dt,dx,dy,d){
       if(px*px+py*py<R*R)hurtPlayer(e.dmg*1.5);ering(e,P2?20:14,150,.5);for(let i=0;i<14;i++)addPart(e.x+rand(-R,R)*.7,e.y+rand(-R,R)*.7,BOSSK[e.bk].col);}
     return true;}
   switch(e.bk){
-    case 'follet': // salta a prop del jugador i, a la meitat de la vida, es multiplica
+    case 'follet': // salta a prop del jugador, toca la flauta i, a la meitat de la vida, es multiplica
+      if(e.flute){ // toca la flauta: s'atura i atreu les paraules (vegeu updateEnemies)
+        e.flute.t-=dt;if(e.rootT>0)e.rootT=Math.max(0,e.rootT-dt);
+        if(e.flute.t<=0)e.flute=null;
+        return true;}
+      if(!e.tele){e.t4-=dt;if(e.t4<=0){const d=e.split?FLAUTA.duraP:FLAUTA.dura;e.t4=e.split?FLAUTA.cadaP:FLAUTA.cada;e.flute={t:d,dur:d};
+        addFloater(e.x,e.y-bossTop(e)-24,'La flauta!',BOSSK.follet.col,e.split?17:20,1.2,true);sfx('flauta');return true;}}
       if(e.tele){e.tele.t-=dt;if(e.tele.t<=0){e.x=e.tele.x;e.y=e.tele.y;e.tele=null;e.atkT=.45;ering(e,8,210,.5);}}
       else{e.t1-=dt;if(e.t1<=0){e.t1=P2?2.2:3.5;const a=rand(0,TAU);e.tele={x:G.p.x+Math.cos(a)*150,y:G.p.y+Math.sin(a)*150,t:.5};}}
       return false;
-    case 'bruixa': // espiral de trets i invocacions
+    case 'bruixa': // espiral de trets, invocacions i àrees verdes al seu voltant
+      e.t1-=dt;if(e.t1<=0){e.t1=P2?3.5:5;e.atkT=.5;const n=P2?4:3;
+        for(let i=0;i<n&&G.hazards.length<MAX_HAZ;i++){const a=rand(0,TAU),r=rand(90,320);G.hazards.push({kind:'verd',x:e.x+Math.cos(a)*r,y:e.y+Math.sin(a)*r,r:60,arm:1,life:4,max:4,ph:rand(0,4),tick:0,dmg:e.dmg*.35,dead:false});}}
       e.t3-=dt;if(e.t3<=0){e.t3=P2?.1:.17;e.spA+=.45;eshoot(e,e.spA,170,.45);if(P2)eshoot(e,e.spA+Math.PI,170,.45);}
       e.t2-=dt;if(e.t2<=0){e.t2=7;e.atkT=.6;summon(e,e.final?'dier':'falta',6);}
       return false;
     case 'dimoni': // anells de foc i fogueres sota el jugador
       e.t1-=dt;if(e.t1<=0){e.t1=P2?2.8:4;e.atkT=.5;ering(e,P2?16:12,190,.55);}
       e.t2-=dt;if(e.t2<=0){e.t2=P2?3.2:4.5;e.atkT=.5;const n=P2?2:1;
-        for(let i=0;i<n;i++){const a=rand(0,TAU),r=i?rand(70,150):0;G.hazards.push({x:G.p.x+Math.cos(a)*r,y:G.p.y+Math.sin(a)*r,r:72,arm:.9,life:3,tick:0,dmg:e.dmg*.45,dead:false});}}
+        for(let i=0;i<n&&G.hazards.length<MAX_HAZ;i++){const a=rand(0,TAU),r=i?rand(70,150):0;G.hazards.push({kind:'foc',x:G.p.x+Math.cos(a)*r,y:G.p.y+Math.sin(a)*r,r:P2?108:72,arm:.9,life:3,max:3,ph:rand(0,4),tick:0,dmg:e.dmg*.45,dead:false});}}
       return false;
     case 'mopia': // invisible mentre es mou; apareix de cop a prop del jugador
       if(e.tele){e.tele.t-=dt;if(e.tele.t<=0){e.x=e.tele.x;e.y=e.tele.y;e.tele=null;e.seen=1.3;e.atkT=.45;ering(e,P2?14:10,210,.55);}}
@@ -1129,7 +1151,9 @@ function bossAI(e,dt,dx,dy,d){
 function splitFollet(e){
   const sm=BOSS_LOOK['follet-petit'];
   const hp=G.groups[e.group].max*.5/3;e.hp=hp;e.maxHp=hp;e.split=true;e.word='follet';e.look='follet-petit';e.r=sm.r;e.hurtT=.5;
-  for(let i=0;i<2;i++){const a=rand(0,TAU);const o=makeBoss('follet',e.x+Math.cos(a)*80,e.y+Math.sin(a)*80,hp,e.final,e.group,'follet',sm.r,'follet-petit');o.split=true;o.phase2=true;o.speed=e.speed;o.t1=rand(1,3);o.flipX=e.flipX;}
+  // els petits són més àgils (idea de l'autor, 21-12-2026): ×1,6 de la velocitat base, xifra de Claude
+  e.speed=BOSSK.follet.speed*1.6;e.flute=null;e.t4=rand(2,6);
+  for(let i=0;i<2;i++){const a=rand(0,TAU);const o=makeBoss('follet',e.x+Math.cos(a)*80,e.y+Math.sin(a)*80,hp,e.final,e.group,'follet',sm.r,'follet-petit');o.split=true;o.phase2=true;o.speed=e.speed;o.t1=rand(1,3);o.t4=rand(2,6);o.flipX=e.flipX;}
   for(let i=0;i<24;i++)addPart(e.x+rand(-40,40),e.y+rand(-50,50),BOSSK.follet.col);
   addFloater(e.x,e.y+sm.h*.5+34,'Es multiplica!','#1d7a5c',22,1.4,true);
 }
@@ -1158,6 +1182,8 @@ function spawnLogic(dt){
 }
 function updateEnemies(dt){
   const p=G.p,far=spawnDist()*1.6,decay=Math.max(0,1-dt*8);
+  // follets que toquen la flauta: atreuen les paraules properes
+  const fl=[];for(const e of G.enemies)if(e.boss&&!e.dead&&e.flute)fl.push(e);
   for(const e of G.enemies){
     if(e.dead)continue;
     e.flash=Math.max(0,e.flash-dt);e.slowT=Math.max(0,e.slowT-dt);
@@ -1184,6 +1210,8 @@ function updateEnemies(dt){
         else e.oa=Math.atan2(-dy,-dx);}
       else if(beh==='dup'&&!e.clone&&!e.dupDone){e.tm-=dt;
         if(e.tm<=0){e.dupDone=true;if(G.enemies.length<enCap()){const c=spawnEnemy(e.type,{x:e.x+rand(-30,30),y:e.y+rand(-30,30),word:e.word,clone:true});c.hp=Math.min(c.hp,e.maxHp);c.maxHp=c.hp;addFloater(e.x,e.y-e.r-8,'×2','#8d6e00',16,.8,true);}}}
+      if(fl.length&&!e.boss)for(const f of fl){const fx=f.x-e.x,fy=f.y-e.y,f2=fx*fx+fy*fy,near=f.r+40;
+        if(f2<FLAUTA.r*FLAUTA.r&&f2>near*near){const fd=Math.sqrt(f2);mx=fx/fd;my=fy/fd;sp*=FLAUTA.mul;break;}}
       e.x+=(mx*sp+e.kx)*dt;e.y+=(my*sp+e.ky)*dt;
     }else{e.x+=e.kx*dt;e.y+=e.ky*dt;}
     e.kx*=decay;e.ky*=decay;
@@ -1906,8 +1934,19 @@ function render(dt){
     if(martOk('cofre')){const A=MART.cofre.img,w=38,h=w*A.height/A.width;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(A,c.x-w/2,c.y-h/2+b,w,h);continue;}
     ctx.fillStyle='#ffe14d';ctx.strokeStyle='#1a1d2e';ctx.lineWidth=2.5;rrect(ctx,c.x-18,c.y-14+b,36,28,5);ctx.fill();ctx.stroke();
     ctx.beginPath();ctx.moveTo(c.x-18,c.y-4+b);ctx.lineTo(c.x+18,c.y-4+b);ctx.stroke();ctx.fillStyle='#1a1d2e';ctx.fillRect(c.x-3,c.y-7+b,6,8);}
-  // fogueres del dimoni
-  for(const h of G.hazards){if(!vis(h.x,h.y,h.r))continue;ctx.save();
+  // bassals verds de la bruixa i fogueres del dimoni: primer l'avís (cercle discontinu) i després el sprite
+  // (HAZ_GEO), que apareix en 0,15 s i s'esvaeix el darrer mig segon; si no carrega, el dibuix de sempre
+  for(const h of G.hazards){if(!vis(h.x,h.y,h.r*1.4))continue;ctx.save();
+    const gm=HAZ_GEO[h.kind];
+    if(h.arm<=0&&gm&&martOk(gm.art)){const A=MART[gm.art].img,fw=A.width/4,fh=A.height,sx=h.r/(gm.rx*fw),sy=h.r/(gm.ry*fw),fr=Math.floor(G.t*gm.fps+(h.ph||0))%4;
+      ctx.globalAlpha=(h.max?clamp((h.max-h.life)/.15,0,1):1)*clamp(h.life/.5,0,1);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+      ctx.drawImage(A,fr*fw,0,fw,fh,h.x-gm.cx*fw*sx,h.y-gm.cy*fw*sy,fw*sx,fh*sy);ctx.restore();continue;}
+    if(h.kind==='verd'){
+      if(h.arm>0){ctx.strokeStyle='rgba(46,125,50,.85)';ctx.setLineDash([8,6]);ctx.lineWidth=3;ctx.beginPath();ctx.arc(h.x,h.y,h.r*(1-h.arm*.3),0,TAU);ctx.stroke();ctx.fillStyle='rgba(46,125,50,.08)';ctx.fill();}
+      else{ctx.globalAlpha=clamp(h.life/.6,0,1);const pr=h.r*(1+.03*Math.sin(G.t*6+h.x));
+        ctx.fillStyle='rgba(56,160,60,.38)';ctx.beginPath();ctx.arc(h.x,h.y,pr,0,TAU);ctx.fill();
+        ctx.lineWidth=3;ctx.strokeStyle='rgba(27,94,32,.85)';ctx.stroke();}
+      ctx.restore();continue;}
     if(h.arm>0){ctx.strokeStyle='rgba(198,40,40,.8)';ctx.setLineDash([8,6]);ctx.lineWidth=3;ctx.beginPath();ctx.arc(h.x,h.y,h.r*(1-h.arm*.3),0,TAU);ctx.stroke();ctx.fillStyle='rgba(198,40,40,.08)';ctx.fill();}
     else if(tinted('fx-foc','#ff6a1f')){const f=tinted('fx-foc','#ff6a1f');ctx.globalAlpha=clamp(h.life/3,0,1)*.9+.1;ctx.fillStyle='rgba(198,40,40,.3)';ctx.beginPath();ctx.arc(h.x,h.y,h.r,0,TAU);ctx.fill();
       ctx.lineWidth=2;ctx.strokeStyle='rgba(120,20,20,.7)';ctx.stroke();ctx.translate(h.x,h.y);
@@ -1920,7 +1959,15 @@ function render(dt){
     if(e.slam){const k=1-e.slam.t;ctx.save();ctx.strokeStyle='rgba(141,85,36,.85)';ctx.setLineDash([10,8]);ctx.lineWidth=4;ctx.beginPath();ctx.arc(e.x,e.y,e.slam.r,0,TAU);ctx.stroke();
       ctx.fillStyle='rgba(141,85,36,.14)';ctx.beginPath();ctx.arc(e.x,e.y,e.slam.r*k,0,TAU);ctx.fill();ctx.restore();}
     if(e.charge&&e.charge.phase==='tele'){ctx.save();ctx.translate(e.x,e.y);ctx.rotate(e.charge.a);ctx.fillStyle='rgba(216,49,43,.16)';ctx.fillRect(0,-e.r,392,e.r*2);ctx.strokeStyle='rgba(216,49,43,.6)';ctx.setLineDash([10,8]);ctx.lineWidth=2;ctx.strokeRect(0,-e.r,392,e.r*2);ctx.restore();}
-    if(e.tele){ctx.save();ctx.strokeStyle='rgba(15,106,143,.7)';ctx.setLineDash([6,6]);ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.tele.x,e.tele.y,e.r*(1+e.tele.t),0,TAU);ctx.stroke();ctx.restore();}}
+    if(e.tele){ctx.save();ctx.strokeStyle='rgba(15,106,143,.7)';ctx.setLineDash([6,6]);ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.tele.x,e.tele.y,e.r*(1+e.tele.t),0,TAU);ctx.stroke();ctx.restore();}
+    if(e.flute){ // flauta del Follet: ones que s'eixamplen fins al radi d'atracció i notes que pugen
+      const el=e.flute.dur-e.flute.t,fade=clamp(e.flute.t/.3,0,1),col=BOSSK.follet.col;ctx.save();ctx.strokeStyle=col;ctx.lineWidth=3;
+      for(let i=0;i<3;i++){const k=(el*.7+i/3)%1;ctx.globalAlpha=(1-k)*.45*fade;ctx.beginPath();ctx.arc(e.x,e.y,e.r+k*(FLAUTA.r-e.r),0,TAU);ctx.stroke();}
+      ctx.fillStyle=col;ctx.lineWidth=2;const top=bossTop(e);
+      for(let i=0;i<4;i++){const k=(el*.8+i/4)%1,side=i%2?1:-1,nx=e.x+side*(e.r*.9+12+8*Math.sin(el*5+i)),ny=e.y-k*(top+30);
+        ctx.globalAlpha=Math.sin(k*Math.PI)*fade;ctx.beginPath();ctx.ellipse(nx,ny,5,3.6,-.4,0,TAU);ctx.fill();
+        ctx.beginPath();ctx.moveTo(nx+4.5,ny-1);ctx.lineTo(nx+4.5,ny-16);ctx.quadraticCurveTo(nx+9,ny-13,nx+11,ny-8);ctx.stroke();}
+      ctx.restore();}}
   // enemics morts (ratllats)
   for(const d of G.deadFx){const k=d.t/d.dur,s=d.s;
     ctx.globalAlpha=1-k;ctx.drawImage(s.c,d.x-s.w/2,d.y-s.h/2-k*12,s.w,s.h);

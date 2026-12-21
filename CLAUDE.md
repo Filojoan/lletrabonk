@@ -70,7 +70,7 @@ tools/terres.json        Rajoles de cada terra (per a `python tools/sprites.py t
 tools/ui.json            Marcs i efectes (per a `python tools/sprites.py ui`)
 assets/caps/<clau>.png     Sprites dels caps (8 fotogrames), carregats a `BOSS_SPRITES`/`BART`; mida al joc a `BOSS_LOOK`
 assets/armes/<clau>.png    Sprites de les 12 armes, carregats a `WEAPON_ART`/`WART` i dibuixats amb `wdraw`
-assets/mapa/<clau>.png     Cofre, tret enemic (`foc`, 2 fotogrames), lletres d'experiència (`lletres`, 3 fitxes), portal (`portal`, arc buit, i `remoli`, disc que gira darrere; `PORTAL_GEO`) i objectes (`obj-<clau>`; mides a `OBJ_W`, rètols de 3 trossos a `OBJ_SIGN`; `drawObjArt`), carregats a `MART` (`martOk`)
+assets/mapa/<clau>.png     Cofre, tret enemic (`foc`, 2 fotogrames), lletres d'experiència (`lletres`, 3 fitxes), portal (`portal`, arc buit, i `remoli`, disc que gira darrere; `PORTAL_GEO`), àrees dels caps (`foguera` i `bassal`, 4 fotogrames; `HAZ_GEO`: el terra coincideix amb el cercle `h.r` on fan mal) i objectes (`obj-<clau>`; mides a `OBJ_W`, rètols de 3 trossos a `OBJ_SIGN`; `drawObjArt`), carregats a `MART` (`martOk`)
 assets/titol/titol.png     Títol del joc (proposta 3), al menú i a la benvinguda (`h1.logo`; si no carrega, classe `noimg` i torna el text)
 tools/sprites.py        Processa fulls de fotogrames, retrats i sprites d'arma (Python: pillow, numpy, scipy)
 tools/paraules.js       Regenera docs/paraules.md i comprova la llista (Node)
@@ -152,13 +152,13 @@ Apareixen cada 16 s/(1 + Fortuna), com a màxim 6 alhora. Els verds s'activen en
 
 ### 5.7 Caps del folklore català (idea de l'autor: «dimonis, mòpies, follets, gegants, cíclops, bruixes…»)
 
-Patrons decidits per Claude, pendents de revisió de l'autor. Cada cap passa a la **fase 2** quan li queda la meitat de la vida (més ràpid i més agressiu). Ordre: capítol I → follet, bruixa, **dimoni**; capítol II → mòpia, cíclop, **gegant**; i torna a començar (`FOLK`). Vida: 700 × [1; 1,6; 3,2] × escalat.
+Patrons decidits per Claude, pendents de revisió de l'autor; la flauta del Follet, les àrees verdes de la Bruixa i la fase 2 de la Bruixa i del Dimoni són idees de l'autor (21-12-2026), amb xifres de Claude (vegeu `docs/disseny.md`). Cada cap passa a la **fase 2** quan li queda la meitat de la vida (més ràpid i més agressiu). Ordre: capítol I → follet, bruixa, **dimoni**; capítol II → mòpia, cíclop, **gegant**; i torna a començar (`FOLK`). Vida: 700 × [1; 1,6; 3,2] × escalat.
 
 | Clau | Nom | Patró |
 |---|---|---|
-| `follet` | El Follet | Salta a prop del jugador i dispara en anell; a la fase 2 es multiplica en tres |
-| `bruixa` | La Bruixa | Espiral contínua de trets (doble a la fase 2) i invocacions |
-| `dimoni` | El Dimoni | Anells de foc i fogueres avisades sota el jugador (`G.hazards`) |
+| `follet` | El Follet | Salta a prop del jugador i dispara en anell; toca la flauta (`FLAUTA`, `e.flute`): s'atura i les paraules properes corren cap a ell (×1,7). A la fase 2 es multiplica en tres follets petits, més ràpids (×1,6 de la velocitat base), que també toquen la flauta |
+| `bruixa` | La Bruixa | Espiral contínua de trets (doble a la fase 2), invocacions i bassals verds al seu voltant (`G.hazards` amb `kind:'verd'`; sprite `bassal`). A la fase 2, velocitat ×1,6 i més àrees |
+| `dimoni` | El Dimoni | Anells de foc i fogueres avisades sota el jugador (`G.hazards` amb `kind:'foc'`; sprite `foguera`). A la fase 2, doble de mal a tot (`e.dmg*=2`, una sola vegada) i fogueres de 108 px en lloc de 72 |
 | `mopia` | La Mòpia | Gairebé invisible mentre es mou; apareix de cop a prop i dispara |
 | `ciclop` | El Cíclop | Ventalls de trets apuntats; envestides a la fase 2 |
 | `gegant` | El Gegant | Lent; cops de peu en cercle avisats que fan mal dins el radi |
@@ -357,9 +357,11 @@ Entrada a `OBJS` (`good: true` verd, `false` morat, `null` neutre), dibuix a `dr
 
 - **Interfície i menús:** el HUD segueix la distribució «Centre compacte» i la pàgina inicial és el llibre obert, tots dos aprovats per l'autor (17-12-2026). La resta de menús no es redissenya sense les seves indicacions.
 - **Sprites dels caps del folklore:** fets tots els del folklore (Follet gran i petit, bruixa, dimoni, mòpia, cíclop i gegant); falten els prejudicis.
+- **Atacs de fase dels caps** (idea de l'autor, 21-12-2026): fets el Follet, la Bruixa i el Dimoni, amb els sprites de la foguera i del bassal; falten el gegant, la mòpia i el cíclop.
 - **Enciclopèdia de criatures** (idea de l'autor, 18-12-2026; concretada el 20-12-2026): un inventari de criatures amb els retrats dels caps, que el jugador **desbloqueja a mesura que avança** i que **apareix a la fitxa del seu compte**. Els retrats del Follet, la bruixa, el dimoni, la mòpia, el cíclop i el gegant (`assets/originals/<clau>-retrat.png`) es reserven per a aquesta enciclopèdia. No la programis fins que l'autor escrigui les definicions i explicacions de cada criatura (no n'inventis cap).
 - **Sprites dels atacs, del portal i dels objectes del mapa** (idea de l'autor, 17-12-2026; inventari a `docs/llista-sprites.md`). Les armes ja tenen el disseny de l'autor i els prompts a `docs/prompts-armes.md`; ja hi són totes dotze. La Flama del Canigó ja és la versió 2 (18-12-2026). Fets: el cofre, el tret enemic i les lletres d'experiència (20-12-2026; fitxes de 20 px i 26 px les grosses; `gemSprite`), el portal i els 13 objectes del mapa (21-12-2026), i el títol (proposta 3, triada per l'autor «de moment», 21-12-2026; prompts a `docs/prompts-mapa.md`) (`python tools/sprites.py arma <imatge> <clau> <amplada del fitxer> [--graella CxF] [--sense-retall] [--separa-esquerra <amplada>] [--carpeta mapa|titol] [--retall-propi]`).
 - **Revisió filològica de les 115 paraules** (`docs/paraules.md`). Casos que l'autor ha de mirar especialment: «dona igual», «en quant a», les hipercorreccions «egoïsme» i «traduïr», les adaptacions «mossarel·la» i «tiramisú», i «café», «francés», «anglés» i «pagés», que l'IEC considera acceptables amb accent agut (vegeu `docs/disseny.md`, 17-12-2026).
 - **Equilibri** després que l'autor jugui amb els límits nous.
-- **Comptes i classificacions** (20-12-2026): l'autor ha triat la classificació «Aquesta setmana» (no la del mes) i les còpies amb GitHub Actions al repositori privat `Filojoan/lletrabonk-copies` (fetes i assajades el 20-12-2026; vegeu `servidor/README.md`); queden pendents el desempat (ara, menys temps de joc), noms amb accents o no, la revisió de la política de privadesa (`#sPrivadesa`). Fase 2: progrés al núvol.
+- **Comptes i classificacions** (20-12-2026): l'autor ha triat la classificació «Aquesta setmana» (no la del mes) i les còpies amb GitHub Actions al repositori privat `Filojoan/lletrabonk-copies` (fetes i assajades el 20-12-2026; vegeu `servidor/README.md`); queden pendents el desempat (ara, menys temps de joc), noms amb accents o no, la revisió de la política de privadesa (`#sPrivadesa`).
+- **Fase 2: progrés al núvol** (pla aprovat per l'autor el 21-12-2026; **no s'implementa fins que ho digui**, ara toca provar mecàniques amb jugadors). Gratuït, al mateix projecte Supabase: taula `progres`, funcions `llegeix_progres` i `desa_progres`, i `p_tinta` a `acaba_partida`. Decisions de l'autor, entre opcions proposades per Claude: comprovacions bàsiques al servidor contra les trampes, i, si hi ha dos dispositius, s'ajunta el millor de cada un. Pla complet: `/home/joan/.claude/plans/aquesta-fase-2-de-tidy-thompson.md` (fora del repositori).
 - Publicar la `0.2.0` a GitHub quan l'autor ho decideixi (etiqueta `v0.2.0`).

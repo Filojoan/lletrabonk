@@ -550,3 +550,54 @@ Decisions de programació de Claude, pendents de revisió de l'autor:
 - La imatge porta el text alternatiu «Lletrabonk», perquè els lectors de pantalla el llegeixin.
 - Si la imatge no carrega, torna el títol en text de sempre («Lletra» en blau i «bonk» en vermell amb el subratllat ondulat).
 - El títol és més alt que el text d'abans: a les pantalles de portàtil (768–800 px d'alçada), el menú s'ha de desplaçar uns 60 px més que abans per veure els darrers botons.
+
+## 2026-12-21 (nit) · Atacs de fase del Follet, la Bruixa i el Dimoni
+
+L'autor comença a treballar els atacs dels caps del folklore pels tres del capítol I.
+
+Paraules de l'autor:
+
+- «Treballarem els atacs de fase: Follet, bruixa, dimoni, gegant, mòpia, cíclop...»
+- «Follet: Quan fa sonar la flauta atreu les paraules cap a ell (incrementa la velocitat de les paraules). Aquesta situació posa en perill el jugador. Quan es triplica es mou més ràpid perquè torna més àgil.»
+- «Bruixa: Fa aparèixer àrees de color verd per zones aleatòries al seu voltant (s'han d'esquivar). Generaré un sprite de zona verda, de moment cercle verd per defecte. Per sota del 50% de la vida guanya velocitat.»
+- «Dimoni: Actualment genera àrea vermella. Pendent generar una àrea de foc sprite per implementar. El dimoni, però, quan baixa del 50% de la vida fa el doble de mal i les arees de foc són més grans.»
+
+Respostes de l'autor a les preguntes de Claude (opcions proposades per Claude):
+
+- Els atacs nous s'afegeixen als d'abans: el Follet continua saltant a prop del jugador i disparant l'anell, i la Bruixa continua amb l'espiral de trets i les invocacions.
+- Quan el Follet toca la flauta, les paraules van cap al Follet.
+- Quan es triplica, cada follet petit també toca la flauta.
+- El doble de mal del Dimoni s'aplica a tot: fogueres, anells de foc i mal per contacte.
+
+### Com s'ha programat
+
+Decisions de programació de Claude, pendents de revisió de l'autor (xifres a la constant `FLAUTA` i a `bossAI`):
+
+- **Flauta del Follet:** el Follet gran toca la flauta cada 7 s durant 3 s (la primera vegada, uns 5 s després d'aparèixer). Mentre toca, s'atura, no salta i fa el fotograma de la flauta. Les paraules que són a menys de 560 px (mitja pantalla, aproximadament) corren cap a ell un 70% més ràpid; quan ja són al seu costat (a 40 px de la seva vora), tornen a anar cap al jugador. Com que el Follet salta a prop del jugador, la multitud s'aplega al seu voltant. Es veu amb tres ones del color del Follet que s'eixamplen fins al radi d'atracció, notes musicals que pugen al seu costat i el rètol «La flauta!»; sona un arpegi agut.
+- **Follets petits:** cadascun toca la flauta cada 8 s durant 2 s, amb un rellotge propi que comença a l'atzar (entre 2 i 6 s) perquè no toquin tots alhora. Es mouen a 136 (1,6 vegades la velocitat base del Follet; abans, 106), per sota de la del jugador (210).
+- **Àrees verdes de la Bruixa:** cada 5 s, 3 àrees en punts a l'atzar entre 90 i 320 px de la bruixa; a la fase 2, 4 àrees cada 3,5 s. Cada àrea fa 60 px de radi, avisa durant 1 s amb un cercle verd discontinu i després fa mal durant 4 s (un 35% del mal del cap cada 0,4 s mentre el jugador hi és dins). De moment es dibuixen com un cercle verd, tal com ha demanat l'autor; quan doni el sprite, s'hi posarà.
+- **Bruixa a la fase 2:** la seva velocitat es multiplica per 1,6 (de 50 a 80) en lloc de l'1,25 dels altres caps, amb el rètol «Més ràpida!».
+- **Dimoni a la fase 2:** el mal es duplica una sola vegada en baixar del 50% de la vida, amb el rètol «Doble de mal!». Les fogueres passen de 72 a 108 px de radi. Quan el Dimoni és el gran cap i s'acaba el rellotge, ja s'enfureix i fa les fogueres grans, però el doble de mal només arriba quan baixa del 50% de la vida. Es mantenen els altres canvis de la fase 2 d'abans (anells més freqüents i de 16 trets, dues fogueres alhora).
+- **Sprites pendents:** la zona verda i l'àrea de foc (prompts a `docs/prompts-mapa.md`, apartats 4.6 i 4.5). El joc no carrega cap fitxer fins que existeixin; mentrestant, el foc continua sent l'efecte de Kenney de sempre.
+
+## 2026-12-21 (nit) · Sprites de la foguera del Dimoni i del bassal de la Bruixa
+
+L'autor ha generat amb Nano Banana 3 la foguera del Dimoni i el bassal verd de la Bruixa, amb els prompts de `docs/prompts-mapa.md` (apartats 4.5 i 4.6), i els ha desat a `assets/originals/` (`mapa-foguera.png` i `mapa-bassal.png`).
+
+Paraules de l'autor:
+
+- «Revisa els assets. Hi ha les àres del dimoni i de la bruixa. Bassal i foguera.»
+- «Implementa els sprites al joc, fes les proves necessàries, ajusta les mides. Prova-ho tot al màxim.»
+- «Actualitza el projecte de Github quan acabis.»
+
+Les àrees són idea de l'autor (vegeu l'entrada anterior); el dibuix de cada una el va proposar Claude als prompts, i l'autor les ha generades i posades al joc.
+
+### Com s'ha programat
+
+Decisions de programació de Claude, pendents de revisió de l'autor (constant `HAZ_GEO`):
+
+- **Mides:** el terra de la foguera i el cos del bassal coincideixen exactament amb el cercle on fan mal: 144 px de diàmetre la foguera (216 a la fase 2 del Dimoni) i 120 px el bassal. Les flames de dalt de la foguera i les gotes de fora del bassal sobresurten del cercle i no fan mal.
+- **Proporció:** els dos dibuixos van sortir una mica ovalats (la foguera, un 14% més ampla que alta; el bassal, un 12%). El joc els estira en vertical perquè siguin rodons, com el cercle on fan mal i el cercle d'avís. Si l'autor els prefereix sense estirar, només cal canviar els radis de `HAZ_GEO`.
+- **Animació:** la foguera va a 8 fotogrames per segon (les flames bateguen) i el bassal a 4 (les bombolles bullen a poc a poc). Cada àrea comença en un fotograma diferent, perquè no bateguin totes alhora.
+- **Aparició i esvaïment:** primer surt l'avís de sempre (el cercle discontinu, vermell o verd); després, el sprite apareix en 0,15 s i s'esvaeix durant el darrer mig segon.
+- **Fitxers:** fotogrames de 384 px d'amplada a la foguera i de 288 px al bassal, uns dos cops la mida al joc, com la resta de gràfics del mapa. Si no carreguen, el joc dibuixa les àrees com abans (el foc de partícules i el cercle verd).

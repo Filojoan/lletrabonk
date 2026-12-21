@@ -1,6 +1,6 @@
 # Prompts per als elements del mapa · Nano Banana 3
 
-Guia de producció dels gràfics del portal, el cofre, les lletres d'experiència, el tret enemic, els objectes del mapa i el títol del joc.
+Guia de producció dels gràfics del portal, el cofre, les lletres d'experiència, el tret enemic, la foguera del Dimoni, l'àrea verda de la Bruixa, els objectes del mapa i el títol del joc.
 
 - **Especificacions de l'autor** (Joan González Sastre, 20-12-2026): portal, cofre, lletres d'experiència, tret enemic i títol. Es copien literalment a cada fitxa i a `docs/disseny.md`.
 - **Objectes del mapa:** l'autor ha demanat els prompts, però no n'ha descrit el dibuix. El disseny de cada objecte és una **proposta de Claude** a partir del que es veu ara al joc (vegeu `docs/llista-sprites.md`), pendent de l'aprovació de l'autor.
@@ -38,6 +38,8 @@ Com a les armes, la **graella de disseny** és el nombre de píxels de dibuix de
 | 4.2 | Cofre | 36 × 30 | 1 | 1:1 | 36 × 28 px |
 | 4.3 | Lletres d'experiència | 18 × 18, 24 × 24 i 18 × 18 | 3 tipus (3 × 1) | 21:9 | 18 i 24 px |
 | 4.4 | Tret enemic | 24 × 14 per fotograma | 2 (2 × 1) | 2:1 | 14–16 px |
+| 4.5 | Foguera del Dimoni | 96 × 96 per fotograma | 4 (2 × 2) | 1:1 | Cercle de 144 px |
+| 4.6 | Àrea verda de la Bruixa | 80 × 80 per fotograma | 4 (2 × 2) | 1:1 | Cercle de 120 px |
 | 5.1 | Diccionari obert | 42 × 30 | 1 | 1:1 | 42 × 27 px |
 | 5.2 | Ateneu popular | 44 × 36 | 1 | 1:1 | 40 × 32 px |
 | 5.3 | Rosa i llibre | 36 × 30 | 1 | 1:1 | 30 × 36 px |
@@ -219,6 +221,70 @@ Outline: 1-pixel dark outline in #1A1D2E around every shape, so the sprite stays
 Background: one flat uniform colour #FF00FF (pure magenta) filling the whole canvas, no floor, no cast shadow, no scenery. Never use magenta or pink inside the sprite.
 No text, no letters, no numbers, no signature.
 ```
+
+### 4.5 Foguera del Dimoni
+
+**Petició de l'autor (21-12-2026):** un prompt per a les àrees de foc que genera el Dimoni quan ataca. No n'ha descrit el dibuix.
+
+**Decisions de Claude**, pendents de l'aprovació de l'autor: un cercle de terra cremada vist des de dalt, amb esquerdes de lava que surten del centre, com les del cos del Dimoni i com les que fa la seva destral quan pica a terra (fotograma 8 del seu full), i una corona de flames a la vora. Els colors del foc són els del tret enemic (apartat 4.4), perquè l'atac es reconegui com del mateix món. Quatre fotogrames en bucle: el terra i les esquerdes no es mouen; només canvien les flames. Cal pujar **Image 1** (`fabra-fotogrames.png`, estil) i **Image 2** (`dimoni-fotogrames.png`, perquè les esquerdes de lava siguin les mateixes que les del Dimoni).
+
+**Com es veurà al joc:** substitueix el foc de partícules de Kenney (`fx-foc`) i el cercle vermell translúcid; la foguera fa uns 150 px de diàmetre, la mida on fa mal. El cercle vermell discontinu d'avís que surt abans continuaria fent-lo el codi, perquè ha de ser molt clar (si el vols en sprite, es pot fer un prompt a part). L'esvaïment del final també el fa el joc.
+
+```
+Create a pixel-art animation sheet of a burning ground area for a top-down survival game. It is the fire trap left on the ground by a demon boss.
+Object: a perfectly round patch of scorched, burning ground seen straight from above. The patch is a circle of charred dark earth (#3A2420 main, #24150F darker cracks and patches). From the centre, six or seven jagged cracks of glowing lava branch outwards towards the edge, like the cracks left when a heavy axe strikes the ground: bright orange cores (#FF8A1F, with a few #FFB04D lightest pixels) bordered by red (#D8312B). Around the whole rim of the circle, a crown of eight to ten flame tongues rises upwards (towards the top of the image): bright orange cores (#FF8A1F, #FFB04D), red outer flames (#D8312B) and dark red shading (#8E1B1B). The flames on the lower half of the rim overlap the ground patch; the flames on the upper half rise only a little beyond the circle. A few small glowing embers sit on the dark ground between the cracks.
+Animation, 4 frames (a looping flicker): the ground patch, the cracks and the embers are identical and in exactly the same position in every frame; only the flame tongues change shape and height, so that frame 4 leads smoothly back to frame 1.
+Size: each frame is drawn on a grid of 96 × 96 pixels. The circle of ground is about 84 pixels across, centred in its cell; the tips of the tallest flames stay at least 4 pixels inside the cell border.
+Layout: a sheet of 2 columns × 2 rows of equal square cells (frames 1 and 2 on the top row, frames 3 and 4 on the bottom row), canvas aspect ratio 1:1. Nothing touches or crosses its cell border. No grid lines, no numbers, no labels.
+No demon, no axe, no characters, no smoke, no sparks flying outside the circle.
+Image 1 is a style reference only: match its pixel density, 1-pixel dark outline, two-tone shading and flat palette treatment. Do not copy the owl or any of its objects.
+Image 2 is the demon boss who makes this fire: match the colour and style of the glowing lava cracks on his skin and under his axe in the last frame. Do not draw the demon.
+Style: crisp retro pixel art (16-bit era), upscaled with nearest-neighbour so every pixel is a sharp solid square. No anti-aliasing, no blur, no gradients, no soft glow, no semi-transparent pixels, no noisy dithering.
+Outline: 1-pixel dark outline in #1A1D2E around the ground patch and around every flame tongue, so the sprite stays readable on light cream paper. Simple two-tone shading.
+Background: one flat uniform colour #FF00FF (pure magenta) filling the whole canvas, no floor outside the circle, no cast shadow, no scenery. Never use magenta or pink inside the sprite.
+No text, no letters, no numbers, no signature.
+```
+
+Si el resultat no surt bé:
+
+| Problema | Què escriure al torn següent |
+|---|---|
+| El cercle surt aixafat (oval), en perspectiva | `Draw the ground patch as a perfect circle seen straight from above, not an oval.` |
+| El terra o les esquerdes canvien d'un fotograma a l'altre | `Keep the ground, the cracks and the embers exactly the same in every cell; only the flames move.` |
+| Les flames tapen tot el terra | `Make the flames shorter so most of the dark ground and the lava cracks stay visible.` |
+| Ha dibuixat el Dimoni o la destral | `Draw only the burning ground, without the demon and without the axe.` |
+
+### 4.6 Àrea verda de la Bruixa
+
+**Especificació de l'autor (21-12-2026):** «Bruixa: Fa aparèixer àrees de color verd per zones aleatòries al seu voltant (s'han d'esquivar). Generaré un sprite de zona verda, de moment cercle verd per defecte.»
+
+**Decisions de Claude**, pendents de l'aprovació de l'autor: un bassal rodó de beuratge de bruixa, vist des de dalt, que bull: bombolles que s'inflen i esclaten. El verd és el verd llima dels ulls de la bruixa i de les espurnes que deixa l'escombra (fotograma 8 del seu full), amb ombres fosques perquè es vegi verinós i no es confongui amb l'aureola verda dels objectes bons. Quatre fotogrames en bucle: el bassal no es mou; només canvien les bombolles. Cal pujar **Image 1** (`fabra-fotogrames.png`, estil) i **Image 2** (`bruixa-fotogrames.png`, perquè el verd sigui el de la bruixa).
+
+**Com es veurà al joc:** substitueix el cercle verd translúcid; el bassal fa uns 120 px de diàmetre, la mida on fa mal. El cercle verd discontinu d'avís que surt abans continuaria fent-lo el codi, com a la foguera del Dimoni. L'esvaïment del final també el fa el joc.
+
+```
+Create a pixel-art animation sheet of a poisonous puddle for a top-down survival game. It is a trap that a witch boss makes appear on the ground.
+Object: a round puddle of bubbling green witch's brew seen straight from above, lying flat on the ground. The puddle is a circle with a slightly wavy, irregular edge, like spilled liquid. Toxic lime-green liquid: #5FA827 main, #9BE23A lighter swirls on the surface, #2F6B1E shading near the edge, and a darker rim of #1B3F14 all around the edge, where the brew is thicker. On the surface, five to seven round bubbles of different sizes (#9BE23A with one #E8FFB0 highlight pixel on the upper left of each), and two or three faint curved swirl lines in #9BE23A, as if the liquid were slowly stirred. A few tiny drops of the brew sit just outside the edge.
+Animation, 4 frames (a looping boil): the puddle, its edge, the swirl lines and the drops are identical and in exactly the same position in every frame; only the bubbles change: they swell, pop into a small ring and appear again in other places, so that frame 4 leads smoothly back to frame 1.
+Size: each frame is drawn on a grid of 80 × 80 pixels. The puddle is about 72 pixels across, centred in its cell; nothing goes closer than 3 pixels to the cell border.
+Layout: a sheet of 2 columns × 2 rows of equal square cells (frames 1 and 2 on the top row, frames 3 and 4 on the bottom row), canvas aspect ratio 1:1. Nothing touches or crosses its cell border. No grid lines, no numbers, no labels.
+No witch, no broom, no cauldron, no skulls, no characters, no smoke, no vapour clouds.
+Image 1 is a style reference only: match its pixel density, 1-pixel dark outline, two-tone shading and flat palette treatment. Do not copy the owl or any of its objects.
+Image 2 is the witch boss who makes this puddle: match the lime green of her glowing eyes and of the magic sparks behind her broom in the last frame. Do not draw the witch.
+Style: crisp retro pixel art (16-bit era), upscaled with nearest-neighbour so every pixel is a sharp solid square. No anti-aliasing, no blur, no gradients, no soft glow, no semi-transparent pixels, no noisy dithering.
+Outline: 1-pixel dark outline in #1A1D2E around the puddle and around every drop, so the sprite stays readable on light cream paper. Simple two-tone shading.
+Background: one flat uniform colour #FF00FF (pure magenta) filling the whole canvas, no floor outside the puddle, no cast shadow, no scenery. Never use magenta, pink or purple inside the sprite.
+No text, no letters, no numbers, no signature.
+```
+
+Si el resultat no surt bé:
+
+| Problema | Què escriure al torn següent |
+|---|---|
+| El bassal surt aixafat (oval), en perspectiva | `Draw the puddle as a round shape seen straight from above, not an oval.` |
+| El bassal canvia d'un fotograma a l'altre | `Keep the puddle, its edge and the drops exactly the same in every cell; only the bubbles change.` |
+| Ha dibuixat la bruixa o una olla | `Draw only the puddle on the ground, without the witch and without a cauldron.` |
+| El verd és massa alegre, sembla gespa | `Make the green more toxic: darker rim and shading, lime green only on the bubbles and swirls.` |
 
 ---
 
@@ -581,6 +647,8 @@ Desa a `assets/originals/` les imatges tal com surten de Nano Banana 3:
 | Cofre | `mapa-cofre.png` |
 | Lletres d'experiència | `mapa-lletres.png` |
 | Tret enemic | `mapa-foc.png` |
+| Foguera del Dimoni | `mapa-foguera.png` |
+| Àrea verda de la Bruixa | `mapa-bassal.png` |
 | Objectes del mapa | `obj-dicc.png`, `obj-ateneu.png`, `obj-rosa.png`, `obj-mestre.png`, `obj-retol.png`, `obj-font.png`, `obj-traductor.png`, `obj-calcs.png`, `obj-publi.png`, `obj-altaveu.png`, `obj-pacte.png`, `obj-follet.png`, `obj-armanova.png` |
 | Títol | `titol-1.png` … `titol-5.png` (el número de la proposta) |
 

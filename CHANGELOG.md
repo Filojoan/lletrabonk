@@ -2,6 +2,22 @@
 
 ## [0.2.0-dev] · en desenvolupament
 
+**Foguera del Dimoni i bassal de la Bruixa (21-12-2026):** imatges de l'autor (vegeu `docs/disseny.md`).
+- Les fogueres del Dimoni són ara un cercle de terra cremada amb esquerdes de lava i flames a la vora, i les àrees verdes de la Bruixa, un bassal de beuratge verinós que bull. Totes dues estan animades.
+- El dibuix coincideix amb la zona on fan mal. L'avís d'abans (el cercle discontinu) no canvia.
+
+**Atacs de fase del Follet, la Bruixa i el Dimoni (21-12-2026):** idees de l'autor (vegeu `docs/disseny.md`).
+- El Follet toca la flauta: s'atura i les paraules properes corren cap a ell més ràpides. Quan es triplica, els tres follets petits són més ràpids i cadascun toca la flauta pel seu compte.
+- La Bruixa fa aparèixer àrees verdes al seu voltant, que fan mal si el jugador hi és dins. A la fase 2 en fa més i és més ràpida.
+- El Dimoni, a la fase 2, fa el doble de mal amb tots els atacs i les fogueres són més grans.
+- Els atacs d'abans es mantenen.
+
+**Prompt de l'àrea verda de la Bruixa (21-12-2026):** petició de l'autor.
+- `docs/prompts-mapa.md`, apartat 4.6: prompt de Nano Banana 3 per a les àrees verdes de la Bruixa (bassal de beuratge verinós que bull, 4 fotogrames). Encara no hi ha cap canvi al joc.
+
+**Prompt de la foguera del Dimoni (21-12-2026):** petició de l'autor.
+- `docs/prompts-mapa.md`, apartat 4.5: prompt de Nano Banana 3 per a les àrees de foc que deixa el Dimoni (terra cremada amb esquerdes de lava i flames a la vora, 4 fotogrames). Encara no hi ha cap canvi al joc.
+
 **Títol nou (21-12-2026):** imatge de l'autor (vegeu `docs/disseny.md`).
 - El menú i la benvinguda mostren el títol dibuixat de la proposta 3: «Lletra» en blau i «bonk» en vermell dins una estrella de còmic, picada pel diccionari de la Ç. Si la imatge no carrega, torna el títol en text.
 
