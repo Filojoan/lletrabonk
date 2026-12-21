@@ -7,6 +7,7 @@ Gràfics dels autors. Els que encara no hi són es dibuixen amb codi (cercle amb
 - `caps/<clau>.png`: sprites dels caps, amb el mateix format de 8 fotogrames que els autors però més resolució (el cos fa 256 px al full del Follet gran, 160 px al de la versió petita i 288 px als de la bruixa, el dimoni, el cíclop, el gegant i la mòpia). Per afegir-ne un, cal la seva entrada a `BOSS_SPRITES` i `BOSS_LOOK` dins `index.html`.
 - `armes/<clau>.png`: sprites de les armes, en una fila de fotogrames. Els projectils es desen al doble de la mida que tenen al joc; els efectes que creixen amb el nivell (Espasa, Flama, Veles e vents, Pi, Rima), més grans. Per afegir-ne un, cal la seva entrada a `WEAPON_ART` dins `index.html` i el dibuix corresponent a `render`.
 - `mapa/<clau>.png`: sprites del mapa (cofre, tret enemic, lletres d'experiència, portal i disc del remolí, i els objectes del mapa `obj-<clau>.png`), al doble de la mida que tenen al joc o més. Es preparen amb `tools/sprites.py arma … --carpeta mapa` i es carreguen a `MART` dins `index.html`.
+- `titol/titol.png`: títol del joc (logotip), 800 px d'amplada; al menú i a la benvinguda es mostra a 340 px com a màxim.
 
 Per a cada imatge que s'hi afegeixi, anota aquí:
 
@@ -74,6 +75,7 @@ Per a cada imatge que s'hi afegeixi, anota aquí:
 | mapa/obj-pacte.png | Nano Banana 3 | 2026-12-21 | Objecte del mapa: Pacte del barbarisme. Disseny proposat per Claude i acceptat per l'autor («Estic d'acord amb els prompts», 20-12-2026); generat per l'autor amb el prompt de `docs/prompts-mapa.md`; original `originals/obj-pacte.png`; fons magenta tret, retall i reducció amb `tools/sprites.py arma … --carpeta mapa --estricte` |
 | mapa/obj-follet.png | Nano Banana 3 | 2026-12-21 | Objecte del mapa: Pacte amb el Follet (el Follet del cap, petit i assegut). Disseny proposat per Claude i acceptat per l'autor («Estic d'acord amb els prompts», 20-12-2026); generat per l'autor amb el prompt de `docs/prompts-mapa.md`; original `originals/obj-follet.png`; fons magenta tret, retall i reducció amb `tools/sprites.py arma … --carpeta mapa` |
 | mapa/obj-armanova.png | Nano Banana 3 | 2026-12-21 | Objecte del mapa: Arma del Follet (soca amb el drap de retalls; el joc hi posa l'arma a sobre). Disseny proposat per Claude i acceptat per l'autor («Estic d'acord amb els prompts», 20-12-2026); generat per l'autor amb el prompt de `docs/prompts-mapa.md`; original `originals/obj-armanova.png`; fons magenta tret, retall i reducció amb `tools/sprites.py arma … --carpeta mapa` |
+| titol/titol.png | Nano Banana 3 | 2026-12-21 | Títol del joc: proposta 3, «Cop de diccionari» («Lletra» en blau; «bonk» en vermell dins una estrella de còmic picada per un diccionari vermell amb una Ç). Especificació de l'autor (Lletra i bonk en dos colors); la proposta 3 la va suggerir Claude i l'autor l'ha triada («He decidit implementar, de moment, el títol 3 al joc», 21-12-2026); generat per l'autor amb el prompt de `docs/prompts-mapa.md`; original `originals/titol-3.png`; fons magenta tret, retall i reducció amb `tools/sprites.py arma … 800 --carpeta titol` |
 
 Les imatges originals, tal com les va generar l'eina, són a `originals/`.
 

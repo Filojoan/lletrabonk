@@ -34,6 +34,11 @@ canvas{display:block;position:fixed;inset:0}
 h1{font:800 clamp(38px,5.6vw,72px)/1.05 var(--hand);letter-spacing:.01em;white-space:nowrap;margin:0;color:var(--pen)}
 h1 span{color:var(--red);text-decoration:underline wavy var(--red);text-decoration-thickness:2px;text-underline-offset:10px}
 h1 sup{font-size:.45em;color:var(--ink);text-decoration:none}
+h1.logo{display:flex;align-items:flex-start;gap:4px}
+h1.logo img{display:block;width:min(100%,340px);height:auto;min-width:0;flex:0 1 auto}
+h1.logo .lt{display:none;color:var(--pen);text-decoration:none}
+h1.logo.noimg img{display:none}h1.logo.noimg .lt{display:inline}
+h1.logo.noimg{display:block}
 h2{font:800 30px/1.15 var(--hand);margin:0 0 12px;color:var(--pen)}
 h3{margin:4px 0;font-size:18px}
 p{margin:0 0 10px}
@@ -181,7 +186,7 @@ ul.help li{margin:3px 0}
   <div class="wel">
     <div class="wT">
       <div class="small">Versió 0.2.0 en desenvolupament · un <b>bonk</b> de la llengua catalana</div>
-      <h1>Lletra<span>bonk</span> <sup>2</sup></h1>
+      <h1 class="logo"><img src="assets/titol/titol.png" alt="Lletrabonk" width="800" height="319"><span class="lt">Lletra<span>bonk</span></span> <sup>2</sup></h1>
       <p class="motto">Salva la llengua. <span style="white-space:nowrap">Defensa-la.</span></p>
       <p class="lead" style="margin-bottom:0">Com vols jugar?</p>
     </div>
@@ -218,7 +223,7 @@ ul.help li{margin:3px 0}
   <div class="book2">
     <div class="pgL">
       <div class="small">Versió 0.2.0 en desenvolupament · un <b>bonk</b> de la llengua catalana</div>
-      <h1>Lletra<span>bonk</span> <sup>2</sup></h1>
+      <h1 class="logo"><img src="assets/titol/titol.png" alt="Lletrabonk" width="800" height="319"><span class="lt">Lletra<span>bonk</span></span> <sup>2</sup></h1>
       <p class="motto">Salva la llengua. <span style="white-space:nowrap">Defensa-la.</span></p>
       <p class="lead">Corregeix els errors que l'ataquen, venç tres caps per capítol i, després del portal, derrota el prejudici que t'espera a la sala. Cada objecte que reculls pot cuidar la llengua o malmetre-la.</p>
       <button class="btn go big" data-go="sSelect">Juga</button>
@@ -633,6 +638,8 @@ loadImg('assets/ui/marc-llibre.png',UI,'marc-llibre',()=>{document.body.classLis
 const MART={};
 for(const k of ['cofre','foc','lletres','portal','remoli'])loadImg('assets/mapa/'+k+'.png',MART,k,()=>{spriteCache.clear();});
 const martOk=k=>MART[k]&&MART[k].ok;
+// Títol en imatge (proposta 3): si no carrega, torna el títol en text
+for(const im of document.querySelectorAll('h1.logo img')){const no=()=>im.parentNode.classList.add('noimg');if(im.complete&&!im.naturalWidth)no();else im.addEventListener('error',no);}
 // Geometria de l'arc del portal, en fraccions de la seva amplada: h alçada; ax, ay centre del mig punt i r el seu radi;
 // by peu de l'obertura; dx, dy centre del disc (el punt del portal) i dr radi del disc que cobreix tota l'obertura.
 const PORTAL_W=104,PORTAL_GEO={h:1.0971,ax:.5,ay:.4612,r:.2621,by:.9563,dx:.5,dy:.5777,dr:.4425};

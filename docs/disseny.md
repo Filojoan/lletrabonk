@@ -529,3 +529,24 @@ Decisions de programació de Claude, pendents de revisió de l'autor:
 - **Rètol i Publicitat:** es dibuixen en tres trossos (cap esquerre, tros del mig estirat i cap dret); el panell fa 24 px d'alçada i s'allarga segons la paraula, que el joc continua escrivint (blanca al Rètol i vermella a la Publicitat).
 - **Arma del Follet:** sobre la soca sura la icona de l'arma, la mateixa que surt al HUD, amb la lluïssor groga. Com al HUD, és el primer fotograma de cada sprite: a l'Espasa de Tirant és només el començament del tall i a la Rima consonant, un llamp prim; es poden canviar si l'autor ho vol.
 - **Lletres:** s'ha fet servir la segona versió de l'autor, amb les mateixes mides (20 px i 26 px les grosses).
+
+## 2026-12-21 (vespre) · Títol del joc en imatge
+
+L'autor ha triat la proposta 3 del títol («Cop de diccionari») i l'ha generada amb Nano Banana 3 amb el prompt de `docs/prompts-mapa.md` (apartat 6).
+
+Paraules de l'autor:
+
+- «He decidit implementar, de moment, el títol 3 al joc.»
+- «Processa la imatge que trobaràs als assets.»
+- «Quan acabis, actualitza la versió de github del projecte.»
+
+La idea de base («Lletra» i «bonk» en dos colors) és de l'autor (20-12-2026); el disseny de la proposta 3 (l'estrella de còmic i el diccionari vermell amb la Ç) el va suggerir Claude, i l'autor l'ha triat.
+
+### Com s'ha programat
+
+Decisions de programació de Claude, pendents de revisió de l'autor:
+
+- El títol en imatge substitueix el títol en text al menú i a la pantalla de benvinguda. Fa com a màxim 340 px d'amplada (unes 136 px d'alçada); al mòbil s'encongeix si no hi cap. El «2» petit continua al costat, a dalt a la dreta.
+- La imatge porta el text alternatiu «Lletrabonk», perquè els lectors de pantalla el llegeixin.
+- Si la imatge no carrega, torna el títol en text de sempre («Lletra» en blau i «bonk» en vermell amb el subratllat ondulat).
+- El títol és més alt que el text d'abans: a les pantalles de portàtil (768–800 px d'alçada), el menú s'ha de desplaçar uns 60 px més que abans per veure els darrers botons.

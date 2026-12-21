@@ -2,6 +2,9 @@
 
 ## [0.2.0-dev] · en desenvolupament
 
+**Títol nou (21-12-2026):** imatge de l'autor (vegeu `docs/disseny.md`).
+- El menú i la benvinguda mostren el títol dibuixat de la proposta 3: «Lletra» en blau i «bonk» en vermell dins una estrella de còmic, picada pel diccionari de la Ç. Si la imatge no carrega, torna el títol en text.
+
 **Portal i objectes del mapa nous (21-12-2026):** imatges de l'autor (vegeu `docs/disseny.md`).
 - El portal és un arc de mig punt de pedra; el remolí daurat i blanc gira a dins.
 - Els 13 objectes del mapa tenen dibuix nou. El Rètol i la Publicitat s'allarguen segons la paraula; l'Arma del Follet és una soca amb un drap de retalls i, a sobre, l'arma que deixa.
