@@ -626,12 +626,21 @@ for(const k of TERRA_KEYS)loadImg('assets/terra/'+k+'.png',TERRA,k);
 // Marcs (Fantasy UI Borders, blancs: el joc els tenyeix) i efectes (Particle Pack). Quan arriben, es refan els sprites de les paraules.
 for(const k of ['marc-paraula','marc-elit','marc-cap','marc-gran','marc-hud','fx-orbe','fx-foc'])loadImg('assets/ui/'+k+'.png',UI,k,()=>{spriteCache.clear();});
 loadImg('assets/ui/marc-llibre.png',UI,'marc-llibre',()=>{document.body.classList.add('framed');});
-// Sprites del mapa (assets/mapa/<clau>.png, imatges de l'autor): cofre, tret enemic (2 fotogrames) i lletres d'experiència
-// (3 fotogrames: normal, grossa i daurada). Si un no carrega, el joc dibuixa la forma de sempre.
+// Sprites del mapa (assets/mapa/<clau>.png, imatges de l'autor): cofre, tret enemic (2 fotogrames), lletres d'experiència
+// (3 fotogrames: normal, grossa i daurada), portal (arc buit i disc del remolí, que gira darrere l'arc) i objectes
+// del mapa (obj-<clau>). Si un no carrega, el joc dibuixa la forma de sempre.
 // Les lletres es desen a la memòria cau: quan arriba la imatge, es refan.
 const MART={};
-for(const k of ['cofre','foc','lletres'])loadImg('assets/mapa/'+k+'.png',MART,k,()=>{spriteCache.clear();});
+for(const k of ['cofre','foc','lletres','portal','remoli'])loadImg('assets/mapa/'+k+'.png',MART,k,()=>{spriteCache.clear();});
 const martOk=k=>MART[k]&&MART[k].ok;
+// Geometria de l'arc del portal, en fraccions de la seva amplada: h alçada; ax, ay centre del mig punt i r el seu radi;
+// by peu de l'obertura; dx, dy centre del disc (el punt del portal) i dr radi del disc que cobreix tota l'obertura.
+const PORTAL_W=104,PORTAL_GEO={h:1.0971,ax:.5,ay:.4612,r:.2621,by:.9563,dx:.5,dy:.5777,dr:.4425};
+// Amplada al joc de cada objecte del mapa (l'alçada surt de la imatge).
+const OBJ_W={dicc:42,ateneu:44,rosa:36,mestre:40,font:40,traductor:26,calcs:38,altaveu:40,pacte:32,follet:38,armanova:40};
+// Rètol i Publicitat: es dibuixen en tres trossos (cap esquerre, tros del mig estirat i cap dret) perquè s'allarguin
+// segons la paraula. En píxels del fitxer: cap, amplada de cada cap; mid, columna que s'estira; py i ph, centre i alçada del panell.
+const OBJ_SIGN={retol:{cap:34,mid:78,py:33,ph:65},publi:{cap:24,mid:78,py:32,ph:63}};
 const FOC_AX=.729,FOC_D=.528; // centre de la bola (fracció de l'amplada del fotograma) i diàmetre de la bola / amplada
 // Dibuixa el fotograma f d'un sprite d'arma amb la cantonada a (x,y) i mida w×h.
 function wdraw(id,f,x,y,w,h){const A=WART[id];ctx.drawImage(A.img,f*A.fw,0,A.fw,A.fh,x,y,w,h);}
@@ -688,6 +697,7 @@ const OBJS={
   armanova:{name:'Arma del Follet',good:true,w:0,vit:0,desc:'Recull-la'}
 };
 const OBJ_KEYS=Object.keys(OBJS);
+for(const k of OBJ_KEYS)loadImg('assets/mapa/obj-'+k+'.png',MART,'obj-'+k); // sprites dels objectes del mapa
 
 // ================= ARMES =================
 const hasteOf=()=>Math.min(G.p.haste,4);
@@ -1743,6 +1753,30 @@ function drawMenuBg(dt){
   ctx.globalAlpha=1;
 }
 function wtext(t,x,y,size,color,weight){ctx.font=`${weight||700} ${size}px ${FONT}`;setLS(ctx,LSP(size));ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3.5;ctx.strokeStyle='rgba(253,253,247,.95)';ctx.strokeText(t,x,y);ctx.fillStyle=color;ctx.fillText(t,x,y);}
+// Icona d'una arma (la mateixa del HUD, encabida en un quadrat de costat s), per a l'Arma del Follet.
+function weaponIcon(wid,x,y,s){
+  const id=WICON[wid]||wid;
+  if(wartOk(id)){const A=WART[id],k=s/Math.max(A.fw,A.fh),w=A.fw*k,h=A.fh*k;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';wdraw(id,0,x-w/2,y-h/2,w,h);return;}
+  const Wd=WEAPONS[wid]||WEAPONS.dicc;ctx.fillStyle=Wd.color;rrect(ctx,x-s/2,y-s/2,s,s,6);ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#1a1d2e';ctx.stroke();
+  ctx.fillStyle='#fff';ctx.font='800 11px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(Wd.ab,x,y+1);
+}
+// Dibuixa el sprite d'un objecte del mapa (amb l'origen ja al centre de l'objecte). Torna false si no s'ha carregat.
+function drawObjArt(o){
+  const A=MART['obj-'+o.kind];if(!A||!A.ok)return false;const img=A.img;
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  const S=OBJ_SIGN[o.kind];
+  if(S){ctx.font=`bold 12px ${FONT}`;const k=24/S.ph,cw=S.cap*k,h=img.height*k,top=-S.py*k,tw=Math.max(ctx.measureText(o.word).width+16,2*cw+8);
+    ctx.drawImage(img,0,0,S.cap,img.height,-tw/2,top,cw,h);
+    ctx.drawImage(img,S.mid,0,4,img.height,-tw/2+cw-.5,top,tw-2*cw+1,h);
+    ctx.drawImage(img,img.width-S.cap,0,S.cap,img.height,tw/2-cw,top,cw,h);
+    ctx.fillStyle=o.kind==='publi'?'#d8312b':'#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.word,0,1);return true;}
+  const w=OBJ_W[o.kind]||40,h=w*img.height/img.width;
+  if(o.kind==='armanova'){ // soca del Follet a sota i, surant a sobre, l'arma que deixa
+    ctx.drawImage(img,-w/2,-2,w,h);const gl=4+Math.sin(G.t*6)*3,f=Math.sin(G.t*3)*2;
+    ctx.fillStyle='rgba(255,225,77,.45)';ctx.beginPath();ctx.arc(0,-15+f,16+gl,0,TAU);ctx.fill();
+    weaponIcon(o.wid,0,-15+f,28);return true;}
+  ctx.drawImage(img,-w/2,-h/2,w,h);return true;
+}
 function drawObj(o){
   const O=OBJS[o.kind],x=o.x,y=o.y,b=Math.sin(G.t*3+o.ph)*3;const p=G.p;const near=Math.hypot(x-p.x,y-p.y)<240;
   if(o.kind==='ateneu'){
@@ -1751,7 +1785,7 @@ function drawObj(o){
   }
   ctx.fillStyle=O.good===null?'rgba(201,138,0,.2)':(O.good?'rgba(29,122,70,.16)':'rgba(91,42,110,.2)');ctx.beginPath();ctx.arc(x,y,30+Math.sin(G.t*4+o.ph)*2,0,TAU);ctx.fill();
   ctx.save();ctx.translate(x,y+b);ctx.lineWidth=2;ctx.strokeStyle='#1a1d2e';ctx.lineJoin='round';
-  switch(o.kind){
+  if(!drawObjArt(o))switch(o.kind){
     case 'dicc':
       ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(0,-8);ctx.quadraticCurveTo(-10,-15,-21,-10);ctx.lineTo(-21,11);ctx.quadraticCurveTo(-10,6,0,12);ctx.quadraticCurveTo(10,6,21,11);ctx.lineTo(21,-10);ctx.quadraticCurveTo(10,-15,0,-8);ctx.closePath();ctx.fill();ctx.stroke();
       ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(0,12);ctx.stroke();ctx.strokeStyle='#1f3fbf';ctx.lineWidth=1.2;
@@ -1815,7 +1849,15 @@ function render(dt){
   const hw=W/2/ZOOM+80,hh=H/2/ZOOM+80,vx0=p.x-hw,vx1=p.x+hw,vy0=p.y-hh,vy1=p.y+hh;
   const vis=(x,y,m)=>x>vx0-(m||0)&&x<vx1+(m||0)&&y>vy0-(m||0)&&y<vy1+(m||0);
   // portal
-  if(G.portal&&vis(G.portal.x,G.portal.y,60)){const P=G.portal;
+  if(G.portal&&martOk('portal')&&martOk('remoli')&&vis(G.portal.x,G.portal.y,90)){const P=G.portal,g=PORTAL_GEO,pw=PORTAL_W,x0=P.x-g.dx*pw,y0=P.y-g.dy*pw;
+    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+    // el disc gira darrere l'arc i només es veu dins l'obertura (mig punt i costats rectes)
+    const ax=x0+g.ax*pw,ay=y0+g.ay*pw,r=g.r*pw+2,by=y0+g.by*pw+1,R=g.dr*pw+3;
+    ctx.save();ctx.beginPath();ctx.arc(ax,ay,r,Math.PI,0);ctx.lineTo(ax+r,by);ctx.lineTo(ax-r,by);ctx.closePath();ctx.clip();
+    ctx.translate(P.x,P.y);ctx.rotate(G.t*1.2);ctx.drawImage(MART.remoli.img,-R,-R,2*R,2*R);ctx.restore();
+    ctx.drawImage(MART.portal.img,x0,y0,pw,pw*g.h);
+    wtext('Portal · capítol '+roman(P.ch),P.x,y0-12,14,'#1f3fbf',800);}
+  else if(G.portal&&vis(G.portal.x,G.portal.y,60)){const P=G.portal;
     for(let i=0;i<3;i++){ctx.strokeStyle=['#1f3fbf','#ffe14d','#8a3bd1'][i];ctx.lineWidth=6-i;ctx.beginPath();ctx.arc(P.x,P.y,P.r-i*10,G.t*(2+i)+i,G.t*(2+i)+i+TAU*.75);ctx.stroke();}
     ctx.fillStyle='rgba(31,63,191,.15)';ctx.beginPath();ctx.arc(P.x,P.y,P.r,0,TAU);ctx.fill();
     wtext('Portal · capítol '+roman(P.ch),P.x,P.y-P.r-16,14,'#1f3fbf',800);}

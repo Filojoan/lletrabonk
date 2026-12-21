@@ -596,6 +596,8 @@ Decisions de programació de Claude, pendents de revisió de l'autor:
 - Les paraules del Rètol i de la Publicitat i les lletres de les fitxes les continua escrivint el joc, amb la tipografia Atkinson Hyperlegible Next.
 - Si una imatge no carrega, el joc continuarà dibuixant la forma actual.
 
+**Fet (21-12-2026):** el portal (arc buit i disc del remolí que gira darrere) i els 13 objectes del mapa ja són al joc (`assets/mapa/portal.png`, `remoli.png` i `obj-<clau>.png`). Les mides i el funcionament són a `docs/disseny.md` (21-12-2026). Queda pendent el títol.
+
 **Fet (20-12-2026):** el cofre, el tret enemic i les lletres d'experiència ja són al joc (`assets/mapa/cofre.png`, `foc.png` i `lletres.png`; a les lletres, la proposta A, tecles de màquina d'escriure).
 
 - **Cofre:** 38 px d'amplada; continua gronxant-se.

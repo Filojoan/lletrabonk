@@ -507,3 +507,25 @@ Decisions de programació de Claude, pendents de revisió de l'autor:
 - **Cofre:** 38 px d'amplada, amb el gronxament de sempre.
 - **Tret enemic:** el diàmetre de la bola és el del cercle on fa mal més 2 px; el dibuix gira cap on va el tret, amb el centre de la bola al punt exacte del tret; 10 fotogrames per segon. Es treu el «!» blanc i es manté la lluïssor vermella del darrere.
 - **Eina:** `tools/sprites.py arma` té dues opcions noves: `--carpeta` (desa a una altra carpeta d'`assets/`) i `--retall-propi` (cada cel·la es retalla per separat, per a les tres fitxes de mides diferents).
+
+## 2026-12-21 · Portal, objectes del mapa i lletres noves al joc
+
+L'autor ha generat amb Nano Banana 3 els 13 objectes del mapa, el disc del remolí del portal i una segona versió del portal i de les lletres d'experiència, amb els prompts de `docs/prompts-mapa.md`.
+
+Paraules de l'autor:
+
+- «He afegit nous sprites dels objectes del joc.»
+- «Processa les imatges noves i implementa-les al joc.»
+- «Quan acabis actualitza el projecte de Github.»
+
+Els dissenys dels objectes eren propostes de Claude, que l'autor va acceptar el 20-12-2026 («Estic d'acord amb els prompts») i que ha generat ell. El portal i les lletres segueixen les especificacions de l'autor del 20-12-2026.
+
+### Com s'ha programat
+
+Decisions de programació de Claude, pendents de revisió de l'autor:
+
+- **Portal:** s'agafa l'arc del primer fotograma i se'n treu el remolí. El disc del remolí gira darrere l'arc (1,2 radiants per segon, una volta cada 5 s, en el sentit de les agulles del rellotge) i només es veu dins l'obertura. L'arc fa 104 px d'amplada i 114 d'alçada; el centre de l'obertura és el punt on s'entra al portal (la zona d'entrada no canvia). El rètol «Portal · capítol II» va just per sobre de l'arc.
+- **Mida dels objectes (amplada al joc):** Diccionari obert 42 px, Ateneu 44, Rosa i llibre 36, Mestre 40, Font 40, Traductor 26, Cofre de calcs 38, Altaveu 40, Pacte del barbarisme 32, Pacte amb el Follet 38 i la soca de l'Arma del Follet 40; són les mides dels dibuixos d'abans. L'aureola de color, el nom, la descripció i el cercle de l'Ateneu no canvien.
+- **Rètol i Publicitat:** es dibuixen en tres trossos (cap esquerre, tros del mig estirat i cap dret); el panell fa 24 px d'alçada i s'allarga segons la paraula, que el joc continua escrivint (blanca al Rètol i vermella a la Publicitat).
+- **Arma del Follet:** sobre la soca sura la icona de l'arma, la mateixa que surt al HUD, amb la lluïssor groga. Com al HUD, és el primer fotograma de cada sprite: a l'Espasa de Tirant és només el començament del tall i a la Rima consonant, un llamp prim; es poden canviar si l'autor ho vol.
+- **Lletres:** s'ha fet servir la segona versió de l'autor, amb les mateixes mides (20 px i 26 px les grosses).

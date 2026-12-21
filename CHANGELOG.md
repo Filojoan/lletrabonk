@@ -2,6 +2,11 @@
 
 ## [0.2.0-dev] · en desenvolupament
 
+**Portal i objectes del mapa nous (21-12-2026):** imatges de l'autor (vegeu `docs/disseny.md`).
+- El portal és un arc de mig punt de pedra; el remolí daurat i blanc gira a dins.
+- Els 13 objectes del mapa tenen dibuix nou. El Rètol i la Publicitat s'allarguen segons la paraula; l'Arma del Follet és una soca amb un drap de retalls i, a sobre, l'arma que deixa.
+- Nova versió de les fitxes de les lletres d'experiència.
+
 **Cofre, tret enemic i lletres d'experiència nous (20-12-2026):** imatges de l'autor (vegeu `docs/disseny.md`).
 - El cofre és un bagul de fusta amb detalls d'or; el tret enemic, una bola de foc que gira cap on va (sense el «!»); les lletres, tecles de màquina d'escriure blaves, verdes i daurades.
 - Les fitxes de les lletres són una mica més grans (20 px; 26 px les grosses), perquè els accents i la cedilla es llegeixin bé.
