@@ -34,6 +34,13 @@ Els comptes i les classificacions en línia es desen a **Supabase** (pla gratuï
 4. **Integrations → Cron → Enable**. Després, a l'editor SQL, enganxa `cron.sql` i prem **Run**.
 5. A l'editor SQL, enganxa `revisio.sql`, prem **Save** i posa-li el nom «Revisió».
 
+## Com s'ordena la classificació
+
+- **Capítol més alt:** primer, el capítol. Si hi ha empat, qui ha entrat més de pressa al darrer capítol (temps de joc de la seva última fita) i, després, més errors corregits. Al capítol I, on encara no hi ha cap fita, decideixen els errors. Decisió de l'autor (22-12-2026).
+- **Errors corregits:** el nombre d'errors.
+
+La consulta F de `revisio.sql` busca partides del mateix compte que se solapen en el temps. No es rebutgen soles, perquè una partida legítima pot haver quedat pendent d'enviar.
+
 ## Moderació
 
 La classificació d'errors depèn de la moderació. Una vegada a la setmana, o quan algú avisi:
@@ -65,4 +72,4 @@ La còpia **no inclou** els dos disparadors sobre `auth.users` (creació del per
 2. Activa-hi Integrations → Cron.
 3. Al repositori privat, posa la connexió del projecte nou (*Session pooler*) al secret `ASSAIG_DB_URL`.
 4. Actions → **Restauració** → Run workflow, amb el número de l'execució de la còpia (és a l'adreça de l'execució: `…/actions/runs/NÚMERO`).
-5. Al joc, canvia `NET_URL` i `NET_KEY` (secció EN LÍNIA d'`index.html`) per l'adreça i la clau pública del projecte nou, i publica'l.
+5. Al joc, canvia `NET_URL` i `NET_KEY` (a `js/linia.js`) i l'adreça de `connect-src` a la capçalera d'`index.html`, per l'adreça i la clau pública del projecte nou, i publica'l.

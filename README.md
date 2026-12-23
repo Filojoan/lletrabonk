@@ -12,13 +12,13 @@ No cal instal·lar res ni connexió a internet.
 1. Baixa el joc sencer: a GitHub, botó verd **Code** → **Download ZIP**, i descomprimeix-lo.
 2. Obre `index.html` amb un navegador modern (Chrome, Firefox, Safari o Edge).
 
-El fitxer `index.html` ha d'estar al costat de la carpeta `assets/`, que conté els retrats i els sprites dels autors. Si obres `index.html` tot sol, el joc funciona igualment, però els autors es dibuixen com un cercle amb les inicials.
+Cal la carpeta sencera: `index.html` necessita al costat les carpetes `js/` (el codi), `css/` (els estils) i `assets/` (els gràfics).
 
 | Acció | Teclat | Pantalla tàctil |
 |---|---|---|
 | Moure's | WASD o fletxes | Arrossegar el dit |
 | Esquivar | Maj o K | Botó ESQUIVA |
-| Ultimate | Espai o E | Botó ULTI |
+| Cop mestre | Espai o E | Botó COP MESTRE |
 | Pausa | Esc o P | Botó Pausa |
 | Triar carta | 1, 2, 3 · R per canviar | Tocar la carta |
 
@@ -31,11 +31,13 @@ El fitxer `index.html` ha d'estar al costat de la carpeta `assets/`, que conté 
 - **Vitalitat de la llengua** (0–100): llengua viva, estable, malmesa o en perill, amb efectes sobre la partida i sobre la tinta final.
 - **12 objectes de mapa**: 6 que ajuden la llengua, 5 tractes que donen poder a canvi de malmetre-la (es poden acceptar o rebutjar) i el Pacte amb el Follet.
 - **9 autors**, **12 armes** (fins al nivell 10), **16 toms** (fins a 10 vegades) i **6 caps del folklore català** amb patrons propis i segona fase.
-- **115 errors** en 10 categories (barbarismes, accents, dièresi, dobles consonants, guionets, B/V, anglicismes, mots francesos i italians, calcs), cadascuna amb un comportament propi.
+- **Un cop mestre propi per a cada autor**: discs gegants, coloms, focs, onades de vent, arrels que curen, el temps aturat…
+- **113 errors** en 10 categories (barbarismes, accents, dièresi, dobles consonants, guionets, B/V, anglicismes, mots francesos i italians, calcs), cadascuna amb un comportament propi.
 - **Pacte amb el Follet**: tres toms a canvi d'un espai d'arma.
 - **Retrats i sprites animats dels nou autors:** Pompeu Fabra, Ramon Llull, Tirant lo Blanc, Mercè Rodoreda, Jacint Verdaguer, Ausiàs March, Miquel Costa i Llobera, Maria Antònia Salvà i Víctor Català.
 - **Sprites de les armes** dissenyats per l'autor: les dotze armes tenen dibuix propi en pixel art.
 - **Progrés permanent**: Biblioteca de millores sense límit, glossari de correccions i desament al navegador amb codi d'exportació.
+- **Opcions de comoditat**: lletra més espaiada i menys moviment (sense sacsejades ni parpelleigs), i un signe a cada paraula que n'indica la categoria, per no dependre només del color.
 - **Comptes i classificació en línia** (opcional): amb un nom i una contrasenya, sense correu, les partides entren a la classificació del capítol més alt i dels errors corregits (de sempre i de la setmana). El servidor comprova cada partida. En obrir el joc es pot triar entre jugar com a convidat o entrar amb el compte, i el menú mostra els 20 primers de la setmana. Sense compte o sense connexió, el joc funciona igual. La política de privadesa és dins el joc; el detall tècnic és a [`servidor/`](servidor/README.md).
 
 ## Estat

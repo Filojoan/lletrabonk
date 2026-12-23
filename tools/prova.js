@@ -1,0 +1,177 @@
+#!/usr/bin/env node
+// Proves automàtiques de Lletrabonk. Juga partides simulades sense navegador i repeteix els errors que ja s'han corregit.
+// Ús:  node tools/prova.js             totes les proves (menys d'un minut)
+//      node tools/prova.js partides    només les partides simulades (la part lenta)
+//      node tools/prova.js regles      tota la resta (uns segons)
+//      node tools/prova.js empremta    només les xifres de les partides amb llavor fixa (per comparar dues versions)
+// Cal passar-les abans de cada publicació. No necessita cap instal·lació ni connexió, i no toca cap fitxer.
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const arrel = path.resolve(process.env.LB_ARREL || path.join(__dirname, '..'));
+const html = fs.readFileSync(path.join(arrel, 'index.html'), 'utf8');
+
+// Codi del joc: els fitxers de les etiquetes <script src>, en ordre.
+const fitxers = [...html.matchAll(/<script src="([^"?]+)[^"]*"><\/script>/g)].map((m) => m[1]);
+const codi = fitxers.map((f) => new vm.Script(fs.readFileSync(path.join(arrel, f), 'utf8'), { filename: f }));
+if (!codi.length) { console.error('No trobo cap <script src> a index.html'); process.exit(1); }
+
+const IMATGES = new Set(); // totes les imatges que el joc demana durant les proves
+const AUTORS = ['fabra', 'llull', 'tirant', 'rodoreda', 'verdaguer', 'march', 'costa', 'salva', 'catala'];
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// ----- navegador de mentida -----
+const llapis = new Proxy({ letterSpacing: '0px', globalAlpha: 1 }, {
+  get(t, k) { if (k in t) return t[k]; if (k === 'measureText') return (s) => ({ width: String(s).length * 8 }); if (k === 'createLinearGradient' || k === 'createRadialGradient') return (...n) => { if (!n.every(Number.isFinite)) throw new Error('degradat invàlid: ' + n); return { addColorStop() {} }; }; return () => ({}); },
+  set(t, k, v) { if (typeof v === 'number' && !Number.isFinite(v)) throw new Error('llenç: ' + String(k) + ' = ' + v); t[k] = v; return true; },
+});
+function element() {
+  const cl = new Set(), ev = {};
+  return { style: {}, dataset: {}, children: [], textContent: '', innerHTML: '', value: '', hidden: false, _ev: ev,
+    classList: { add: (x) => cl.add(x), remove: (x) => cl.delete(x), contains: (x) => cl.has(x), toggle: (x, f) => { const on = f === undefined ? !cl.has(x) : f; if (on) cl.add(x); else cl.delete(x); } },
+    addEventListener(t, f) { (ev[t] = ev[t] || []).push(f); }, querySelector: () => null, focus() {}, blur() {}, remove() {}, select() {}, setPointerCapture() {}, getContext: () => llapis };
+}
+// ls: localStorage compartit (un objecte normal). xarxa: funció que fa de servidor. llavor: nombres a l'atzar repetibles.
+function obre({ ls = {}, xarxa, llavor, finestres = [] } = {}) {
+  const els = {}, ev = {}, dev = {}, rellotge = { ara: 0 };
+  const M = {}; for (const k of Object.getOwnPropertyNames(Math)) M[k] = Math[k];
+  if (llavor !== undefined) { let a = llavor >>> 0; M.random = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  const f = {};
+  const emet = (k) => { for (const o of finestres) if (o !== f) for (const g of o.ev.storage || []) g({ key: k }); };
+  const w = { console, Math: M, JSON, Date, Promise, setTimeout: (g, ms) => { const t = setTimeout(g, ms); if (t.unref && ms > 5000) t.unref(); return t; }, clearTimeout, AbortController, btoa, atob, escape, unescape, encodeURIComponent, decodeURIComponent,
+    performance: { now: () => rellotge.ara }, requestAnimationFrame() {}, fetch: xarxa || (() => Promise.reject(new Error('sense connexió'))),
+    localStorage: { getItem: (k) => (k in ls ? ls[k] : null), setItem: (k, v) => { ls[k] = String(v); emet(k); }, removeItem: (k) => { delete ls[k]; emet(k); } },
+    Image: class { set src(v) { this._src = v; IMATGES.add(v); } addEventListener() {} }, navigator: {}, innerWidth: 1366, innerHeight: 768, devicePixelRatio: 1,
+    addEventListener(t, g) { (ev[t] = ev[t] || []).push(g); } };
+  w.window = w;
+  w.document = { hidden: false, body: element(), activeElement: null, getElementById: (i) => { if (!html.includes(`id="${i}"`)) throw new Error('No hi ha cap element amb id ' + i); return els[i] || (els[i] = element()); },
+    createElement: element, querySelectorAll: () => [], addEventListener(t, g) { (dev[t] = dev[t] || []).push(g); } };
+  vm.createContext(w);
+  const abans = new Set(Object.getOwnPropertyNames(w));
+  let L = null;
+  for (const c of codi) { c.runInContext(w); if (w.__lletrabonk) L = w.__lletrabonk; }
+  if (!L) throw new Error('No trobo l\'objecte intern del joc');
+  const globals = Object.getOwnPropertyNames(w).filter((k) => !abans.has(k));
+  Object.assign(f, { w, L, els, ev, dev, ls, rellotge, globals, doc: w.document,
+    dispara: (t, e = {}) => { for (const g of ev[t] || []) g(Object.assign({ preventDefault() {}, stopPropagation() {} }, e)); },
+    disparaDoc: (t, e = {}) => { for (const g of dev[t] || []) g(Object.assign({ preventDefault() {}, stopPropagation() {} }, e)); } });
+  finestres.push(f);
+  return f;
+}
+const jugar = (f, autor) => { f.L.save.unlocked[autor || 'fabra'] = true; f.L.set({ selChar: autor || 'fabra' }); f.L.startRun(); return f.L.G; };
+
+// ----- jugador simulat -----
+function partida(autor, segons, { llavor, invulnerable = false, limitMs = 20000 } = {}) {
+  const f = obre({ llavor }), L = f.L; jugar(f, autor);
+  const rnd = f.w.Math.random, t0 = Date.now(); let n = 0, maxE = 0, lent = 0;
+  while (L.G && L.G.t < segons && Date.now() - t0 < limitMs) {
+    f.rellotge.ara += 1000 / 30; n++; const G = L.G, p = G.p;
+    if (L.state === 'playing') {
+      if (invulnerable) p.maxHp = p.hp = 1e15;
+      L.keys.clear(); const T = G.portal || G.chests[0] || G.objs.find((o) => !o.dead);
+      const a = T ? Math.atan2(T.y - p.y, T.x - p.x) : G.t * .4;
+      if (Math.cos(a) > .3) L.keys.add('KeyD'); if (Math.cos(a) < -.3) L.keys.add('KeyA'); if (Math.sin(a) > .3) L.keys.add('KeyS'); if (Math.sin(a) < -.3) L.keys.add('KeyW');
+      const w0 = performance.now(); L.update(1 / 30); lent = Math.max(lent, performance.now() - w0);
+      if (n % 45 === 0) L.render(1 / 30);
+      maxE = Math.max(maxE, G.enemies.length);
+      if (!Number.isFinite(p.x + p.y + p.hp)) throw new Error('jugador invàlid als ' + G.t);
+      for (const e of G.enemies) if (!Number.isFinite(e.x + e.y) || Number.isNaN(e.hp)) throw new Error('enemic invàlid: ' + e.type + ' ' + (e.bk || ''));
+      for (const w of G.weapons) if (w.lvl > 10) throw new Error('arma per sobre del nivell 10');
+      for (const id in G.tomes) if (G.tomes[id] > 10) throw new Error('tom per sobre de 10');
+      if (G.weapons.length > G.maxW || G.maxW > 9) throw new Error('massa espais d\'arma');
+      if (G.vit < 0 || G.vit > 100) throw new Error('vitalitat fora de 0-100');
+    } else if (L.state === 'levelup') { G.lvOpen = -1e9; L.choose(Math.floor(rnd() * 3)); }
+    else if (L.state === 'choice') { G.lvOpen = -1e9; if (G.prejOpen) L.prejContinue(); else if (G.follet) { G.follet.sel = Object.keys(G.tomes).slice(0, 3); L.closeFollet(true); } else L.resolveChoice(rnd() < .75 ? 0 : 1); }
+    else break;
+  }
+  return { f, G: L.G, maxE, lent };
+}
+const xifres = (r) => { const G = r.G; return [G.char.id, G.t.toFixed(3), G.chapter, G.level, G.kills, G.p.x.toFixed(4), G.p.y.toFixed(4), G.dealt.toExponential(9), G.weapons.map((w) => w.id + w.lvl).join('+'), G.enemies.length].join(' '); };
+
+if (process.argv[2] === 'empremta') {
+  // amb el número d'un autor (0-8) només juga la seva partida: així es poden fer en paral·lel
+  AUTORS.forEach((a, i) => { if (process.argv[3] === undefined || +process.argv[3] === i) console.log(xifres(partida(a, 260, { llavor: 100 + i, invulnerable: true, limitMs: 1e9 }))); });
+  process.exit(0);
+}
+
+// ----- proves -----
+let mal = 0, be = 0;
+async function prova(nom, fn) { try { const r = await fn(); be++; console.log('  bé   ' + nom + (r ? ' · ' + r : '')); } catch (e) { mal++; console.log('  MAL  ' + nom + '\n       ' + String(e.stack || e).split('\n').slice(0, 3).join('\n       ')); } }
+const cal = (c, m) => { if (!c) throw new Error(m || 'no es compleix'); };
+const resposta = (st, d) => ({ ok: st < 400, status: st, text: async () => JSON.stringify(d === undefined ? null : d) });
+const sessio = (x) => JSON.stringify(Object.assign({ nom: 'prova', at: 'a0', rt: 'r0', exp: Date.now() / 1000 + 3600 }, x));
+
+(async () => {
+  const part = process.argv[2];
+  if (part !== 'regles') {
+  console.log('Partides simulades');
+  for (const [i, a] of AUTORS.entries()) await prova(a, () => { const r = partida(a, 200, { llavor: 7 + i, limitMs: 6000 }); return `${Math.floor(r.G.t)} s, nivell ${r.G.level}, ${r.G.kills} errors`; });
+  await prova('partida llarga amb portal i sala del prejudici', () => { const r = partida('costa', 2400, { llavor: 5, invulnerable: true, limitMs: 25000 }); cal(r.G.chapter >= 2, 'no ha passat del capítol I'); cal(r.G.prejWins >= 1, 'cap prejudici vençut'); return `capítol ${r.G.chapter}, nivell ${r.G.level}, ${r.maxE} enemics alhora, pas més lent ${r.lent.toFixed(1)} ms`; });
+
+  }
+  if (part !== 'partides') {
+  console.log('Fitxers');
+  await prova('totes les imatges, estils i tipografies existeixen', () => {
+    const f = obre(); for (let c = 1; c < 5; c++) f.L.loadBosses(c); const L = f.L;
+    const css = [...html.matchAll(/<link rel="stylesheet" href="([^"?]+)/g)].map((m) => m[1]); cal(css.length, 'cap full d\'estils');
+    const tot = new Set([...IMATGES, ...css, ...Object.values(L.PORTRAITS), ...[...html.matchAll(/<img src="([^"]+)"/g)].map((m) => m[1])]);
+    for (const c of css) for (const m of fs.readFileSync(path.join(arrel, c), 'utf8').matchAll(/url\("?([^")]+)/g)) if (!m[1].startsWith('data:')) tot.add(path.join(path.dirname(c), m[1]));
+    const falten = [...tot].filter((x) => !fs.existsSync(path.join(arrel, x))); cal(!falten.length, 'falten: ' + falten.join(', '));
+    for (const k in L.BOSS_SPRITES) cal(IMATGES.has('assets/caps/' + k + '.webp'), 'cap sense carregar: ' + k); return tot.size + ' fitxers'; });
+  console.log('Regles i partida');
+  await prova('dos objectes alhora: no es perd la tria del Diccionari', () => { const f = obre(), G = jugar(f), L = f.L; G.objs.push({ kind: 'dicc', x: 0, y: 0, ph: 0, prog: 0, word: 'bueno', dead: false }, { kind: 'pacte', x: 0, y: 0, ph: 0, prog: 0, word: 'bueno', dead: false }); f.rellotge.ara = 1000; L.update(1 / 60); cal(L.state === 'levelup' && G.pickMode === 'dict' && !G.choice); f.rellotge.ara = 2000; L.choose(0); L.update(1 / 60); cal(L.state === 'choice' && G.choice, 'el segon objecte no ha esperat'); });
+  await prova('el moviment continua després de triar carta', () => { const f = obre(), G = jugar(f), L = f.L; f.dispara('keydown', { code: 'KeyW' }); f.dispara('keydown', { code: 'KeyD' }); G.pending = 1; L.update(1 / 60); cal(L.state === 'levelup'); f.dispara('keyup', { code: 'KeyD' }); f.rellotge.ara = 1000; L.choose(0); cal(L.keys.has('KeyW') && !L.keys.has('KeyD')); f.dispara('blur'); cal(!L.keys.size); });
+  await prova('un segon dit no pren la palanca', () => { const f = obre(); jugar(f); const c = f.els.c._ev, L = f.L, e = (id, x) => ({ pointerId: id, clientX: x, clientY: 0, pointerType: 'touch' }); c.pointerdown[0](e(1, 10)); c.pointerdown[0](e(2, 300)); cal(L.joy.id === 1 && L.joy.ox === 10); c.pointerup[0](e(2, 300)); cal(L.joy.active); c.pointerup[0](e(1, 10)); cal(!L.joy.active); });
+  await prova('avís de topall als toms', () => { const f = obre(), G = jugar(f), L = f.L; cal(!L.tomeCapped('evasio')); G.p.evade = .6; cal(L.tomeCapped('evasio')); cal(!L.tomeCapped('forca')); });
+  await prova('errors corregits: només compten les paraules errònies', () => { const f = obre(), G = jugar(f), L = f.L; const e = (t, w) => L.spawnEnemy(t, { x: 900, y: 900, word: w });
+    L.killEnemy(e('bv', 'savata')); cal(G.kills === 1, 'savata: ' + G.kills); const m = G.enemies.filter((o) => o.type === 'mini'); cal(m.length === 2, 'no deixa la b i la v'); for (const o of m) L.killEnemy(o); cal(G.kills === 1, 'les lletres soltes compten');
+    const b = L.makeBoss('follet', 900, 900, 10, false, 1); G.groups[1] = { name: 'x', max: 10, kind: 'follet' }; L.killEnemy(b); cal(G.kills === 1, 'el cap compta');
+    for (const k of ['boutique', 'mozzarella']) cal(!(k in L.CORR), k + ' és al DIEC2'); });
+  for (const a of AUTORS) await prova('cop mestre de ' + a, () => {
+    const f = obre({ llavor: 3 }), L = f.L; const G = jugar(f, a), p = G.p; p.maxHp = 1000; p.hp = 500; G.weapons.length = 0;
+    for (let i = 0; i < 60; i++) { const r = 60 + i * 6, e = L.spawnEnemy('barb', { x: Math.cos(i) * r, y: Math.sin(i) * r }); e.maxHp = e.hp = 1e6; }
+    const cap = L.makeBoss('gegant', 200, -200, 1e6, false, 1); G.groups[1] = { name: 'x', max: 1e6, kind: 'gegant' };
+    G.eprojs.push({ x: 60, y: 0, vx: 0, vy: 0, r: 5, dmg: 0, life: 99, dead: false }); G.gems.push({ x: 600, y: 0, v: 10, ch: 'A', big: false, dead: false, pull: false, sp: 0 });
+    const vius = G.enemies.slice(0, 60), abans = vius.map((e) => e.x), x0 = p.x; G.ult = 100; L.tryUlt(); const u = G.ultFx; cal(u && G.ult === 0, 'no comença');
+    let quiets = true, v0 = 0; for (let i = 0; i < 30 * 8 && G.ultFx; i++) { if (L.state !== 'playing') { G.pending = 0; L.set({ state: 'playing' }); } if (a === 'tirant') L.keys.add('KeyD'); L.update(1 / 30); L.render(1 / 30); G.pending = 0; if (a === 'catala' && i < 110) quiets = quiets && vius.every((e, j) => e.x === abans[j]); if (i === 29) v0 = p.x - x0; }
+    cal(!G.ultFx, 'no s\'acaba'); cal(Math.abs(cap.hp - 1e6 * .88) < 1, 'el cap no perd un 12%: ' + cap.hp);
+    const morts = vius.filter((e) => e.dead).length;
+    if (a === 'catala') { cal(quiets, 'els enemics es mouen'); cal(morts === 0); } else if (a === 'tirant') cal(v0 > 350, 'no corre: ' + v0); else cal(morts >= 25, 'només ' + morts + ' corregits');
+    if (a === 'march' || a === 'fabra') cal(!G.eprojs.length, 'els trets no s\'esborren'); if (a === 'costa') cal(p.hp > 850, 'no cura');
+    return morts + ' de 60 corregits en ' + (u.t).toFixed(1) + ' s'; });
+  await prova('cop mestre a mig canvi de capítol o a la sala', () => { for (const a of AUTORS) { const f = obre({ llavor: 5 }), L = f.L, G = jugar(f, a); G.p.maxHp = G.p.hp = 1e6; const pas = (n) => { for (let i = 0; i < n; i++) { L.update(1 / 30); G.pending = 0; if (L.state !== 'playing') L.set({ state: 'playing' }); L.render(1 / 30); } };
+      pas(60); G.ult = 100; L.tryUlt(); pas(8); L.nextChapter(); L.set({ state: 'playing' }); cal(!G.ultFx, a + ': el cop passa de capítol'); pas(30);
+      G.finalFight = null; L.enterArena(); L.set({ state: 'playing' }); pas(5); const cap = G.enemies.find((e) => e.boss); cal(cap, a + ': no hi ha prejudici'); const v = cap.hp; G.ult = 100; L.tryUlt(); pas(40); cal(cap.hp < v * .9, a + ': no toca el prejudici'); pas(200); cal(!G.ultFx, a + ': no acaba'); cal([G.p.x, G.p.y, G.p.hp, cap.x, cap.hp].every(Number.isFinite), a + ': NaN'); } });
+  await prova('xifres grans', () => { const L = obre().L; cal(L.fmt(999999) === '1,00M', L.fmt(999999)); cal(L.fmt(1500) === '1,50K'); cal(L.fmt(999) === '999'); cal(L.fmt(Infinity) === '∞'); });
+
+  console.log('Desament');
+  await prova('una xifra enorme de capítol no penja el joc', () => { const f = obre({ ls: { lletrabonk_v2: JSON.stringify({ maxChapter: 1e18 }) } }); cal(f.L.save.maxChapter <= 9999); vm.runInContext('1', f.w); f.L.render(.016); });
+  await prova('el glossari no accepta entrades falses', () => { const f = obre({ ls: { lletrabonk_v2: JSON.stringify({ gloss: ['constructor', 'toString', 'bueno'], prej: JSON.parse('{"__proto__":{"n":1,"best":1},"p1":{"n":2,"best":40}}') }) } }); cal(f.L.save.gloss.join() === 'bueno'); cal(f.L.save.prej.p1.n === 2 && f.L.save.prej.best === undefined); });
+  await prova('un desament de la versió 0.1.0 es carrega', () => { const f = obre({ ls: { lletrabonk_v1: JSON.stringify({ tinta: 321, shop: { dany: 2 }, unlocked: { llull: true }, maxChapter: 4, gloss: ['bueno'] }) } }); const s = f.L.save; cal(s.tinta === 321 && s.shop.dany === 2 && s.unlocked.llull && s.maxChapter === 4 && s.calm === false && s.spaced === false); });
+  await prova('dues pestanyes: cap no esborra el progrés de l\'altra', () => { const ls = {}, A = obre({ ls }), B = obre({ ls }); jugar(A).tintaFlat = 1000; jugar(B).tintaFlat = 500; A.L.gameOver(false); B.L.gameOver(false); const s = JSON.parse(ls.lletrabonk_v2); cal(s.tinta === 1500 && s.runs === 2, JSON.stringify([s.tinta, s.runs])); });
+  await prova('partida tancada a mitges: es cobra una sola vegada', () => {
+    const ls = {}, A = obre({ ls }), G = jugar(A); G.tintaFlat = 700; G.kills = 12; G.disc.add('bueno'); A.dispara('pagehide'); A.doc.hidden = true; A.disparaDoc('visibilitychange');
+    const B = obre({ ls }); cal(B.L.save.tinta === 700 && B.L.save.runs === 1 && B.L.save.kills === 12 && B.L.save.gloss.includes('bueno'), 'no s\'ha cobrat: ' + B.L.save.tinta); cal(/700/.test(B.L.tancMsg), 'sense avís'); const C = obre({ ls }); cal(C.L.save.tinta === 700, 'cobrada dues vegades'); });
+  await prova('pestanya només amagada: no es cobra mentre la partida pot continuar', () => { const ls = {}, A = obre({ ls }), G = jugar(A); G.tintaFlat = 700; A.doc.hidden = true; A.disparaDoc('visibilitychange'); const B = obre({ ls }); cal(!B.L.save.tinta); G.tintaFlat = 900; A.L.gameOver(false); cal(JSON.parse(ls.lletrabonk_v2).tinta === 900); cal(!ls.lletrabonk_tancada); });
+  await prova('partida cobrada en una altra pestanya: només se\'n suma la diferència', () => { const ls = {}, A = obre({ ls }), G = jugar(A); G.tintaFlat = 700; A.dispara('pagehide'); obre({ ls }); A.dispara('pageshow', { persisted: true }); G.tintaFlat = 950; A.L.gameOver(false); const s = JSON.parse(ls.lletrabonk_v2); cal(s.tinta === 950 && s.runs === 1, JSON.stringify([s.tinta, s.runs])); });
+
+  console.log('Trampes des de la consola');
+  await prova('res del joc no és visible com a variable global', () => { const f = obre(); cal(f.globals.join() === '__lb', f.globals.join()); });
+  await prova('qualsevol accés a __lb marca la partida', () => { for (const c of ['__lb.G', 'Object.getOwnPropertyDescriptor(__lb,"G")', 'Object.keys(__lb)', '"G" in __lb', 'Reflect.ownKeys(__lb)', '({...__lb})']) { const f = obre(), G = jugar(f); cal(!G.tocada); vm.runInContext(c, f.w); cal(G.tocada, c); } });
+
+  console.log('Connexió amb el servidor');
+  const servidor = (o) => { const vist = []; const fn = async (u, q) => { const nom = u.replace(/^https:\/\/[^/]+/, '').replace(/^\/(rest\/v1\/rpc|auth\/v1)\//, ''); const b = q.body ? JSON.parse(q.body) : null; vist.push([nom, b, q.headers.Authorization]); if (o[nom]) { const r = await o[nom](b, q); if (r) return r; } if (nom === 'comenca_partida') return resposta(200, 'id1'); if (nom === 'fita') return resposta(200, 'ok'); if (nom === 'acaba_partida') return resposta(200, { estat: 'acabada', motiu: null }); return resposta(200, []); }; fn.vist = vist; return fn; };
+  await prova('error temporal (503): la fita es queda a la cua i es torna a enviar', async () => { let falla = true; const x = servidor({ fita: () => falla && resposta(503, {}) }), ls = { lletrabonk_compte: sessio() }, f = obre({ ls, xarxa: x }); jugar(f); await espera(5); f.L.nextChapter(); await espera(10); cal(/fita/.test(ls.lletrabonk_pendent), 'fita perduda'); f.L.gameOver(false); await espera(10); cal(!x.vist.some((v) => v[0] === 'acaba_partida'), 'el final s\'ha avançat a la fita'); falla = false; await f.L.netFlush(); cal(!ls.lletrabonk_pendent); cal(x.vist.filter((v) => /fita|acaba/.test(v[0])).slice(-2).map((v) => v[0]).join() === 'fita,acaba_partida'); });
+  await prova('una partida encallada no bloqueja les altres', async () => { const x = servidor({ fita: () => resposta(500, {}) }), it = (id, fn) => ({ k: id + fn, nom: 'prova', ts: Date.now(), fn, args: { p_partida: id } }), ls = { lletrabonk_compte: sessio(), lletrabonk_pendent: JSON.stringify([it('p1', 'fita'), it('p1', 'acaba_partida'), it('p2', 'acaba_partida')]) }; obre({ ls, xarxa: x }); await espera(10); cal(JSON.parse(ls.lletrabonk_pendent).map((i) => i.args.p_partida).join() === 'p1,p1'); });
+  await prova('un error definitiu (400) sí que surt de la cua', async () => { const x = servidor({ fita: () => resposta(400, { message: 'x' }) }), ls = { lletrabonk_compte: sessio() }, f = obre({ ls, xarxa: x }); jugar(f); await espera(5); f.L.nextChapter(); await espera(10); cal(!ls.lletrabonk_pendent); });
+  await prova('testimoni refusat (401): es renova i es torna a provar', async () => { const x = servidor({ fita: (b, q) => q.headers.Authorization === 'Bearer a0' && resposta(401, {}), 'token?grant_type=refresh_token': () => resposta(200, { access_token: 'a1', refresh_token: 'r1', expires_in: 3600 }) }), ls = { lletrabonk_compte: sessio() }, f = obre({ ls, xarxa: x }); jugar(f); await espera(5); f.L.nextChapter(); await espera(15); cal(!ls.lletrabonk_pendent && JSON.parse(ls.lletrabonk_compte).at === 'a1'); });
+  await prova('el final diu la veritat encara que hi hagi una fita de camí', async () => { const x = servidor({ fita: async () => { await espera(30); }, la_meva_posicio: () => resposta(200, [{ posicio: 3 }]) }), f = obre({ ls: { lletrabonk_compte: sessio() }, xarxa: x }); jugar(f); await espera(5); f.L.nextChapter(); await espera(5); f.L.gameOver(false); await espera(80); cal(/Partida desada/.test(f.els.overNet.textContent), f.els.overNet.textContent); });
+  const renova = () => { let val = 'r0', n = 0; return servidor({ 'token?grant_type=refresh_token': (b) => { if (b.refresh_token !== val) return resposta(400, { error_code: 'refresh_token_already_used' }); val = 'r' + (++n); return resposta(200, { access_token: 'a' + n, refresh_token: val, expires_in: 3600 }); } }); };
+  await prova('dues pestanyes: renovar la sessió no tanca el compte', async () => { const ls = { lletrabonk_compte: sessio({ exp: 1 }) }, x = renova(), A = obre({ ls, xarxa: x }), B = obre({ ls, xarxa: x }); const a = await A.L.netToken(), b = await B.L.netToken(); cal(a === 'a1' && b === 'a1' && ls.lletrabonk_compte, [a, b].join()); });
+  await prova('dues pestanyes renovant alhora', async () => { const ls = { lletrabonk_compte: sessio({ exp: 1 }) }, x = renova(), A = obre({ ls, xarxa: x }), B = obre({ ls, xarxa: x }); await Promise.all([A.L.netToken(), B.L.netToken()]); cal(ls.lletrabonk_compte && A.L.NET.sess && B.L.NET.sess); });
+  await prova('sortir del compte mentre es renova no el torna a obrir', async () => { const ls = { lletrabonk_compte: sessio({ exp: 1 }) }, x = servidor({ 'token?grant_type=refresh_token': async () => { await espera(20); return resposta(200, { access_token: 'z', refresh_token: 'z', expires_in: 3600 }); } }), f = obre({ ls, xarxa: x }); const t = f.L.netToken(); await f.L.netLogout(); await t; cal(!ls.lletrabonk_compte && !f.L.NET.sess); });
+  await prova('partida tancada a mitges: el final s\'envia en tornar a obrir', async () => { const x = servidor({}), ls = { lletrabonk_compte: sessio() }, A = obre({ ls, xarxa: x }), G = jugar(A); await espera(5); G.kills = 9; A.dispara('pagehide'); obre({ ls, xarxa: x }); await espera(15); const v = x.vist.filter((q) => q[0] === 'acaba_partida'); cal(v.length === 1 && v[0][1].p_errors === 9 && v[0][1].p_partida === 'id1'); });
+
+  }
+  console.log(`\n${be} proves bé, ${mal} malament`);
+  process.exit(mal ? 1 : 0);
+})();

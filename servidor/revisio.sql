@@ -45,3 +45,20 @@ select f.nom,
 -- update auth.users
 --    set encrypted_password = extensions.crypt('contrasenya-nova', extensions.gen_salt('bf'))
 --  where email = 'nom_del_jugador@jugadors.lletrabonk.invalid';
+
+-- F. Partides del mateix compte que se solapen en el temps (darrers 30 dies).
+--    Una de sola pot ser normal (dos dispositius, o una partida enviada tard
+--    perquè no hi havia connexió). Moltes, i llargues, són sospitoses: ningú
+--    no juga dues partides alhora.
+-- select f.nom, a.id as partida_1, b.id as partida_2,
+--        a.capitol as capitol_1, b.capitol as capitol_2,
+--        round((extract(epoch from least(a.fi_servidor, b.fi_servidor) - b.inici_servidor) / 60)::numeric, 1)
+--          as minuts_solapats
+--   from public.partides a
+--   join public.partides b on b.usuari = a.usuari and b.id <> a.id
+--        and b.inici_servidor >= a.inici_servidor and b.inici_servidor < a.fi_servidor
+--   join public.perfils f on f.id = a.usuari
+--  where a.estat = 'acabada' and b.estat = 'acabada'
+--    and a.inici_servidor > now() - interval '30 days'
+--  order by minuts_solapats desc
+--  limit 50;

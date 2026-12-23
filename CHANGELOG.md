@@ -2,6 +2,29 @@
 
 ## [0.2.0-dev] · en desenvolupament
 
+**Cops mestres i recompte d'errors (23-12-2026):** decisions de l'autor (vegeu `docs/disseny.md`).
+- L'atac especial es diu ara **cop mestre**, i cada autor en té un de propi: discs gegants (Llull), càrrega (Tirant), coloms (Rodoreda), focs (Verdaguer), onades de vent (March), arrels que curen (Costa i Llobera), un llamp de 40 salts (Salvà) i el temps aturat (Víctor Català). Fabra continua corregint tota la pantalla, ara amb el doble d'experiència. L'explicació surt a la fitxa de cada autor.
+- «Errors corregits» només compta paraules: ja no hi sumen la «b» i la «v» soltes ni els caps, i ara hi compten els rètols i la publicitat corregits.
+- *Llengua:* «boutique» i «mozzarella» surten de la llista d'errors, perquè són al diccionari de l'IEC (113 paraules). A la pausa, «esquiva» passa a «evasió».
+
+**Revisió general del joc (22-12-2026):** errors, seguretat, càrrega i gràfics (vegeu `docs/disseny.md`).
+- *Partides i progrés:*
+  - Si es tanca la pestanya a mitja partida, ja no es perd la tinta, el glossari ni la classificació: es cobren en tornar a obrir el joc.
+  - Amb dues pestanyes obertes, una ja no esborra el progrés de l'altra ni en tanca el compte.
+  - Un error temporal del servidor ja no fa perdre la partida: es torna a enviar.
+  - El missatge del final ja no diu que no hi ha connexió quan la partida s'ha desat bé.
+- *Comoditat:*
+  - El personatge continua caminant després de triar una carta, i un segon dit ja no pren el control de la palanca.
+  - Els portàtils amb pantalla tàctil comencen en mode d'ordinador.
+  - Opció nova «Menys moviment». Avís quan un tom o una millora de la Biblioteca ja és al topall.
+  - Si es toquen alhora el Diccionari i un tracte, ja no es perd la tria del Diccionari.
+- *Classificació:* al «Capítol més alt», els empats es resolen a favor de qui hi arriba abans.
+- *Gràfics:* decoració dispersa a cada terra, paraules amb peus i un signe que n'indica la categoria, pas de pàgina entre capítols, vora vermella amb poca vida, lluïssor daurada a les armes de nivell 10 i textos daurats més foscos, que es llegeixen millor.
+- *Càrrega:* les imatges ocupen 2,4 MB en lloc de 8,7, i les dels caps només es baixen quan s'acosta el seu capítol.
+- *Seguretat:* les funcions del joc ja no es poden cridar des de la consola del navegador; política de seguretat de contingut; un codi de desament maliciós ja no pot penjar el joc ni afegir paraules falses al glossari.
+- *Llengua:* «vénen» → «venen» (ortografia de l'IEC).
+- *Codi:* el joc se separa en fitxers (`js/` i `css/`), sense compilació, i hi ha proves automàtiques (`tools/prova.js`).
+
 **Foguera del Dimoni i bassal de la Bruixa (21-12-2026):** imatges de l'autor (vegeu `docs/disseny.md`).
 - Les fogueres del Dimoni són ara un cercle de terra cremada amb esquerdes de lava i flames a la vora, i les àrees verdes de la Bruixa, un bassal de beuratge verinós que bull. Totes dues estan animades.
 - El dibuix coincideix amb la zona on fan mal. L'avís d'abans (el cercle discontinu) no canvia.

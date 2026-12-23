@@ -32,13 +32,16 @@ Aquestes regles són la base de la protecció de l'obra. No les saltis mai.
 
 ## 3. Regles tècniques del projecte
 
-- **Un sol fitxer de joc:** tot el joc és `index.html` (HTML + CSS + JavaScript en línia). No hi ha cap pas de compilació, ni npm, ni frameworks, ni dependències externes. **No n'afegeixis** sense que l'autor ho demani.
+- **Joc en fitxers, sense compilació** (decisió de l'autor, 22-12-2026; substitueix «un sol fitxer»): `index.html` (HTML), `css/joc.css` i `js/*.js`, carregats amb `<script src>` normals i en ordre. **Mai mòduls** (`type="module"`, `import`): no funcionen amb doble clic. No hi ha npm, ni frameworks, ni dependències externes. **No n'afegeixis** sense que l'autor ho demani.
+- **Com es comparteixen les coses entre fitxers:** cada fitxer és una funció tancada en mode estricte que rep l'objecte intern `L`. Dalt hi ha què agafa dels fitxers anteriors (`const {…}=L`) i baix què exporta (`Object.assign(L,{…})`), què agafa dels posteriors (`L.link`) i la còpia de les variables que canvien (`L.sync`). Si fas servir en un fitxer una cosa d'un altre, afegeix-la als dos llocs. **Les variables compartides que canvien** (`G`, `state`, `save`, `isTouch`, `selChar`, `W`, `H`, `DPR`, `ZOOM`, `RS`, `wantDash`, `wantUlt`, `tancMsg`, `lbUsed`, `resetArmed`) s'assignen **sempre** amb `set({nom:valor})`, mai directament; canviar-ne una propietat (`G.t=…`) és normal. `main.js` esborra `L` de `window` al final: només ha de quedar visible `__lb`.
+- **Versions:** les etiquetes `<script>` i `<link>` porten `?v=<versió>`. **En cada publicació cal canviar-lo a totes**, perquè el navegador no barregi fitxers vells i nous.
+- **Política de seguretat (CSP):** a la capçalera d'`index.html`. Només deixa carregar fitxers propis i connectar amb Supabase. No hi pot haver codi JavaScript dins l'HTML (ni `<script>` en línia ni `onclick="…"`).
 - **Ha de funcionar sense servidor ni connexió**, obrint `index.html` amb doble clic (`file://`) en Chrome, Firefox, Safari o Edge, i també a GitHub Pages.
 - **Comptes i classificacions en línia** (decisió de l'autor, 19 i 20-12-2026; vegeu `docs/disseny.md`): l'**única** connexió a internet permesa és la del projecte Supabase de Lletrabonk (`https://nkuduphpineuswqfvvfw.supabase.co`), amb `fetch` directe a la seva API i **sense cap biblioteca externa**. És opcional: sense connexió, el joc funciona igual i només desapareix la part en línia. Al codi hi va només la clau pública (`sb_publishable_…`); **la clau secreta i la contrasenya de la base de dades no han d'aparèixer mai** al joc, al repositori ni a la conversa. Els jugadors no escriuen mai directament a les taules: tot passa per les funcions de `servidor/esquema.sql` (`SECURITY DEFINER`, `search_path` buit i noms complets `public.…`, `auth.…`). Cada canvi a l'esquema s'ha de provar amb `curl` cridant cada funció almenys una vegada. I s'ha de copiar també al repositori privat de còpies (`Filojoan/lletrabonk-copies`, `restauracio/lletrabonk-esquema.sql`), que el fa servir per restaurar. La sessió es desa fora de `save` (que s'exporta en el codi de desament).
 - **Tipografia: Atkinson Hyperlegible Next** (decisió de l'autor, 17-12-2026, per a les persones amb dislèxia; substitueix la decisió anterior de fer servir només les del sistema). El fitxer oficial, sense modificar, és a `assets/fonts/AtkinsonHyperlegibleNext.ttf`, amb `assets/fonts/OFL.txt` (SIL Open Font License 1.1: la llicència ha d'acompanyar sempre el fitxer; no el retallis ni el modifiquis). Al codi: constant `FONT` i variables CSS `--txt` i `--hand`. Mai no la carreguis d'internet. Espai entre lletres: `LSP(mida)` i `setLS(ctx,…)`. Les paraules dels enemics fan com a mínim 16 px. Opció «Lletra més espaiada» (`save.spaced`, classe `body.spaced`): `LSP` passa de 0,06 a 0,12 de la mida i les paraules dels enemics, a 18 px com a mínim; en canviar-la, cal buidar `spriteCache` (`applySpaced`).
 - **Imatges:** es carreguen per ruta relativa des de `assets/`. Si una imatge no carrega, el joc ha de continuar funcionant (l'autor sense sprite es dibuixa com un cercle amb inicials; sense `assets/terra/` torna el quadern de línies; sense `assets/ui/`, les vores dibuixades amb codi). Terres: `floorPattern(era)` i `drawPaper(…,era,vel)`; marcs: `nineSlice(g,clau,color,x,y,w,h,mida)` i `tinted(clau,color)`.
 - **Idioma:** tots els textos del joc, del codi (comentaris) i de la documentació són en **català normatiu**. La norma de referència és la de l'**Institut d'Estudis Catalans** (ortografia, gramàtica i DIEC2); l'AVL no s'hi té en compte (decisió de l'autor, 17-12-2026). Revisa ortografia i concordances (és un joc sobre la llengua: un error al joc és especialment greu). Quan citis literalment l'autor a `docs/disseny.md`, respecta la seva forma (és balear: «tenguis», «derrotam»… no ho «corregeixis»).
-- **Avís de copyright:** la capçalera de `index.html` i la pantalla de Crèdits porten «© 2026 Joan González Sastre» i la llicència. No les treguis.
+- **Avís de copyright:** la capçalera d'`index.html`, la de cada fitxer de `js/` i `css/` i la pantalla de Crèdits porten «© 2026 Joan González Sastre» i la llicència. No les treguis.
 - **Desament:** `localStorage` amb la clau `lletrabonk_v2` (si no existeix, es migra de `lletrabonk_v1`). Tota lectura passa per `sanitize()`. Si afegeixes camps al desament, afegeix-los a `defaultSave()` i a `sanitize()` perquè els desaments antics continuïn carregant. **No canviïs la clau** sense un pla de migració.
 - **Ganxo de proves:** `window.__lb` (un `Proxy`: qualsevol accés fa que les partides deixin de comptar per a la classificació) exposa l'estat i funcions útils per depurar des de la consola (`__lb.start('fabra')`, `__lb.G`, `__lb.spawnEnemy(...)`, `__lb.makeBoss(...)`, `__lb.PERF`…). És inofensiu; mantén-lo actualitzat si canvies noms.
 
@@ -47,13 +50,28 @@ Aquestes regles són la base de la protecció de l'obra. No les saltis mai.
 ## 4. Estructura del repositori
 
 ```
-index.html              El joc sencer
+index.html              Pantalles (HTML), política de seguretat i ordre de càrrega dels fitxers
+css/joc.css             Estils
+js/nucli.js             Objecte intern `L`, `set` i utilitats
+js/dades.js             Paraules, caps, prejudicis, èpoques, autors, toms, objectes i Biblioteca (el fitxer que pot editar l'autor)
+js/desament.js          Progrés al navegador
+js/art.js               Imatges, llenç i dibuixos en memòria
+js/so.js                Sons sintetitzats
+js/armes.js             Les 12 armes i els topalls
+js/cops.js              Cops mestres: `COPS`, `tryUlt`, `updateUlt`
+js/caps.js              Caps i prejudicis: aparició, càrrega dels sprites i patrons
+js/partida.js           Estat `G` i regles
+js/dibuix.js            Tot el que es dibuixa al llenç
+js/pantalles.js         Cartes, decisions, pausa, final i menús
+js/linia.js             Comptes i classificacions
+js/main.js              Teclat, ratolí, dit, bucle, arrencada i `__lb`
 README.md               Presentació pública (català)
 CHANGELOG.md            Registre de canvis per versió
 LICENSE.md              PolyForm Noncommercial 1.0.0 amb l'avís obligatori a nom de l'autor
 CLAUDE.md               Aquest document
 docs/disseny.md         Registre de decisions de disseny de l'autor (amb dates i cites literals)
 docs/paraules.md        Llista de paraules del joc (generada; no l'editis a mà)
+docs/mostra-decoracio.png Làmina numerada de la decoració dels terres (perquè l'autor triï)
 docs/prompts-sprites.md Guia de prompts de Nano Banana 3 per als retrats i sprites dels autors
 docs/llista-sprites.md  Inventari d'atacs, portal i objectes que l'autor vol redibuixar en pixel art
 docs/prompts-armes.md   Prompts de Nano Banana 3 per als sprites de les 12 armes (disseny de l'autor)
@@ -61,18 +79,19 @@ docs/prompts-mapa.md    Prompts de Nano Banana 3 per al portal, el cofre, les ll
 assets/README.md        Registre d'autoria i procés de cada imatge
 assets/originals/       Imatges tal com surten de Nano Banana 3
 assets/retrats/<id>.webp   Retrats 384×384 per a les cartes de selecció i la pantalla final
-assets/sprites/<id>.png    Fulls de 8 fotogrames per al camp de joc
+assets/sprites/<id>.webp    Fulls de 8 fotogrames per al camp de joc
 assets/fonts/            Tipografia Atkinson Hyperlegible Next i la seva llicència (OFL.txt)
-assets/terra/<època>.png  Terres de cada època (rajoles CC0 de Kenney, tria de l'autor), carregats a `TERRA`
+assets/terra/<època>.png  Terres de cada època (rajoles CC0 de Kenney, tria de l'autor), carregats a `TERRA`; `decoracio.png`: peces disperses (una fila de 32 px per època, sis caselles de 16 px), dibuixades per `drawDeco`
 assets/ui/               Marcs de 9 trossos (`marc-*.png`) i efectes (`fx-*.png`) CC0 de Kenney, carregats a `UI`
 assets/llicencies/       Llicència de cada paquet de tercers
 tools/terres.json        Rajoles de cada terra (per a `python tools/sprites.py terres`)
 tools/ui.json            Marcs i efectes (per a `python tools/sprites.py ui`)
-assets/caps/<clau>.png     Sprites dels caps (8 fotogrames), carregats a `BOSS_SPRITES`/`BART`; mida al joc a `BOSS_LOOK`
-assets/armes/<clau>.png    Sprites de les 12 armes, carregats a `WEAPON_ART`/`WART` i dibuixats amb `wdraw`
-assets/mapa/<clau>.png     Cofre, tret enemic (`foc`, 2 fotogrames), lletres d'experiència (`lletres`, 3 fitxes), portal (`portal`, arc buit, i `remoli`, disc que gira darrere; `PORTAL_GEO`), àrees dels caps (`foguera` i `bassal`, 4 fotogrames; `HAZ_GEO`: el terra coincideix amb el cercle `h.r` on fan mal) i objectes (`obj-<clau>`; mides a `OBJ_W`, rètols de 3 trossos a `OBJ_SIGN`; `drawObjArt`), carregats a `MART` (`martOk`)
-assets/titol/titol.png     Títol del joc (proposta 3), al menú i a la benvinguda (`h1.logo`; si no carrega, classe `noimg` i torna el text)
+assets/caps/<clau>.webp     Sprites dels caps (8 fotogrames), amb les mides a `BOSS_SPRITES`; es carreguen per capítols a `BART` (`loadBosses`, `loadBossArt`); mida al joc a `BOSS_LOOK`
+assets/armes/<clau>.webp    Sprites de les 12 armes, carregats a `WEAPON_ART`/`WART` i dibuixats amb `wdraw`
+assets/mapa/<clau>.webp     Cofre, tret enemic (`foc`, 2 fotogrames), lletres d'experiència (`lletres`, 3 fitxes), portal (`portal`, arc buit, i `remoli`, disc que gira darrere; `PORTAL_GEO`), àrees dels caps (`foguera` i `bassal`, 4 fotogrames; `HAZ_GEO`: el terra coincideix amb el cercle `h.r` on fan mal) i objectes (`obj-<clau>`; mides a `OBJ_W`, rètols de 3 trossos a `OBJ_SIGN`; `drawObjArt`), carregats a `MART` (`martOk`)
+assets/titol/titol.webp     Títol del joc (proposta 3), al menú i a la benvinguda (`h1.logo`; si no carrega, classe `noimg` i torna el text)
 tools/sprites.py        Processa fulls de fotogrames, retrats i sprites d'arma (Python: pillow, numpy, scipy)
+tools/prova.js          Proves automàtiques (Node, sense instal·lar res); vegeu la secció 8
 tools/paraules.js       Regenera docs/paraules.md i comprova la llista (Node)
 servidor/esquema.sql    Taules, seguretat i funcions de Supabase (comptes i classificacions)
 servidor/cron.sql       Tasca diària de neteja de partides abandonades
@@ -167,7 +186,7 @@ Patrons decidits per Claude, pendents de revisió de l'autor; la flauta del Foll
 
 ### 5.8 Enemics: categories d'error (idea de l'autor sobre l'inventari; comportaments decidits per Claude)
 
-115 paraules en 10 categories, cadascuna amb un comportament propi. La llista completa és a `docs/paraules.md`. **L'autor, com a filòleg, ha de validar les paraules.**
+113 paraules en 10 categories, cadascuna amb un comportament propi. La llista completa és a `docs/paraules.md`. **L'autor, com a filòleg, ha de validar les paraules.**
 
 | Clau | Categoria | Comportament | Apareix a partir de |
 |---|---|---|---|
@@ -187,7 +206,7 @@ Els temps d'aparició s'acceleren als capítols alts (×(1 + 0,35·(capítol−1
 
 ### 5.9 Autors jugables
 
-| Autor | Clau | Arma inicial | Passiva | Ultimate | Vida | Cost (tinta) |
+| Autor | Clau | Arma inicial | Passiva | Cop mestre | Vida | Cost (tinta) |
 |---|---|---|---|---|---|---|
 | Pompeu Fabra | `fabra` | Diccionari normatiu (`dicc`) | +10% de dany | Normes ortogràfiques | 100 | 0 |
 | Ramon Llull | `llull` | Roda de l'Ars Magna (`roda`) | +15% d'àrea | Art General | 100 | 150 |
@@ -199,7 +218,7 @@ Els temps d'aparició s'acceleren als capítols alts (×(1 + 0,35·(capítol−1
 | Maria Antònia Salvà | `salva` | Rima consonant (`rima`) | +15% de durada, +10% d'experiència | Espigues en flor | 100 | 1800 |
 | Víctor Català | `catala` | Apòstrof boomerang (`apos`) | +8% de crític | Solitud | 100 | 2300 |
 
-Totes les ultimates fan el mateix efecte (una ona que elimina els enemics normals de la pantalla i treu un 12% de vida als caps); només canvia el nom.
+**Cops mestres** (nom triat per l'autor el 23-12-2026; no diguis mai «ultimate» ni «ulti» al joc ni a la documentació, tret de les cites i dels noms interns `ult`, `ultFx`…, que es mantenen pels desaments). Cada autor en té un de propi (`COPS`, a `js/cops.js`; descripció al camp `ultd` de `CHARS`), segons la taula aprovada per l'autor; xifres de Claude a `docs/disseny.md`. Tots treuen un 12% de vida als caps una sola vegada. `G.ultFx` és el cop en marxa; el dibuix és a `drawCop`.
 
 ### 5.10 Armes (12)
 
@@ -245,11 +264,12 @@ Topalls efectius al codi: cadència ×4, àrea ×3, durada ×3, velocitat ×2,5.
 
 ### 5.12 Biblioteca (millores permanents, sense límit)
 
-Vida (+10), Dany (+5%), Velocitat (+3%), Imant (+8%), Experiència (+5%), Regeneració (+0,2/s), Inspiració (+6% d'ultimate), Escola de llengua (+3 de vitalitat inicial), Mecenatge (+8% de tinta) i Esborrany (+1 canvi d'opcions). Cost: `base · creixement^nivell`.
+Vida (+10), Dany (+5%), Velocitat (+3%), Imant (+8%), Experiència (+5%), Regeneració (+0,2/s), Inspiració (+6% de càrrega del cop mestre), Escola de llengua (+3 de vitalitat inicial), Mecenatge (+8% de tinta) i Esborrany (+1 canvi d'opcions). Cost: `base · creixement^nivell`.
 
 ### 5.13 Altres mecàniques
 
-- **Paraula objectiu:** a dalt de la pantalla hi ha una paraula (FABRA, CANIGÓ…). Un 30% de les lletres que cauen són la següent que falta (en groc). Completar-la cura un 25%, dona +20 d'ultimate, +2 de vitalitat i experiència.
+- **Paraula objectiu:** a dalt de la pantalla hi ha una paraula (FABRA, CANIGÓ…). Un 30% de les lletres que cauen són la següent que falta (en groc). Completar-la cura un 25%, dona +20 de cop mestre, +2 de vitalitat i experiència.
+- **Errors corregits** (`G.kills`, `corregeix`): un per cada paraula de `CORR` corregida, inclosos el rètol i la publicitat. No compten les lletres soltes (`mini`), els caps ni els prejudicis («de la manera més objectiva», 23-12-2026).
 - **Esquivar:** 2,2 s de recàrrega, invulnerable 0,25 s.
 - **Experiència per nivell:** `5 + 4·n + 0,55·n²`.
 - **Tinta de la partida:** per enemic, per segon, per cap (25 o 80), per paraula i per nivell, tot multiplicat pel capítol, el temps afegit i la vitalitat, més la tinta directa (Publicitat, cartes de recompensa).
@@ -263,9 +283,9 @@ Vida (+10), Dany (+5%), Velocitat (+3%), Imant (+8%), Experiència (+5%), Regene
 
 ---
 
-## 6. Arquitectura de `index.html`
+## 6. Arquitectura del codi
 
-El JavaScript és un sol bloc `<script>` al final del `<body>`, embolcallat en `{ }`. Seccions (comentaris `// =====`):
+Seccions (comentaris `// =====`) i fitxer on són: UTILITATS a `nucli`; DADES, tenda i toms a `dades`; ART i LLENÇ a `art`; ARMES a `armes`; COPS MESTRES a `cops`; DESAMENT a `desament`; SO a `so`; PARTIDA a `partida` i `caps`; CARTES, DECISIONS, PAUSA I FINAL i PANTALLES a `pantalles`; DIBUIX a `dibuix`; EN LÍNIA a `linia`; ESDEVENIMENTS i BUCLE a `main`.
 
 | Secció | Contingut |
 |---|---|
@@ -277,7 +297,7 @@ El JavaScript és un sol bloc `<script>` al final del `<body>`, embolcallat en `
 | DESAMENT | `defaultSave`, `sanitize`, `loadSave`, `persist` |
 | LLENÇ | mida i zoom, memòria cau de sprites (`getSprite`, `cardSprite`, `enemySprite`, `gemSprite`) |
 | SO | sons sintetitzats amb WebAudio (`SFX`, `sfx(nom)`); no hi ha fitxers d'àudio |
-| PARTIDA | estat `G`, escalats, `PERF`, `newRun`, graella espacial, enemics, caps, projectils, objectes, Follet, portal, ultimate, efectes, `update(dt)` |
+| PARTIDA | estat `G`, escalats, `PERF`, `newRun`, graella espacial, enemics, caps, projectils, objectes, Follet, portal, efectes, `update(dt)` |
 | CARTES | `genChoices`, `genDict`, `FILLERS`, `renderLevel`, `choose` |
 | DECISIONS | `openChoice` / `resolveChoice` (tractes dolents i portal) |
 | PAUSA I FINAL | `pauseGame`, `gameOver` (càlcul de tinta) |
@@ -300,7 +320,7 @@ El JavaScript és un sol bloc `<script>` al final del `<body>`, embolcallat en `
 ## 7. Com fer els canvis habituals
 
 ### Afegir o corregir paraules
-1. Edita `ETYPES[clau].words` a `index.html` (`'error':'forma correcta'`). Les claus han de ser úniques i cap forma correcta ha d'aparèixer també com a error.
+1. Edita `ETYPES[clau].words` a `js/dades.js` (`'error':'forma correcta'`). Les claus han de ser úniques i cap forma correcta ha d'aparèixer també com a error.
 2. Executa `node tools/paraules.js`: regenera `docs/paraules.md` i avisa si hi ha repeticions.
 3. El glossari i el comptador (`GLOSS_TOTAL`) s'actualitzen sols.
 
@@ -316,7 +336,7 @@ Format dels fulls: 8 fotogrames en una fila (0–3 caminar, 4–5 repòs, 6 cop 
 Entrada a `WEAPONS` amb `name`, `ab` (abreviatura de 3 caràcters per al HUD), `color`, `desc`, `st(L)`, `info(s)` i `update(w,dt)`. Si fa servir un projectil nou, cal dibuixar-lo a `render` i, si s'ha de moure diferent, tractar-lo a `updateProjs`. Respecta el límit de nivell 10.
 
 ### Afegir un tipus d'enemic
-Entrada a `ETYPES` amb `name`, `color`, `beh`, `unlock`, `w`, estadístiques i `words`. Si el comportament és nou: afegeix-lo a `BEH_INFO` i programa'l a `updateEnemies` (branca `beh===...`).
+Entrada a `ETYPES` amb `name`, `ic` (signe de la categoria, un caràcter), `color`, `beh`, `unlock`, `w`, estadístiques i `words`. Si el comportament és nou: afegeix-lo a `BEH_INFO` i programa'l a `updateEnemies` (branca `beh===...`).
 
 ### Afegir un cap
 Entrada a `BOSSK`, posició a `FOLK`, `case` a `bossAI` (retorna `true` si controla el seu propi moviment) i, si té avisos visuals, dibuixa'ls a «avisos dels caps» dins `render`.
@@ -330,13 +350,13 @@ Entrada a `OBJS` (`good: true` verd, `false` morat, `null` neutre), dibuix a `dr
 
 ## 8. Com provar
 
-1. Comprova la sintaxi: extreu l'últim `<script>` d'`index.html` a un fitxer i executa `node --check`.
+1. Executa `node tools/prova.js` (menys d'un minut; `partides` i `regles` en fan només una part): juga partides simulades amb els nou autors i comprova els errors ja corregits, el desament, les trampes, la xarxa i que no falti cap fitxer. **Ha de sortir «0 malament» abans de cada publicació.** Si corregeixes un error nou, afegeix-hi una prova. Per a canvis que no han de tocar les regles (dibuix, estructura), compara `node tools/prova.js empremta` abans i després: ha de sortir idèntic.
 2. Obre `index.html` al navegador amb la consola oberta: no hi ha d'haver cap error.
 3. Prova en mida d'ordinador i de mòbil (390 × 780 amb tàctil).
 4. Per accelerar proves des de la consola: `__lb.start('fabra')`, `__lb.G.ct=290` (salta al gran cap), `__lb.G.p.hp=__lb.G.p.maxHp=1e6` (invulnerable), `__lb.enterArena()` (sala del prejudici).
 5. Si pots, fes servir Playwright amb Chrome sense finestra per automatitzar-ho i fer captures.
 6. Per cada canvi de regles, comprova també: límits (armes 10, toms 10), Follet, portal, temps afegit, glossari i desament.
-7. **Part en línia.** Qualsevol accés a `window.__lb` fa que les partides deixin de comptar: per provar una partida «legítima», fes una còpia d'`index.html` al scratchpad que exposi l'objecte `LB` sense el `Proxy`. El servidor compara el temps de joc amb el temps real: les proves amb temps virtual (`--virtual-time-budget`) són rebutjades, i cal fer-les en temps real (Chromium amb `--remote-debugging-port`; el bucle del joc avança sol). Proves del servidor: comptes de prova `prova_claude_*`, que s'esborren en acabar (`esborra_compte`). Cada canvi a `servidor/esquema.sql` l'ha d'executar l'autor a l'editor SQL de Supabase; després, crida cada funció almenys una vegada.
+7. **Part en línia.** Qualsevol accés a `window.__lb` fa que les partides deixin de comptar: per provar una partida «legítima», fes una còpia del joc al scratchpad que exposi l'objecte `LB` (a `js/main.js`) sense el `Proxy`, o controla el joc només amb clics i tecles. El servidor compara el temps de joc amb el temps real: les proves amb temps virtual (`--virtual-time-budget`) són rebutjades, i cal fer-les en temps real (Chromium amb `--remote-debugging-port`; el bucle del joc avança sol). Proves del servidor: comptes de prova `prova_claude_*`, que s'esborren en acabar (`esborra_compte`). Cada canvi a `servidor/esquema.sql` l'ha d'executar l'autor a l'editor SQL de Supabase; després, crida cada funció almenys una vegada.
 
 ---
 
@@ -352,6 +372,8 @@ Entrada a `OBJS` (`good: true` verd, `false` morat, `null` neutre), dibuix a `dr
 
 ## 10. Pendent
 
+- **Revisió de l'autor** (vegeu `docs/disseny.md`, 23-12-2026): signes de les categories (se li ha explicat el significat) i equilibri dels nou cops mestres. La decoració dels terres està acceptada.
+- **Servidor:** l'autor va executar el nou `servidor/esquema.sql` a Supabase el 23-12-2026; provat amb comptes de prova (desempat, fites, classificacions i accessos anònims rebutjats), i `restauracio/lletrabonk-esquema.sql` del repositori de còpies ja és igual.
 - **Prejudicis lingüístics:** l'autor ha de donar la llista (noms) i el text de l'explicació de cadascun (`PREJUDICIS`). Quan la doni, Claude proposarà una mecànica de combat per a cada prejudici.
 - **Revisió de l'autor** de les decisions visuals de Claude del 17-12-2026 (vespre): vel sobre el terra, marcs de cada tipus de paraula, efectes, colors dels prejudicis, fons del menú i lema «Salva la llengua. Defensa-la.» (vegeu `docs/disseny.md`). Els terres de les Homilies (B) i de la Renaixença (C) s'assemblen molt.
 
@@ -360,8 +382,8 @@ Entrada a `OBJS` (`good: true` verd, `false` morat, `null` neutre), dibuix a `dr
 - **Atacs de fase dels caps** (idea de l'autor, 21-12-2026): fets el Follet, la Bruixa i el Dimoni, amb els sprites de la foguera i del bassal; falten el gegant, la mòpia i el cíclop.
 - **Enciclopèdia de criatures** (idea de l'autor, 18-12-2026; concretada el 20-12-2026): un inventari de criatures amb els retrats dels caps, que el jugador **desbloqueja a mesura que avança** i que **apareix a la fitxa del seu compte**. Els retrats del Follet, la bruixa, el dimoni, la mòpia, el cíclop i el gegant (`assets/originals/<clau>-retrat.png`) es reserven per a aquesta enciclopèdia. No la programis fins que l'autor escrigui les definicions i explicacions de cada criatura (no n'inventis cap).
 - **Sprites dels atacs, del portal i dels objectes del mapa** (idea de l'autor, 17-12-2026; inventari a `docs/llista-sprites.md`). Les armes ja tenen el disseny de l'autor i els prompts a `docs/prompts-armes.md`; ja hi són totes dotze. La Flama del Canigó ja és la versió 2 (18-12-2026). Fets: el cofre, el tret enemic i les lletres d'experiència (20-12-2026; fitxes de 20 px i 26 px les grosses; `gemSprite`), el portal i els 13 objectes del mapa (21-12-2026), i el títol (proposta 3, triada per l'autor «de moment», 21-12-2026; prompts a `docs/prompts-mapa.md`) (`python tools/sprites.py arma <imatge> <clau> <amplada del fitxer> [--graella CxF] [--sense-retall] [--separa-esquerra <amplada>] [--carpeta mapa|titol] [--retall-propi]`).
-- **Revisió filològica de les 115 paraules** (`docs/paraules.md`). Casos que l'autor ha de mirar especialment: «dona igual», «en quant a», les hipercorreccions «egoïsme» i «traduïr», les adaptacions «mossarel·la» i «tiramisú», i «café», «francés», «anglés» i «pagés», que l'IEC considera acceptables amb accent agut (vegeu `docs/disseny.md`, 17-12-2026).
+- **Revisió filològica de les 113 paraules** (`docs/paraules.md`). Casos que l'autor ha de mirar especialment: «dona igual», «en quant a», les hipercorreccions «egoïsme» i «traduïr», l'adaptació «tiramisú», i «café», «francés», «anglés» i «pagés», que l'IEC considera acceptables amb accent agut (vegeu `docs/disseny.md`, 17-12-2026).
 - **Equilibri** després que l'autor jugui amb els límits nous.
-- **Comptes i classificacions** (20-12-2026): l'autor ha triat la classificació «Aquesta setmana» (no la del mes) i les còpies amb GitHub Actions al repositori privat `Filojoan/lletrabonk-copies` (fetes i assajades el 20-12-2026; vegeu `servidor/README.md`); queden pendents el desempat (ara, menys temps de joc), noms amb accents o no, la revisió de la política de privadesa (`#sPrivadesa`).
+- **Comptes i classificacions** (20-12-2026): l'autor ha triat la classificació «Aquesta setmana» (no la del mes) i les còpies amb GitHub Actions al repositori privat `Filojoan/lletrabonk-copies` (fetes i assajades el 20-12-2026; vegeu `servidor/README.md`); desempat de «Capítol més alt» decidit el 22-12-2026 (arribar-hi abans); queden pendents els noms amb accents o no, la revisió de la política de privadesa (`#sPrivadesa`).
 - **Fase 2: progrés al núvol** (pla aprovat per l'autor el 21-12-2026; **no s'implementa fins que ho digui**, ara toca provar mecàniques amb jugadors). Gratuït, al mateix projecte Supabase: taula `progres`, funcions `llegeix_progres` i `desa_progres`, i `p_tinta` a `acaba_partida`. Decisions de l'autor, entre opcions proposades per Claude: comprovacions bàsiques al servidor contra les trampes, i, si hi ha dos dispositius, s'ajunta el millor de cada un. Pla complet: `/home/joan/.claude/plans/aquesta-fase-2-de-tidy-thompson.md` (fora del repositori).
 - Publicar la `0.2.0` a GitHub quan l'autor ho decideixi (etiqueta `v0.2.0`).

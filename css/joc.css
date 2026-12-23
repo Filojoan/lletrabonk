@@ -1,0 +1,164 @@
+/* Lletrabonk · estils. © 2026 Joan González Sastre · PolyForm Noncommercial 1.0.0 (vegeu LICENSE.md) */
+/* Tipografia: Atkinson Hyperlegible Next (Braille Institute i col·laboradors), SIL Open Font License 1.1: vegeu assets/fonts/OFL.txt */
+@font-face{font-family:"Atkinson Hyperlegible Next";src:url("../assets/fonts/AtkinsonHyperlegibleNext.ttf") format("truetype");font-weight:200 800;font-style:normal;font-display:swap}
+:root{color-scheme:light;--paper:#fdfdf7;--ink:#1a1d2e;--pen:#1f3fbf;--red:#d8312b;--hi:#ffe14d;--line:rgba(31,63,191,.16);--mute:#55607d;--good:#1d7a46;--bad:#5b2a6e;--txt:"Atkinson Hyperlegible Next",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--hand:var(--txt)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);color:var(--ink);font:16px/1.5 var(--txt);letter-spacing:.03em;word-spacing:.12em;-webkit-user-select:none;user-select:none;touch-action:none}
+canvas{display:block;position:fixed;inset:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.screen{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.screen.on{display:flex}
+.dim{background:rgba(26,29,46,.55)}
+.panel{background:var(--paper);background-image:repeating-linear-gradient(transparent 0 31px,rgba(31,63,191,.09) 31px 32px);border:2px solid var(--ink);border-radius:14px;box-shadow:6px 6px 0 var(--ink);padding:22px 24px 22px 76px;max-width:1000px;width:100%;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;touch-action:pan-y;position:relative}
+.panel::before{content:"";position:absolute;left:54px;top:0;bottom:0;width:2px;background:rgba(216,49,43,.35);pointer-events:none}
+.panel>*{position:relative}
+h1{font:800 clamp(38px,5.6vw,72px)/1.05 var(--hand);letter-spacing:.01em;white-space:nowrap;margin:0;color:var(--pen)}
+h1 span{color:var(--red);text-decoration:underline wavy var(--red);text-decoration-thickness:2px;text-underline-offset:10px}
+h1 sup{font-size:.45em;color:var(--ink);text-decoration:none}
+h1.logo{display:flex;align-items:flex-start;gap:4px}
+h1.logo img{display:block;width:min(100%,340px);height:auto;min-width:0;flex:0 1 auto}
+h1.logo .lt{display:none;color:var(--pen);text-decoration:none}
+h1.logo.noimg img{display:none}h1.logo.noimg .lt{display:inline}
+h1.logo.noimg{display:block}
+h2{font:800 30px/1.15 var(--hand);margin:0 0 12px;color:var(--pen)}
+h3{margin:4px 0;font-size:18px}
+p{margin:0 0 10px}
+.lead{font-size:17px;max-width:48ch;margin:12px 0 18px}
+.small{font-size:14px;color:var(--mute)}
+button{font:inherit}
+.btn{font-weight:700;font-size:16px;min-height:44px;padding:9px 18px;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:10px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn:focus-visible,.card:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
+.btn.go{background:var(--pen);color:#fff}
+.btn.ok{background:var(--good);color:#fff}
+.btn.warn{background:var(--red);color:#fff}
+.btn.evil{background:var(--bad);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:3px 3px 0 var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+.col{display:flex;flex-direction:column;gap:10px}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px}
+@media(max-width:720px){.two{grid-template-columns:minmax(0,1fr)}.panel{padding:18px 16px 18px 30px}.panel::before{left:14px}}
+.stat{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.stat b{font-variant-numeric:tabular-nums;text-align:right}
+.ink{background:linear-gradient(transparent 55%,var(--hi) 55%);font-weight:800}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.card{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:14px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);text-align:left;color:inherit;display:flex;flex-direction:column;gap:6px;transition:transform .1s}
+.card:hover{transform:translateY(-3px)}
+.card.sel{box-shadow:0 0 0 3px var(--pen),5px 5px 0 var(--ink)}
+.card.locked{background:#f3f3ee}
+.tag{font-size:12px;font-weight:800;letter-spacing:.02em}
+.por{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:2px solid var(--ink);background:#f3ebdd;display:block}
+.card.locked .por{filter:grayscale(1) opacity(.7)}
+#overPic{width:96px;height:96px;border-radius:12px;border:2px solid var(--ink);object-fit:cover;background:#f3ebdd;float:right;margin:0 0 8px 12px}
+.pic{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:800 22px var(--hand);border:2px solid var(--ink)}
+.key{display:inline-block;border:1.5px solid currentColor;border-radius:5px;padding:0 6px;font-size:12px;font-weight:800;opacity:.75}
+.ico{display:inline-flex;width:40px;height:40px;flex:none;border-radius:9px;align-items:center;justify-content:center;font:800 12px var(--txt);color:#fff;border:2px solid var(--ink)}
+.shop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.gloss{columns:2;column-gap:28px}
+@media(max-width:620px){.gloss{columns:1}}
+.gloss div{break-inside:avoid;padding:3px 0}
+.gloss s{color:var(--red)}
+a{color:var(--pen)}
+.gloss .ok{color:var(--good);font-weight:800}
+textarea{width:100%;min-height:96px;font:13px/1.4 ui-monospace,monospace;letter-spacing:0;word-spacing:0;border:2px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);padding:8px;user-select:text;-webkit-user-select:text}
+.chip{display:inline-flex;gap:6px;align-items:center;border:1.5px solid var(--ink);border-radius:99px;padding:2px 10px;font-size:14px;background:#fff}
+.chip.g{border-color:var(--good);color:var(--good)}
+.chip.b{border-color:var(--bad);color:var(--bad)}
+#hudBtns{position:fixed;right:12px;top:16px;z-index:5;display:none}
+#touch{position:fixed;right:18px;bottom:26px;z-index:5;display:none;gap:14px;flex-direction:column;align-items:flex-end}
+.tg.on{background:var(--hi)}
+#fList{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.round{width:76px;height:76px;border-radius:50%;padding:0;font-size:13px}
+#bUlt{background:var(--hi);line-height:1.15;white-space:normal}
+body.framed .panel{border:12px solid transparent;border-image:url("../assets/ui/marc-llibre.png") 16 / 12px stretch;image-rendering:pixelated;border-radius:0}
+body.framed .panel>*{image-rendering:auto}
+body.spaced{letter-spacing:.1em;word-spacing:.35em;line-height:1.7}
+body.spaced textarea{letter-spacing:0;word-spacing:0}
+/* Pàgina inicial: llibre obert (proposta de Claude aprovada per l'autor, 17-12-2026) */
+.book{max-width:1080px}
+.book2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.pgL{padding:4px 28px 4px 0;border-right:2px solid rgba(26,29,46,.22);box-shadow:inset -16px 0 18px -16px rgba(26,29,46,.4)}
+.pgR{padding:4px 0 4px 28px;box-shadow:inset 16px 0 18px -16px rgba(26,29,46,.4);display:flex;flex-direction:column;gap:10px}
+.motto{font:800 22px/1.3 var(--txt);color:var(--red);margin:12px 0 4px}
+.btn.big{font-size:22px;min-height:58px;width:100%;max-width:420px}
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;max-width:420px;margin-top:14px}
+.mgrid .btn{padding:9px 10px}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.hero .por,.hero .pic{width:min(210px,62%);height:auto;aspect-ratio:1;border-radius:12px;font-size:56px}
+.hero h3{font-size:22px;margin:4px 0 0}
+.kstats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.kstats div{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:6px 10px;display:flex;flex-direction:column}
+.kstats span{font-size:13px;color:var(--mute)}
+.kstats b{font-size:18px;font-variant-numeric:tabular-nums}
+@media(max-width:720px){.book2{grid-template-columns:minmax(0,1fr)}
+  .pgR{order:-1;box-shadow:none;padding:0 0 12px;margin-bottom:12px;border-bottom:2px solid rgba(26,29,46,.22)}
+  .pgL{border:0;box-shadow:none;padding:0}
+  .hero{flex-direction:row;text-align:left;gap:12px}.hero .por,.hero .pic{width:64px;font-size:22px}
+  .hero h3{font-size:18px}.hero .btn{min-height:36px;padding:4px 12px;font-size:14px;margin-top:4px!important}
+  .kstats{gap:6px}.kstats div{padding:4px 8px;flex-direction:row;justify-content:space-between;align-items:baseline;gap:6px}.kstats span{font-size:12px}.kstats b{font-size:14px;white-space:nowrap}
+  .motto{font-size:19px}.pgR .hide-m{display:none}.show-m{display:block!important}}
+.show-m{display:none}
+/* Benvinguda: convidat o compte (idea de l'autor, 20-12-2026; disposició decidida per Claude) */
+.wel{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-areas:"t f" "g f";grid-template-rows:auto 1fr}
+.wT,.wG{padding:4px 28px 4px 0;border-right:2px solid rgba(26,29,46,.22);box-shadow:inset -16px 0 18px -16px rgba(26,29,46,.4)}
+.wT{grid-area:t}.wG{grid-area:g;padding-top:14px}
+.wF{grid-area:f;padding:4px 0 4px 28px;box-shadow:inset 16px 0 18px -16px rgba(26,29,46,.4)}
+.wcard{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:14px 16px;box-shadow:3px 3px 0 var(--ink)}
+.wcard h3{font-size:20px;margin:0 0 6px;color:var(--pen)}
+.wcard .btn.big{font-size:19px;min-height:52px}
+@media(max-width:720px){.wel{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "f" "g";grid-template-rows:auto}
+  .wT,.wG,.wF{border:0;box-shadow:none;padding:0}.wF{margin:14px 0}.wG{padding:0}}
+/* Classificació al menú (idea de l'autor, 20-12-2026; disseny decidit per Claude) */
+.mwrap{display:flex;gap:18px;align-items:stretch;justify-content:center;width:100%;max-width:1420px}
+.mwrap>.book{flex:1 1 auto;width:auto}
+.panel.rk{flex:0 0 300px;padding:0}
+.panel.rk::before{display:none}
+.panel.rk>.rkIn{position:absolute;inset:0;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.rkh{display:flex;flex-direction:column;gap:0}
+.rkh h3{font:800 22px/1.2 var(--hand);color:var(--pen);margin:0}
+.rk .tabs,.rkM .tabs{margin:0;gap:6px;flex-wrap:nowrap}.rk .tabs .btn,.rkM .tabs .btn{min-height:34px;padding:3px 10px;font-size:14px}
+.rklist{list-style:none;margin:0;padding:0;font-variant-numeric:tabular-nums}
+.rk .rklist{flex:1 1 0;min-height:0;overflow:auto}
+.rklist li,.rkhd{display:grid;grid-template-columns:30px 24px minmax(0,1fr) auto;gap:6px;align-items:center;padding:1px 4px;font-size:15px;line-height:22px;border-bottom:1px dashed var(--line)}
+.rkhd{font-size:12px;color:var(--mute);font-weight:700;border-bottom:2px solid var(--line)}
+.rkn{text-align:right;font-weight:800;color:var(--mute)}
+.rklist li.p1 .rkn{color:#8a6200}.rklist li.p2 .rkn{color:#5a6675}.rklist li.p3 .rkn{color:#a0522d}
+.rklist li.p1 .rkn::before,.rklist li.p2 .rkn::before,.rklist li.p3 .rkn::before{content:"★ ";font-size:11px}
+.rknom{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.rkc{font-weight:800;color:var(--pen);text-align:right}
+.rkav{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink);object-fit:cover;background:#f3ebdd;display:inline-flex;align-items:center;justify-content:center;font:800 9px var(--txt);color:#fff;overflow:hidden}
+.rklist li.me{background:rgba(31,63,191,.12)}
+.rkft{display:flex;flex-direction:column;gap:6px}
+.rkft p{margin:0}.rkft .btn{min-height:36px;padding:4px 10px;font-size:14px;width:100%}
+.rkM{display:none;margin-top:18px;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:12px 14px;box-shadow:3px 3px 0 var(--ink);max-width:420px}
+.rkM>.rkIn{display:flex;flex-direction:column;gap:8px}
+@media(max-width:1180px){.panel.rk{display:none}.rkM{display:block}}
+.plist{display:flex;flex-direction:column;gap:10px}
+/* Comptes i classificació (en línia) */
+.field{display:flex;flex-direction:column;gap:4px;margin:0 0 12px;font-weight:700}
+.field input{font:inherit;font-weight:400;font-size:17px;min-height:44px;padding:8px 10px;border:2px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);width:100%;max-width:360px;user-select:text;-webkit-user-select:text}
+.field input:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.notes{margin:12px 0 0;padding-left:20px}.notes li{margin:4px 0}
+.tabs{margin:0 0 12px}.tabs .btn{min-height:38px;padding:5px 12px;font-size:15px}.tabs .btn.sel{background:var(--ink);color:#fff}
+.lboard{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.lboard th,.lboard td{padding:6px 8px;border-bottom:1px dashed var(--line);text-align:left}
+.lboard th{font-size:13px;color:var(--mute);font-weight:700}
+.lboard .n{text-align:right}
+.lboard tr.me td{background:rgba(31,63,191,.12);font-weight:700}
+@media(max-width:620px){.lboard .hm{display:none}.lboard th,.lboard td{padding:5px 4px}}
+.plist>div{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:10px 12px}
+ul.help{margin:0 0 10px;padding-left:20px}
+ul.help li{margin:3px 0}
+.fx{padding:10px 12px;border:2px dashed var(--ink);border-radius:10px;background:#fff;margin:10px 0}
+.fx .g{color:var(--good);font-weight:800}
+.fx .b{color:var(--bad);font-weight:800}
+.vit{display:flex;align-items:center;gap:10px;font-weight:800}
+.vit i{flex:1;height:12px;border:2px solid var(--ink);border-radius:99px;background:linear-gradient(90deg,var(--bad),#c98a00 50%,var(--good));position:relative}
+.vit i b{position:absolute;top:-6px;width:4px;height:20px;background:var(--ink);border-radius:2px}
+/* Avís si falta algun fitxer: main.js el treu quan el joc arrenca; si no arrenca, surt al cap de 5 segons. */
+#falta{position:fixed;inset:0;z-index:99;margin:0;padding:15vh 8vw;font:20px/1.5 var(--txt);background:var(--paper);color:var(--ink);visibility:hidden;animation:falta 0s 5s forwards}
+@keyframes falta{to{visibility:visible}}
+/* Signe de cada categoria d'error (el mateix que porten els enemics a la cantonada) */
+.cat{display:inline-block;width:1.5em;height:1.5em;border-radius:99px;color:#fff;font-size:.8em;font-weight:800;line-height:1.45em;text-align:center;letter-spacing:0;vertical-align:.08em}

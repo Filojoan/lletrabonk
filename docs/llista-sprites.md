@@ -2,7 +2,7 @@
 
 Inventari dels atacs i dels elements del camp de joc que ara es dibuixen amb formes geomètriques des del codi i que l'autor vol substituir per sprites en el mateix estil *pixel art* dels personatges (decisió de l'autor, 17-12-2026; vegeu `docs/disseny.md`).
 
-Llista elaborada per Claude a partir del codi de `index.html` (versió 0.2.0-dev). Les mides són les que ocupa cada element **dins el joc** amb el zoom normal; convé dissenyar-los més grans (×4 o més) i reduir-los després, com s'ha fet amb els personatges. Les indicacions de fotogrames i de format són suggeriments de Claude, no decisions de l'autor.
+Llista elaborada per Claude a partir del codi del joc (versió 0.2.0-dev). Les mides són les que ocupa cada element **dins el joc** amb el zoom normal; convé dissenyar-los més grans (×4 o més) i reduir-los després, com s'ha fet amb els personatges. Les indicacions de fotogrames i de format són suggeriments de Claude, no decisions de l'autor.
 
 **Consell general:** tot el que el joc fa girar segons la direcció de l'atac (projectils, talls, ràfegues) s'ha de dibuixar **mirant cap a la dreta** (→). El codi ja s'encarrega de girar-lo.
 
@@ -29,11 +29,11 @@ Qualsevol personatge pot obtenir **qualsevol de les 12 armes** en pujar de nivel
 | 11 | **Apòstrof boomerang** | Víctor Català | Apòstrof marró que gira mentre va i torna | Apòstrof. 1 imatge (el codi el fa girar) | ≈ 26 px d'alçada |
 | 12 | **Guionet** | — | Línia negra amb el centre groc (llança) | Guionet en forma de llança, horitzontal i mirant a la dreta | ≈ 44 × 7 px |
 
-### Ultimates (9 noms, 1 efecte)
+### Cops mestres (9)
 
-Ara totes les ultimates fan el mateix efecte visual: una **ona circular** del color de l'autor que s'expandeix des del jugador. Si vols que cada autor en tingui una de pròpia, serien 9 dissenys:
+Des del 23-12-2026 cada autor té un cop mestre propi, dibuixat amb codi i amb els sprites de les armes (el disc, el colom, el foc, les arrels…). Tots comencen amb una **ona circular** del color de l'autor. No cal cap dibuix nou; si en vols de propis, serien 9 dissenys:
 
-| Autor | Ultimate |
+| Autor | Cop mestre |
 |---|---|
 | Pompeu Fabra | Normes ortogràfiques |
 | Ramon Llull | Art General |
@@ -155,7 +155,7 @@ El `CLAUDE.md` diu que l'autor farà propostes per a la interfície, el HUD i el
 | Grup | Sprites mínims |
 |---|---|
 | Armes | 15 (12 armes, més el 2n accent, l'anell d'arrels del Pi i l'esclat de la Rima) |
-| Ultimates pròpies (opcional) | 9 |
+| Cops mestres amb dibuix propi (opcional) | 9 |
 | Portal | 1 |
 | Objectes del mapa | 12 (l'Arma del Follet pot reaprofitar les icones d'arma) |
 | Cofre i fitxes de lletra | 4 |

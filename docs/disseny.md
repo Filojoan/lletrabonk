@@ -601,3 +601,121 @@ Decisions de programació de Claude, pendents de revisió de l'autor (constant `
 - **Animació:** la foguera va a 8 fotogrames per segon (les flames bateguen) i el bassal a 4 (les bombolles bullen a poc a poc). Cada àrea comença en un fotograma diferent, perquè no bateguin totes alhora.
 - **Aparició i esvaïment:** primer surt l'avís de sempre (el cercle discontinu, vermell o verd); després, el sprite apareix en 0,15 s i s'esvaeix durant el darrer mig segon.
 - **Fitxers:** fotogrames de 384 px d'amplada a la foguera i de 288 px al bassal, uns dos cops la mida al joc, com la resta de gràfics del mapa. Si no carreguen, el joc dibuixa les àrees com abans (el foc de partícules i el cercle verd).
+
+## 2026-12-22 · Revisió general, gràfics amb codi i separació en fitxers
+
+Petició de l'autor (paraules literals):
+
+- «Analitza el projecte profundament: * Busca errors. * Busca bugs. * Busca vulnerabilitats. A continuació: * Proposa millores. * Proposa alternatives. * Proposa canvis. * Proposa elements futurs que es puguin afegir. * Escala el projecte. * Proposa millores gràfiques.»
+
+Claude va presentar un pla i l'autor el va aprovar. Decisions de l'autor, **entre opcions proposades per Claude**:
+
+| Pregunta | Decisió de l'autor |
+|---|---|
+| Què es fa primer | Millores gràfiques amb codi, càrrega més ràpida i comoditat de joc, a més dels errors |
+| Desempat de «Capítol més alt» | «Arribar-hi abans»: qui entra més de pressa al darrer capítol i, si empaten, més errors corregits. Al capítol I decideixen els errors |
+| Ampliació que es deixa planificada | Ultimates diferents per a cada autor (no es programa fins que l'autor en revisi la taula) |
+| Estructura del codi | Separar-lo en fitxers, sense compilació. Substitueix la regla d'un sol fitxer |
+
+### Com s'ha programat
+
+Propostes i decisions de Claude, **pendents de revisió de l'autor**. Cap no canvia les regles: les partides de prova amb la mateixa llavor donen exactament les mateixes xifres abans i després.
+
+- **Decoració del terra:** peces disperses de cada època (sis per terra) perquè es noti que el personatge avança. Són només dibuix: no aturen ningú ni es poden recollir. La tria és provisional: làmina numerada a `docs/mostra-decoracio.png`. Les peces són de Kenney (CC0). La Renaixença hi té avets, roques amb molsa i flors, i així es distingeix de les Homilies, que tenen un terra gairebé igual.
+- **Paraules amb peus:** les paraules caminen i es balancegen una mica; s'aturen si queden atrapades o quan preparen una envestida.
+- **Signe de cada categoria**, en un cercle a la cantonada de la paraula i al glossari, per no dependre només del color: ñ barbarisme castellà, à accent, = calc, 2 dobles consonants, w anglicisme, ï dièresi, - guionet, v B/V, œ mot francès, z mot italià. **L'autor, com a filòleg, els ha de validar** (camp `ic` d'`ETYPES`).
+- **Pas de pàgina** de 0,75 s en canviar de capítol i en entrar a la sala del prejudici.
+- **Vora vermella** per sota del 30% de vida, més intensa com menys en queda.
+- **Armes al nivell 10:** halo daurat als projectils i a la Roda, vora daurada a les armes d'àrea i marc daurat a la fila d'armes.
+- **Contrast:** els textos daurats passen de #c98a00 (2,9:1) a #8a6200; el mínim recomanat és 4,5:1.
+- **Menys moviment:** opció a la pausa i a «Com es juga». Treu la sacsejada, els parpelleigs, el balanceig i el pas de pàgina. S'activa sola si el sistema ho demana.
+- **Partida tancada a mitges:** en tornar a obrir el joc, se'n cobra la tinta una sola vegada, com si s'hagués abandonat.
+- **Topalls:** les cartes i la Biblioteca avisen quan una millora ja no té més efecte. Les millores de la Biblioteca es poden continuar comprant, perquè l'autor va decidir que no tinguessin límit.
+
+### Proposta: nou ultimates diferents (aprovada el 23-12-2026)
+
+Suggeriment de Claude que l'autor ha acceptat com a línia de futur. Ara totes fan el mateix. Totes continuarien traient un 12% de vida als caps.
+
+| Autor | Efecte proposat |
+|---|---|
+| Fabra | Corregeix tota la pantalla; les paraules donen el doble d'experiència |
+| Llull | Nou discs gegants giren al seu voltant durant 6 s |
+| Tirant | 3 s de càrrega invulnerable que arrasa el que toca |
+| Rodoreda | 24 coloms que travessen els enemics |
+| Verdaguer | Anell de vuit focs durant 5 s |
+| March | Tres onades de vent en cercle que esborren els trets |
+| Costa i Llobera | Arrels a tota la pantalla durant 4 s, i cura |
+| Salvà | Llamp de 40 salts; atreu totes les lletres, que valen més |
+| Víctor Català | El temps s'atura 4 s per als enemics i els trets |
+
+### Per decidir (llengua i disseny)
+
+Resolt el 23-12-2026 (vegeu l'entrada següent).
+
+- «Ultimate» i «ULTI» són anglicismes en un joc que combat els anglicismes. Alternatives: «cop mestre», «art suprema».
+- «savata», «boutique» i «mozzarella»: cal verificar que l'IEC no les admet. També «esquiva» com a nom, a la pausa.
+- La «b» i la «v» que deixa un error de B/V compten com a errors corregits: una sola paraula en suma tres.
+
+## 2026-12-23 · Cops mestres, recompte d'errors i verificació de paraules
+
+Respostes de l'autor a les qüestions que havien quedat obertes el dia 22 (paraules literals):
+
+| Qüestió | Resposta de l'autor |
+|---|---|
+| Decoració dels terres (`docs/mostra-decoracio.png`) | «Acceptada» |
+| Signes de les categories | «Explica'm el seu significat.» |
+| «Ultimate» i «ULTI» | «Cop mestre. Elimina ulti.» |
+| «savata», «boutique», «mozzarella» i «esquiva» com a nom | «Verifica-les.» |
+| Com es compten els errors de B/V | «Fes-ho de la manera més objectiva.» |
+| Taula de nou ultimates diferents | «Em sembla correcta. Crec que és coherent amb la filosofia del joc que he dissenyat des de l'inici. Bona proposa a partir de les meves idees.» |
+| Imatges d'`assets/descartades` i `prompts-sprites.md` de l'arrel | «Si no serveix per al joc, elimina-les.» |
+
+El nom «cop mestre» era una de les alternatives que havia proposat Claude; l'autor l'ha triada. La taula d'efectes és una proposta de Claude feta a partir del disseny de l'autor (els autors, les armes i els noms de cada cop), i l'autor l'ha aprovada.
+
+### Com s'ha programat
+
+Decisions de programació de Claude, **pendents de revisió de l'autor**:
+
+**Cops mestres** (`js/cops.js`). Tots fan una ona inicial que treu un 12% de vida als caps, una sola vegada, i donen 1 s d'invulnerabilitat. Mentre duren, la barra no es carrega.
+
+| Autor | Cop mestre | Xifres |
+|---|---|---|
+| Fabra | Normes ortogràfiques | Corregeix tota la pantalla, esborra els trets i dobla l'experiència de les paraules corregides |
+| Llull | Art General | Nou discs, a tres distàncies diferents, durant 6 s; corregeixen el que toquen |
+| Tirant | Càrrega de Constantinoble | 3 s invulnerable, a ×1,9 de velocitat; corregeix tot el que té a menys de 78 px |
+| Rodoreda | Vol de la plaça | 24 coloms durant 5 s, que travessen i corregeixen totes les paraules que troben |
+| Verdaguer | Flama del Pirineu | Vuit focs en cercle que acompanyen el jugador durant 5 s |
+| March | Mar de veles | Tres onades en 2,4 s; cadascuna empeny, esborra els trets i treu un 34% de vida, de manera que qui les rep totes tres queda corregit |
+| Costa i Llobera | Arrels de Formentor | 4 s: atrapa tota la pantalla, treu un 30% de vida per segon als enemics i cura un 40% en total |
+| Salvà | Espigues en flor | 40 salts en 0,8 s; després atreu totes les lletres, que valen un 50% més |
+| Víctor Català | Solitud | El temps s'atura 4 s per als enemics, els caps, els trets i les àrees. El rellotge del capítol continua. És l'únic que no corregeix cap paraula per si sol: les armes continuen atacant |
+
+En una prova amb 60 paraules molt resistents al voltant, Fabra, Rodoreda, Verdaguer, March i Costa les corregeixen totes; Llull, 57; Salvà, 40; Tirant, 16 (corrent en línia recta), i Català, cap. Cal veure jugant si queden equilibrats.
+
+**Recompte d'errors.** Es compta un error cada vegada que una paraula de la llista es corregeix. Ja no compten les lletres soltes (la «b» i la «v»), els caps ni els prejudicis. Sí que compten el «Rètol per corregir» i la publicitat rebutjada i corregida, que abans no comptaven. La paraula que es duplica continua comptant dues vegades, perquè es corregeixen dues paraules. La tinta no canvia. Les partides que ja eren a la classificació es van comptar amb el criteri anterior.
+
+**Paraules.** Consultades una per una al DIEC2 en línia:
+
+| Paraula | Resultat | Què s'ha fet |
+|---|---|---|
+| savata | No hi és | Es queda com a error (→ sabata) |
+| boutique | Hi és | Treta del joc |
+| mozzarella | Hi és | Treta del joc |
+| esquiva (nom) | No hi és com a nom | A la pausa ara diu «evasió», com el tom |
+
+El joc passa de 115 a 113 paraules. Si l'autor vol recuperar alguna de les dues, només cal tornar-la a escriure a `js/dades.js`.
+
+**Significat dels signes** (camp `ic` d'`ETYPES`; proposta de Claude, l'autor encara els ha de validar):
+
+| Signe | Categoria | Per què |
+|---|---|---|
+| ñ | Barbarisme castellà | Lletra del castellà que el català no té |
+| à | Falta d'accent | Una lletra accentuada |
+| = | Calc del castellà | «Igual que»: copia l'estructura del castellà |
+| 2 | Dobles consonants i ela geminada | Dues lletres |
+| w | Anglicisme | En català, només surt en manlleus i noms estrangers |
+| ï | Falta de dièresi | Una lletra amb dièresi |
+| - | Guionet | El guionet mateix |
+| v | Confusió entre B i V | Una de les dues lletres |
+| œ | Mot francès | Lletra pròpia del francès |
+| z | Mot italià | Per la doble zeta italiana (*pizza*) |

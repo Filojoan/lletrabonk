@@ -1,7 +1,7 @@
 # Paraules del joc
 
 Llista de tots els errors que apareixen com a enemics, amb la forma correcta que es mostra quan es corregeixen.
-Generada automàticament amb `node tools/paraules.js` a partir de `index.html`. No l'editis a mà: canvia la llista `ETYPES` i torna a executar l'eina.
+Generada automàticament amb `node tools/paraules.js` a partir de `js/dades.js`. No l'editis a mà: canvia la llista `ETYPES` i torna a executar l'eina.
 
 ## Barbarisme castellà
 
@@ -164,7 +164,6 @@ Clau: `gal` · Comportament: només rep la meitat del dany.
 | Error | Forma correcta |
 |---|---|
 | champagne | xampany |
-| boutique | botiga |
 | chef | xef |
 | bricolage | bricolatge |
 | garage | garatge |
@@ -184,8 +183,7 @@ Clau: `ital` · Comportament: t'encercla i s'hi abalança.
 | cappuccino | caputxino |
 | lasagna | lasanya |
 | maccheroni | macarrons |
-| mozzarella | mossarel·la |
 | tiramisu | tiramisú |
 | confetti | confeti |
 
-Total: 115 paraules.
+Total: 113 paraules.

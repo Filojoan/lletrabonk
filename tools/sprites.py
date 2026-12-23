@@ -4,10 +4,10 @@
 Ús:
   python tools/sprites.py full <imatge.png> <id> [--magenta]
       Processa un full de 4 x 2 fotogrames (fons transparent o, amb --magenta, fons #FF00FF)
-      i desa assets/sprites/<id>.png. Escriu la línia que cal posar a SPRITES dins index.html.
+      i desa assets/sprites/<id>.webp. Escriu la línia que cal posar a SPRITES dins js/art.js.
       Amb --salt, els fotogrames de caminar (1-4) conserven l'alçada relativa entre ells
       (per a personatges que caminen a salts) i l'alçada del cos es mesura amb els fotogrames 5-7.
-      Amb --carpeta <nom>, desa el full a assets/<nom>/<id>.png en lloc d'assets/sprites/ (per exemple,
+      Amb --carpeta <nom>, desa el full a assets/<nom>/<id>.webp en lloc d'assets/sprites/ (per exemple,
       --carpeta caps per als caps). Amb --cos <px>, el cos fa <px> d'alçada al full en lloc de 112
       (els caps es dibuixen més grans que els autors i necessiten més resolució).
       Amb --estricte (juntament amb --magenta), el fons es treu per distància al color #FF00FF:
@@ -16,7 +16,7 @@
       Redueix un retrat a 384 x 384 i desa assets/retrats/<id>.webp.
   python tools/sprites.py arma <imatge.png> <id> <amplada> [--graella CxF] [--sense-retall] [--separa-esquerra <amplada>]
                                 [--carpeta <nom>] [--retall-propi]
-      Treu el fons magenta d'un sprite d'arma, el retalla i el desa a assets/armes/<id>.png.
+      Treu el fons magenta d'un sprite d'arma, el retalla i el desa a assets/armes/<id>.webp.
       <amplada> és l'amplada de cada fotograma al fitxer final (en general, el doble de la que
       tindrà al joc; més si l'efecte creix amb el nivell).
       --graella CxF: la imatge és un full de C columnes per F files; els fotogrames es llegeixen
@@ -24,7 +24,7 @@
         retallen amb la mateixa caixa perquè no es moguin.
       --sense-retall: conserva cada cel·la sencera (per exemple, el llamp, que ha de tocar les vores).
       --separa-esquerra <amplada>: treu de tots els fotogrames l'objecte de l'esquerra del primer
-        (el ventall de Veles e vents) i el desa a part com a <id>-objecte.png.
+        (el ventall de Veles e vents) i el desa a part com a <id>-objecte.webp.
       --carpeta <nom>: desa a assets/<nom>/ en lloc d'assets/armes/ (per exemple, --carpeta mapa
         per al cofre, el tret enemic i les lletres d'experiència).
       --retall-propi: cada cel·la es retalla amb la seva pròpia caixa, quadrada i centrada, i es
@@ -43,7 +43,7 @@
 
 Requereix: pip install pillow numpy scipy
 """
-import json, os, sys
+import io, json, os, sys
 import numpy as np
 from PIL import Image
 from scipy import ndimage
@@ -94,6 +94,16 @@ def treu_magenta_estricte(img):
     return Image.fromarray(np.dstack([np.clip(out, 0, 255).astype(np.uint8), al]))
 
 
+def desa_webp(img, desti):
+    """Desa en WebP: sense pèrdua si el fitxer és petit o gairebé igual de petit; si no, amb qualitat 90 i transparència exacta."""
+    exacte, bo = io.BytesIO(), io.BytesIO()
+    img.save(exacte, 'WEBP', lossless=True, quality=100, method=6, exact=True)
+    img.save(bo, 'WEBP', quality=90, alpha_quality=100, method=6)
+    tria = exacte if len(exacte.getvalue()) <= max(20000, 1.35 * len(bo.getvalue())) else bo
+    with open(desti, 'wb') as f:
+        f.write(tria.getvalue())
+
+
 def full(ruta, ident, magenta, salt=False, estricte=False, carpeta='sprites', cos=BODY):
     img = Image.open(ruta)
     img = (treu_magenta_estricte(img) if estricte else treu_magenta(img)) if magenta else img.convert('RGBA')
@@ -133,8 +143,8 @@ def full(ruta, ident, magenta, salt=False, estricte=False, carpeta='sprites', co
     for i, r in enumerate(retalls):
         sortida.paste(r.resize((fw, fh), Image.LANCZOS), (i * fw, 0))
     os.makedirs(os.path.join(ARREL, 'assets', carpeta), exist_ok=True)
-    desti = os.path.join(ARREL, 'assets', carpeta, ident + '.png')
-    sortida.save(desti, optimize=True)
+    desti = os.path.join(ARREL, 'assets', carpeta, ident + '.webp')
+    desa_webp(sortida, desti)
     al = np.array(retalls[4])[..., 3]
     cx = np.nonzero(al[al.shape[0] // 2:] > 0)[1].mean() / w0
     print('Desat', desti)
@@ -159,8 +169,8 @@ def arma(ruta, ident, amplada, cols=1, files=1, retall=True, separa=0, estricte=
         obj[lab[caixa[1]:caixa[3] + 1, caixa[0]:caixa[2] + 1] != esq] = 0
         o = Image.fromarray(obj)
         oh = round(o.size[1] * separa / o.size[0])
-        o.resize((separa, oh), Image.LANCZOS).save(os.path.join(desti_dir, ident + '-objecte.png'), optimize=True)
-        print(f'Objecte separat: caixa a la cel·la {caixa}; desat {ident}-objecte.png ({separa} x {oh} px)')
+        desa_webp(o.resize((separa, oh), Image.LANCZOS), os.path.join(desti_dir, ident + '-objecte.webp'))
+        print(f'Objecte separat: caixa a la cel·la {caixa}; desat {ident}-objecte.webp ({separa} x {oh} px)')
         for c in cel:
             lb, m = ndimage.label(c[..., 3] > 0)
             for k in range(1, m + 1):
@@ -182,8 +192,8 @@ def arma(ruta, ident, amplada, cols=1, files=1, retall=True, separa=0, estricte=
             q[oy:oy + tros.shape[0], ox:ox + tros.shape[1]] = tros
             print(f'Fotograma {i + 1}: caixa x {xs.min()}-{xs.max()}, y {ys.min()}-{ys.max()}; quadrat de {costat} px')
             sortida.paste(Image.fromarray(q).resize((amplada, amplada), Image.LANCZOS), (i * amplada, 0))
-        desti = os.path.join(desti_dir, ident + '.png')
-        sortida.save(desti, optimize=True)
+        desti = os.path.join(desti_dir, ident + '.webp')
+        desa_webp(sortida, desti)
         print('Desat', desti, f'({len(cel)} fotogrames de {amplada} x {amplada} px)')
         return
     if retall:
@@ -205,8 +215,8 @@ def arma(ruta, ident, amplada, cols=1, files=1, retall=True, separa=0, estricte=
     sortida = Image.new('RGBA', (w * len(cel), h))
     for i, c in enumerate(cel):
         sortida.paste(Image.fromarray(c[y0:y1, x0:x1]).resize((w, h), Image.LANCZOS), (i * w, 0))
-    desti = os.path.join(desti_dir, ident + '.png')
-    sortida.save(desti, optimize=True)
+    desti = os.path.join(desti_dir, ident + '.webp')
+    desa_webp(sortida, desti)
     print('Desat', desti, f'({len(cel)} fotogrames de {w} x {h} px)')
 
 
@@ -247,6 +257,15 @@ def terres(config, paquets):
         desti = os.path.join(desti_dir, t['clau'] + '.png')
         bloc.save(desti, optimize=True)
         print('Desat', desti, '·', t['epoca'], '· opció', t['opcio'])
+    # peces de decoració: una fila per terra, recolzades al peu de la casella (16 x 32 px)
+    dec = Image.new('RGBA', (16 * 6, 32 * len(cfg['terres'])))
+    for i, t in enumerate(cfg['terres']):
+        for j, (paq, c, r, alt) in enumerate(t.get('decoracio', [])[:6]):
+            for k in range(alt):
+                dec.paste(rajola(paq, c, r + k), (j * 16, i * 32 + 32 - (alt - k) * 16))
+    desti = os.path.join(desti_dir, 'decoracio.png')
+    dec.save(desti, optimize=True)
+    print('Desat', desti)
 
 
 def ui(config, paquets):

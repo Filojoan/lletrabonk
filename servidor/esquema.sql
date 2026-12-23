@@ -55,6 +55,9 @@ create table if not exists public.partides (
 );
 create index if not exists partides_usuari_inici on public.partides (usuari, inici_servidor);
 create index if not exists partides_acabades on public.partides (estat, fi_servidor);
+-- Per a les classificacions: només les partides que hi poden sortir.
+create index if not exists partides_ranquing on public.partides (usuari, capitol desc, errors desc)
+  where estat = 'acabada' and not amagada;
 
 -- Una fita cada vegada que el jugador entra en un capítol nou (2, 3, …).
 create table if not exists public.fites (
@@ -81,7 +84,7 @@ revoke all on table public.perfils, public.noms_prohibits, public.partides, publ
 -- ---------------------------------------------------------------------
 -- 3. CONSTANTS DEL JOC (vegeu docs/disseny.md, 20-12-2026)
 -- ---------------------------------------------------------------------
--- 300 s: el gran cap no surt fins als 300 s de cada capítol (BOSS_AT a index.html).
+-- 300 s: el gran cap no surt fins als 300 s de cada capítol (BOSS_AT a js/dades.js).
 -- 30 s: marge per al retard de la xarxa en començar la partida.
 -- 48 h: durada màxima d'una partida oberta.
 -- 30: partides que es poden començar en una hora.
@@ -195,7 +198,8 @@ declare
   v_ant   public.fites%rowtype;
   v_motiu text;
 begin
-  select * into v_p from public.partides where id = p_partida and usuari = v_uid;
+  select * into v_p from public.partides where id = p_partida and usuari = v_uid
+     for update;
   if not found then
     raise exception 'lletrabonk: partida no trobada';
   end if;
@@ -326,7 +330,10 @@ $$;
 -- 6. FUNCIONS DE LECTURA (classificacions)
 -- ---------------------------------------------------------------------
 -- Rànquing intern: la millor partida acabada de cada jugador.
--- p_tipus: 'capitols' (capítol més alt; desempat: menys temps de joc)
+-- p_tipus: 'capitols' (capítol més alt; desempat: qui hi ha arribat abans, en
+--                      temps de joc, i, després, més errors corregits. Al
+--                      capítol I tothom hi arriba al segon 0: decideixen els
+--                      errors. Decisió de l'autor, 22-12-2026)
 --          'errors'   (més errors corregits; desempat: menys temps de joc)
 -- p_periode: 'total', 'setmana' o 'mes' (hora de Madrid i Palma).
 -- No és accessible des de fora: només la fan servir les dues següents.
@@ -339,9 +346,14 @@ security definer
 set search_path = ''
 as $$
   with filtrades as (
-    select p.usuari, f.nom, p.autor, p.capitol, p.errors, p.t_joc, p.fi_servidor
+    select p.usuari, f.nom, p.autor, p.capitol, p.errors, p.t_joc, p.fi_servidor,
+           -- v1, v2 (de més a menys) i v3 (de menys a més): criteris d'ordre
+           case when p_tipus = 'capitols' then p.capitol else p.errors end as v1,
+           case when p_tipus = 'capitols' then -coalesce(a.t_joc, 0) else -p.t_joc end as v2,
+           case when p_tipus = 'capitols' then -p.errors else 0 end as v3
       from public.partides p
       join public.perfils f on f.id = p.usuari
+      left join public.fites a on a.partida = p.id and a.capitol = p.capitol
      where p.estat = 'acabada' and not p.amagada and not f.bloquejat
        and p_tipus in ('capitols', 'errors')
        and case p_periode
@@ -356,13 +368,9 @@ as $$
   millors as (
     select distinct on (usuari) *
       from filtrades
-     order by usuari,
-              case when p_tipus = 'capitols' then capitol else errors end desc,
-              t_joc asc, fi_servidor asc
+     order by usuari, v1 desc, v2 desc, v3 asc, fi_servidor asc
   )
-  select row_number() over (
-           order by case when p_tipus = 'capitols' then capitol else errors end desc,
-                    t_joc asc, fi_servidor asc) as posicio,
+  select row_number() over (order by v1 desc, v2 desc, v3 asc, fi_servidor asc) as posicio,
          usuari, nom, autor, capitol, errors, t_joc, fi_servidor as data
     from millors;
 $$;

@@ -1,17 +1,15 @@
 #!/usr/bin/env node
-// Regenera docs/paraules.md a partir de la llista ETYPES de index.html i comprova la llista.
+// Regenera docs/paraules.md a partir de la llista ETYPES de js/dades.js i comprova la llista.
 // Ús: node tools/paraules.js
 const fs = require('fs');
 const path = require('path');
 
 const arrel = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(arrel, 'index.html'), 'utf8');
-const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
-const js = scripts[scripts.length - 1][1];
+const js = fs.readFileSync(path.join(arrel, 'js', 'dades.js'), 'utf8');
 
 const bloc = (nom) => {
   const m = js.match(new RegExp('const ' + nom + '=(\\{[\\s\\S]*?\\n\\});'));
-  if (!m) throw new Error('No trobo ' + nom + ' dins index.html');
+  if (!m) throw new Error('No trobo ' + nom + ' dins js/dades.js');
   return eval('(' + m[1] + ')');
 };
 const ETYPES = bloc('ETYPES');
@@ -33,7 +31,7 @@ if (creuades.length) console.error('ATENCIÓ: formes correctes que també surten
 
 let o = '# Paraules del joc\n\n';
 o += 'Llista de tots els errors que apareixen com a enemics, amb la forma correcta que es mostra quan es corregeixen.\n';
-o += 'Generada automàticament amb `node tools/paraules.js` a partir de `index.html`. No l\'editis a mà: canvia la llista `ETYPES` i torna a executar l\'eina.\n';
+o += 'Generada automàticament amb `node tools/paraules.js` a partir de `js/dades.js`. No l\'editis a mà: canvia la llista `ETYPES` i torna a executar l\'eina.\n';
 let n = 0;
 for (const k in ETYPES) {
   const T = ETYPES[k];

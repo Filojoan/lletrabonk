@@ -1,20 +1,36 @@
 {
   "_nota": "Terres de cada època (tria de l'autor, 17-12-2026, a partir de la làmina de mostra). Rajoles de 16 px dels paquets CC0 de Kenney. rajoles: [paquet, columna, fila, pes]. escaquer: alterna les dues rajoles en escaquer. Genera amb: python tools/sprites.py terres tools/terres.json --paquets <carpeta amb els zips descomprimits>",
   "paquets": {
-    "roguelike": {"fitxer": "Roguelike_pack/Spritesheet/roguelikeSheet_transparent.png", "separacio": 1, "nom": "Kenney · Roguelike RPG Pack", "origen": "https://opengameart.org/content/roguelikerpg-pack"},
-    "dungeon": {"fitxer": "kenney_tinydungeon/Tilemap/tilemap_packed.png", "separacio": 0, "nom": "Kenney · Tiny Dungeon", "origen": "https://opengameart.org/content/tiny-dungeon"},
-    "urban": {"fitxer": "kenney_RPGurbanPack/Tilemap/tilemap_packed.png", "separacio": 0, "nom": "Kenney · RPG Urban Pack", "origen": "https://opengameart.org/content/rpg-urban-pack"}
+    "roguelike": {
+      "fitxer": "Roguelike_pack/Spritesheet/roguelikeSheet_transparent.png",
+      "separacio": 1,
+      "nom": "Kenney · Roguelike RPG Pack",
+      "origen": "https://opengameart.org/content/roguelikerpg-pack"
+    },
+    "dungeon": {
+      "fitxer": "kenney_tinydungeon/Tilemap/tilemap_packed.png",
+      "separacio": 0,
+      "nom": "Kenney · Tiny Dungeon",
+      "origen": "https://opengameart.org/content/tiny-dungeon"
+    },
+    "urban": {
+      "fitxer": "kenney_RPGurbanPack/Tilemap/tilemap_packed.png",
+      "separacio": 0,
+      "nom": "Kenney · RPG Urban Pack",
+      "origen": "https://opengameart.org/content/rpg-urban-pack"
+    }
   },
+  "_decoracio": "decoracio: peces disperses de cada terra, [paquet, columna, fila, alçada en rajoles]. Tria provisional de Claude (22-12-2026), pendent de l'autor. Es desen totes juntes a assets/terra/decoracio.png: una fila de 32 px per terra i sis caselles de 16 px.",
   "terres": [
-    {"clau": "homilies", "epoca": "Les Homilies d'Organyà", "opcio": "B", "rajoles": [["roguelike", 6, 2, 4], ["roguelike", 6, 3, 1]]},
-    {"clau": "besties", "epoca": "El Llibre de les bèsties", "opcio": "C", "rajoles": [["roguelike", 0, 15, 6], ["roguelike", 1, 7, 1]]},
-    {"clau": "segle-or", "epoca": "El Segle d'Or valencià", "opcio": "A", "escaquer": true, "rajoles": [["roguelike", 6, 26, 1], ["roguelike", 12, 26, 1]]},
-    {"clau": "decadencia", "epoca": "La Decadència", "opcio": "A", "rajoles": [["roguelike", 5, 2, 1]]},
-    {"clau": "renaixenca", "epoca": "La Renaixença", "opcio": "C", "rajoles": [["roguelike", 6, 2, 1], ["roguelike", 6, 3, 1]]},
-    {"clau": "modernisme", "epoca": "El Modernisme", "opcio": "C", "escaquer": true, "rajoles": [["roguelike", 15, 26, 1], ["roguelike", 12, 26, 1]]},
-    {"clau": "noucentisme", "epoca": "El Noucentisme", "opcio": "A", "rajoles": [["dungeon", 0, 4, 3], ["dungeon", 1, 4, 1], ["dungeon", 2, 4, 1]]},
-    {"clau": "avantguardes", "epoca": "Les Avantguardes", "opcio": "B", "escaquer": true, "rajoles": [["roguelike", 3, 26, 1], ["roguelike", 15, 26, 1]]},
-    {"clau": "postguerra", "epoca": "La postguerra", "opcio": "C", "rajoles": [["dungeon", 2, 1, 1], ["roguelike", 23, 19, 1]]},
-    {"clau": "avui", "epoca": "La literatura d'avui", "opcio": "C", "rajoles": [["urban", 7, 16, 1]]}
+    {"clau": "homilies", "epoca": "Les Homilies d'Organyà", "opcio": "B", "rajoles": [["roguelike", 6, 2, 4], ["roguelike", 6, 3, 1]], "decoracio": [["roguelike", 51, 10, 1], ["roguelike", 51, 11, 1], ["roguelike", 54, 21, 1], ["roguelike", 55, 21, 1], ["roguelike", 20, 7, 1], ["roguelike", 22, 10, 1]]},
+    {"clau": "besties", "epoca": "El Llibre de les bèsties", "opcio": "C", "rajoles": [["roguelike", 0, 15, 6], ["roguelike", 1, 7, 1]], "decoracio": [["roguelike", 19, 9, 1], ["roguelike", 24, 9, 1], ["roguelike", 13, 10, 2], ["roguelike", 48, 2, 1], ["roguelike", 31, 9, 1], ["roguelike", 27, 11, 1]]},
+    {"clau": "segle-or", "epoca": "El Segle d'Or valencià", "opcio": "A", "escaquer": true, "rajoles": [["roguelike", 6, 26, 1], ["roguelike", 12, 26, 1]], "decoracio": [["roguelike", 23, 10, 2], ["roguelike", 20, 8, 1], ["roguelike", 24, 9, 1], ["roguelike", 25, 10, 1], ["roguelike", 29, 9, 1], ["roguelike", 21, 8, 1]]},
+    {"clau": "decadencia", "epoca": "La Decadència", "opcio": "A", "rajoles": [["roguelike", 5, 2, 1]], "decoracio": [["roguelike", 49, 9, 1], ["roguelike", 27, 9, 2], ["roguelike", 54, 19, 1], ["roguelike", 53, 19, 1], ["roguelike", 48, 6, 1], ["roguelike", 53, 9, 1]]},
+    {"clau": "renaixenca", "epoca": "La Renaixença", "opcio": "C", "rajoles": [["roguelike", 6, 2, 1], ["roguelike", 6, 3, 1]], "decoracio": [["roguelike", 18, 10, 2], ["roguelike", 54, 22, 1], ["roguelike", 56, 22, 1], ["roguelike", 25, 11, 1], ["roguelike", 30, 9, 1], ["roguelike", 18, 9, 1]]},
+    {"clau": "modernisme", "epoca": "El Modernisme", "opcio": "C", "escaquer": true, "rajoles": [["roguelike", 15, 26, 1], ["roguelike", 12, 26, 1]], "decoracio": [["roguelike", 15, 10, 2], ["roguelike", 28, 9, 1], ["roguelike", 28, 10, 1], ["roguelike", 28, 11, 1], ["roguelike", 30, 9, 1], ["roguelike", 21, 9, 1]]},
+    {"clau": "noucentisme", "epoca": "El Noucentisme", "opcio": "A", "rajoles": [["dungeon", 0, 4, 3], ["dungeon", 1, 4, 1], ["dungeon", 2, 4, 1]], "decoracio": [["roguelike", 18, 10, 2], ["roguelike", 21, 19, 2], ["roguelike", 22, 11, 1], ["roguelike", 22, 9, 1], ["roguelike", 26, 9, 1], ["roguelike", 54, 19, 1]]},
+    {"clau": "avantguardes", "epoca": "Les Avantguardes", "opcio": "B", "escaquer": true, "rajoles": [["roguelike", 3, 26, 1], ["roguelike", 15, 26, 1]], "decoracio": [["roguelike", 50, 28, 1], ["roguelike", 53, 28, 1], ["roguelike", 54, 28, 1], ["roguelike", 52, 25, 1], ["roguelike", 51, 28, 1], ["roguelike", 55, 25, 1]]},
+    {"clau": "postguerra", "epoca": "La postguerra", "opcio": "C", "rajoles": [["dungeon", 2, 1, 1], ["roguelike", 23, 19, 1]], "decoracio": [["roguelike", 54, 21, 1], ["roguelike", 55, 21, 1], ["roguelike", 56, 21, 1], ["roguelike", 27, 11, 1], ["urban", 11, 9, 1], ["urban", 9, 10, 1]]},
+    {"clau": "avui", "epoca": "La literatura d'avui", "opcio": "C", "rajoles": [["urban", 7, 16, 1]], "decoracio": [["urban", 16, 8, 2], ["urban", 8, 10, 1], ["urban", 9, 10, 1], ["urban", 8, 11, 1], ["urban", 11, 9, 1], ["urban", 10, 11, 1]]}
   ]
 }

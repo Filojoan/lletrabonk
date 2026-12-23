@@ -1,0 +1,143 @@
+// Lletrabonk · js/dades.js · paraules, caps, prejudicis, èpoques, autors, toms, objectes i Biblioteca
+// © 2026 Joan González Sastre · PolyForm Noncommercial 1.0.0 (vegeu LICENSE.md)
+(function(L){
+'use strict';
+const {fmt1,roman}=L;
+
+// ================= DADES =================
+// Tipus d'error. beh: comportament; unlock: temps (s) a partir del qual apareix, accelerat als capítols alts.
+// ic: signe que identifica la categoria a la cantonada de la targeta, per no dependre només del color (tria de Claude).
+const ETYPES={
+  barb:{name:'Barbarisme castellà',ic:'ñ',color:'#d8312b',beh:'chase',unlock:0,w:5,hp:10,speed:70,dmg:6,xp:1,r:16,size:16,
+    words:{'bueno':'bé','vale':"d'acord",'pues':'doncs','entonces':'aleshores','luego':'després','hasta':'fins','o sea':'és a dir','sello':'segell','vaso':'got',
+      'basura':'escombraries','sacacorxos':'llevataps','gafes':'ulleres','jefe':'cap','tiburó':'tauró','mantequilla':'mantega','rascacels':'gratacels',
+      'espalda':'esquena','buzó':'bústia','cumpleanys':'aniversari','ademés':'a més','desde':'des de'}},
+  falta:{name:"Falta d'accent",ic:'à',color:'#c2560c',beh:'swarm',unlock:20,w:3,hp:6,speed:115,dmg:4,xp:1,r:13,size:14,
+    words:{'perque':'perquè','aixo':'això','tambe':'també','cami':'camí','musica':'música','historia':'història','catala':'català','accio':'acció',
+      'rao':'raó','nomes':'només','café':'cafè','francés':'francès','anglés':'anglès','pagés':'pagès','cançò':'cançó'}},
+  calc:{name:'Calc del castellà',ic:'=',color:'#7a2e8f',beh:'tank',unlock:45,w:2,hp:42,speed:45,dmg:11,xp:3,r:22,size:16,
+    words:{'a nivell de':'pel que fa a','tenir que':'haver de','donar-se compte':'adonar-se','en base a':'a partir de','dona igual':'tant se val',
+      'en quant a':'pel que fa a','en cas de que':'en cas que','hi ha que':'cal'}},
+  doble:{name:'Dobles consonants i ela geminada',ic:'2',color:'#8d6e00',beh:'dup',unlock:65,w:1.6,hp:14,speed:72,dmg:6,xp:1,r:16,size:16,
+    words:{'novela':'novel·la','inteligent':'intel·ligent','pel.lícula':'pel·lícula','tranquilitat':'tranquil·litat','collecció':'col·lecció',
+      'col.legi':'col·legi','il.lusió':'il·lusió','pasar':'passar','clase':'classe','posible':'possible','interesant':'interessant',
+      'proffesor':'professor','ferocarril':'ferrocarril','aribar':'arribar','guera':'guerra'}},
+  angl:{name:'Anglicisme',ic:'w',color:'#0f6a8f',beh:'ranged',unlock:85,w:1.6,hp:16,speed:62,dmg:6,xp:2,r:16,size:16,
+    words:{'random':'aleatori','cringe':'vergonya aliena','hype':'expectació','fake':'fals','link':'enllaç','password':'contrasenya',
+      'online':'en línia','deadline':'data límit','meeting':'reunió','weekend':'cap de setmana','feedback':'comentaris'}},
+  dier:{name:'Falta de dièresi',ic:'ï',color:'#c2185b',beh:'zigzag',unlock:110,w:1.5,hp:12,speed:95,dmg:6,xp:1,r:15,size:15,
+    words:{'veina':'veïna','raim':'raïm','pinguí':'pingüí','aigues':'aigües','paraigues':'paraigües','questió':'qüestió','diurn':'diürn',
+      'egoïsme':'egoisme','traduïr':'traduir','conduïr':'conduir'}},
+  guio:{name:'Guionet de més o de menys',ic:'-',color:'#37474f',beh:'charge',unlock:135,w:1.3,hp:18,speed:60,dmg:8,xp:2,r:16,size:16,
+    words:{'vint i un':'vint-i-un','trenta dos':'trenta-dos','rentar se':'rentar-se','nord americà':'nord-americà','para sol':'para-sol',
+      'gira sol':'gira-sol','extra-escolar':'extraescolar','anti-virus':'antivirus','escura-dents':'escuradents'}},
+  bv:{name:'Confusió entre B i V',ic:'v',color:'#6d4c41',beh:'split',unlock:160,w:1.3,hp:20,speed:68,dmg:7,xp:2,r:16,size:16,
+    words:{'baixell':'vaixell','trevall':'treball','gobern':'govern','probar':'provar','savata':'sabata','abogat':'advocat',
+      'mòvil':'mòbil','automòvil':'automòbil','haber':'haver'}},
+  gal:{name:'Mot francès sense adaptar',ic:'œ',color:'#283593',beh:'armor',unlock:190,w:1.1,hp:30,speed:48,dmg:9,xp:3,r:18,size:16,
+    words:{'champagne':'xampany','chef':'xef','bricolage':'bricolatge','garage':'garatge','élite':'elit',
+      'chalet':'xalet','menu':'menú','chauffeur':'xofer'}},
+  ital:{name:'Mot italià sense adaptar',ic:'z',color:'#00796b',beh:'orbit',unlock:220,w:1.2,hp:16,speed:100,dmg:7,xp:2,r:16,size:16,
+    words:{'spaghetti':'espaguetis','graffiti':'grafit','cappuccino':'caputxino','lasagna':'lasanya','maccheroni':'macarrons','tiramisu':'tiramisú','confetti':'confeti'}},
+  mini:{name:'Lletra solta',color:'#6d4c41',beh:'swarm',unlock:Infinity,w:0,hp:5,speed:125,dmg:4,xp:1,r:11,size:14,words:{'b':'','v':''},noGloss:true}
+};
+const BEH_INFO={chase:'Et persegueix',swarm:'Ràpid i fràgil',tank:'Lent i resistent',dup:'Es duplica una vegada',ranged:'Dispara de lluny',
+  zigzag:'Avança en zigzag',charge:'Fa envestides en línia recta',split:'En morir es parteix en una b i una v',armor:'Només rep la meitat del dany',orbit:"T'encercla i s'hi abalança"};
+for(const k in ETYPES) ETYPES[k].list=Object.keys(ETYPES[k].words);
+const CORR={};for(const k in ETYPES)if(!ETYPES[k].noGloss)Object.assign(CORR,ETYPES[k].words);
+const CORR_KEYS=Object.keys(CORR);
+const GLOSS_TOTAL=CORR_KEYS.length;
+// Caps: criatures del folklore català (proposta de l'autor). Cada capítol en té tres; el tercer és el gran cap.
+const BOSSK={follet:{name:'EL FOLLET',col:'#1d7a5c',speed:85},bruixa:{name:'LA BRUIXA',col:'#6a1b9a',speed:50},dimoni:{name:'EL DIMONI',col:'#c62828',speed:58},
+  mopia:{name:'LA MÒPIA',col:'#455a64',speed:62},ciclop:{name:'EL CÍCLOP',col:'#5d4037',speed:55},gegant:{name:'EL GEGANT',col:'#8d5524',speed:42}};
+const FOLK=['follet','bruixa','dimoni','mopia','ciclop','gegant'];
+// Cap entre capítols: un prejudici lingüístic, en una sala tancada (idea de l'autor, 17-12-2026).
+// Els noms i les explicacions dels prejudicis els aporta l'autor; el joc no n'inventa cap.
+// text:'' vol dir «explicació pendent de l'autor». Els paràgrafs se separen amb una línia en blanc.
+// Noms provisionals «PREJUDICI 1…10» (decisió de l'autor, 17-12-2026: «De moment l'enemic té per nom PREJUDICI 1, PREJUDICI 2, etc.»).
+// Colors foscos: decisió de Claude, pendent de l'autor. Un per capítol; després de la desena tornen a començar.
+const PREJUDICIS=['#4a3b2a','#5b2a6e','#7a1f1f','#1f4a5b','#3d4a1f','#6b4a12','#2a2f5b','#6e2a4f','#24584a','#4a4a4a']
+  .map((col,i)=>({id:'p'+(i+1),name:'PREJUDICI '+(i+1),col,text:''}));
+BOSSK.prej={name:'EL PREJUDICI',col:'#4a3b2a',speed:60};
+// Tinta segons el temps (decisió de l'autor): fins a 1:00 → 1000; fins a 2:00 → 300; més → 100.
+// Es compten els segons sencers que mostra el rellotge (1:00,9 encara és «1:00»).
+const PREJ_REWARD=[[60,1000],[120,300],[Infinity,100]];
+const prejReward=t=>{const f=Math.floor(t);for(const q of PREJ_REWARD)if(f<=q[0])return q[1];return 100;};
+const ARENA_W=1000,ARENA_H=700;
+const ERES=[["Les Homilies d'Organyà",48],['El Llibre de les bèsties',30],["El Segle d'Or valencià",12],['La Decadència',200],['La Renaixença',95],['El Modernisme',160],['El Noucentisme',190],['Les Avantguardes',330],['La postguerra',220],["La literatura d'avui",120]];
+function chapterInfo(ch){const i=(ch-1)%ERES.length,ed=Math.floor((ch-1)/ERES.length);return {name:ERES[i][0]+(ed>0?' · reedició '+roman(ed+1):''),hue:ERES[i][1],i};}
+const TARGETS=['FABRA','LLULL','TIRANT','CANIGÓ','RODOREDA','PARAULA','LLENGUA','ROSSINYOL','PAPALLONA','MALLORCA','VALÈNCIA','TINTA','PLOMA','POEMA','LLIBRE','ESTEL','AIGUA','VERDAGUER','MERCÈ','AUSIÀS','PLAÇA','DIAMANT','ALGUER','LLETRA','FORMENTOR','SOLITUD','ESPIGUES','VELES'];
+const ALPHA='AABCDEEFGILLMNOOPRRSSTTUVXÇ';
+const LLULL_L='BCDEFGHIK';
+const CH_TIME=360,BOSS_AT=[90,200,300],BOSS_MULT=[1,1.6,3.2];
+
+const CHARS=[
+  {id:'fabra',name:'Pompeu Fabra',tag:'El normativitzador',ini:'PF',color:'#1f3fbf',weapon:'dicc',hp:100,cost:0,bonus:{dmg:.10},passive:'+10% de dany',ult:'Normes ortogràfiques',ultd:"Corregeix tota la pantalla i les paraules donen el doble d'experiència"},
+  {id:'llull',name:'Ramon Llull',tag:"L'Art combinatòria",ini:'RL',color:'#7a2e8f',weapon:'roda',hp:100,cost:150,bonus:{area:.15},passive:"+15% d'àrea",ult:'Art General',ultd:'Nou discs gegants giren al teu voltant durant 6 segons'},
+  {id:'tirant',name:'Tirant lo Blanc',tag:'El cavaller',ini:'TB',color:'#b3261e',weapon:'espasa',hp:140,cost:300,bonus:{armor:2},passive:"+40 de vida i 2 d'armadura",ult:'Càrrega de Constantinoble',ultd:'Càrrega invulnerable de 3 segons que arrasa el que toca'},
+  {id:'rodoreda',name:'Mercè Rodoreda',tag:'La dels coloms',ini:'MR',color:'#1d7a5c',weapon:'coloms',hp:100,cost:500,bonus:{speed:.10,magnet:.25},passive:"+10% de velocitat, +25% d'imant",ult:'Vol de la plaça',ultd:'24 coloms travessen els errors'},
+  {id:'verdaguer',name:'Jacint Verdaguer',tag:'El poeta del Canigó',ini:'JV',color:'#c2560c',weapon:'flama',hp:100,cost:800,bonus:{xp:.15},passive:"+15% d'experiència",ult:'Flama del Pirineu',ultd:"Un anell de vuit focs t'acompanya durant 5 segons"},
+  {id:'march',name:'Ausiàs March',tag:'El poeta del segle XV',ini:'AM',color:'#2b8ac2',weapon:'veles',hp:100,cost:1100,bonus:{haste:.15},passive:"+15% de velocitat d'atac",ult:'Mar de veles',ultd:'Tres onades de vent empenyen els errors i esborren els trets'},
+  {id:'costa',name:'Miquel Costa i Llobera',tag:'El poeta del pi',ini:'CL',color:'#2e7d32',weapon:'pi',hp:120,cost:1400,bonus:{regen:.3},passive:'+20 de vida, +0,3 de vida/s',ult:'Arrels de Formentor',ultd:'Arrels a tota la pantalla durant 4 segons, i et cures'},
+  {id:'salva',name:'Maria Antònia Salvà',tag:'La veu del camp',ini:'MS',color:'#8a3bd1',weapon:'rima',hp:100,cost:1800,bonus:{dur:.15,xp:.10},passive:"+15% de durada, +10% d'experiència",ult:'Espigues en flor',ultd:'Un llamp de 40 salts atreu totes les lletres, que valen més'},
+  {id:'catala',name:'Víctor Català',tag:'La de Solitud',ini:'VC',color:'#9c4a12',weapon:'apos',hp:100,cost:2300,bonus:{crit:.08},passive:'+8% de crític',ult:'Solitud',ultd:"El temps s'atura 4 segons per als errors, els caps i els trets"}
+];
+
+// top: nivell a partir del qual l'efecte ja és al topall del joc (la millora es pot continuar comprant)
+const SHOP=[
+  {id:'vida',name:'Pell de pergamí',fx:l=>`+${l*10} de vida màxima`,base:20,g:1.45},
+  {id:'dany',name:'Tinta concentrada',fx:l=>`+${l*5}% de dany`,base:30,g:1.5},
+  {id:'vel',name:'Ploma lleugera',fx:l=>`+${l*3}% de velocitat`,base:25,g:1.55,top:50},
+  {id:'iman',name:'Lupa de copista',fx:l=>`+${l*8}% de radi de recollida`,base:20,g:1.45},
+  {id:'xp',name:'Erudició',fx:l=>`+${l*5}% d'experiència`,base:35,g:1.5},
+  {id:'regen',name:'Repòs del copista',fx:l=>`+${fmt1(l*.2)} de vida per segon`,base:40,g:1.55},
+  {id:'ult',name:'Inspiració',fx:l=>`+${l*6}% de càrrega del cop mestre`,base:45,g:1.55},
+  {id:'vit',name:'Escola de llengua',fx:l=>`Comences amb +${l*3} de vitalitat`,base:50,g:1.7,top:17},
+  {id:'tinta',name:'Mecenatge',fx:l=>`+${l*8}% de tinta guanyada`,base:50,g:1.6},
+  {id:'reroll',name:'Esborrany',fx:l=>`${1+l} canvis d'opcions per partida`,base:60,g:2.2}
+];
+const shopCost=(s,l)=>Math.floor(s.base*Math.pow(s.g,l));
+
+const RARITIES=[{name:'Comú',m:1,c:'#55607d'},{name:'Rar',m:1.5,c:'#1f6fd6'},{name:'Èpic',m:2.2,c:'#8a3bd1'},{name:'Llegendari',m:3.5,c:'#8a6200'}];
+const TOMES=[
+  {id:'forca',name:'Tom de Força',base:10,u:'%',t:'de dany',ap:(p,v)=>{p.dmg+=v/100;}},
+  {id:'cadencia',name:'Tom de Cadència',base:8,u:'%',t:"de velocitat d'atac",ap:(p,v)=>{p.haste+=v/100;}},
+  {id:'area',name:"Tom d'Àrea",base:10,u:'%',t:"d'àrea",ap:(p,v)=>{p.area+=v/100;}},
+  {id:'rapidesa',name:'Tom de Rapidesa',base:7,u:'%',t:'de velocitat',ap:(p,v)=>{p.speedMul+=v/100;}},
+  {id:'imant',name:"Tom d'Imant",base:20,u:'%',t:'de radi de recollida',ap:(p,v)=>{p.magnetMul+=v/100;}},
+  {id:'vida',name:'Tom de Vida',base:20,u:'',t:'de vida màxima',ap:(p,v)=>{p.maxHp+=v;p.hp=Math.max(1,Math.min(p.maxHp,p.hp+v));}},
+  {id:'regen',name:'Tom de Regeneració',base:.6,u:'',t:'de vida per segon',ap:(p,v)=>{p.regen+=v;}},
+  {id:'saviesa',name:'Tom de Saviesa',base:10,u:'%',t:"d'experiència",ap:(p,v)=>{p.xpMul+=v/100;}},
+  {id:'sort',name:'Tom de Sort',base:4,u:'%',t:'de crític i més raresa',ap:(p,v)=>{p.crit+=v/100;p.luck+=v/40;}},
+  {id:'armadura',name:"Tom d'Armadura",base:1.5,u:'',t:"d'armadura",ap:(p,v)=>{p.armor+=v;}},
+  {id:'evasio',name:"Tom d'Evasió",base:4,u:'%',t:"de probabilitat d'esquivar un cop",ap:(p,v)=>{p.evade+=v/100;}},
+  {id:'durada',name:'Tom de Durada',base:12,u:'%',t:'de durada dels efectes',ap:(p,v)=>{p.dur+=v/100;}},
+  {id:'fortuna',name:'Tom de Fortuna',base:12,u:'%',t:"més objectes i enemics d'elit",ap:(p,v)=>{p.fortune+=v/100;}},
+  {id:'malediccio',name:'Tom de Maledicció',base:10,u:'%',t:"més enemics, +15% d'experiència per cada 10%",ap:(p,v)=>{p.curse+=v/100;p.xpMul+=v/100*1.5;}},
+  {id:'copies',name:'Tom de Còpies',base:1,u:'',t:'projectil a les armes de tret',ap:(p,v)=>{p.extraProj+=v;},fixed:true,max:3,w:.35},
+  {id:'rebot',name:'Tom de Rebot',base:1,u:'',t:'rebot als diccionaris, accents i coloms',ap:(p,v)=>{p.bounce+=v;},fixed:true,max:3,w:.4}
+];
+const tomeDesc=(T,v)=>`+${fmt1(v)}${T.u} ${T.t}`;
+
+// Objectes del mapa
+const OBJS={
+  dicc:{name:'Diccionari obert',good:true,w:1.3,vit:3,desc:'Tria 1 tom entre 3 (rar o millor)'},
+  ateneu:{name:'Ateneu popular',good:true,w:1,vit:8,desc:"Queda't 5 s dins el cercle: millora una arma"},
+  rosa:{name:'Rosa i llibre',good:true,w:1,vit:4,desc:'Atreu totes les lletres i cura un 20%'},
+  mestre:{name:"Mestre d'escola",good:true,w:.8,vit:5,desc:'Duplica un dels teus toms'},
+  retol:{name:'Rètol per corregir',good:true,w:1.3,vit:6,desc:'Corregeix-lo i guanya experiència'},
+  font:{name:'Font del Canigó',good:true,w:.6,vit:3,desc:'Cura tota la vida'},
+  traductor:{name:'Traductor automàtic',good:false,w:1,vit:-12,desc:'+35% de dany',cost:'Els enemics deixen un 20% menys de lletres'},
+  calcs:{name:'Cofre de calcs',good:false,w:.9,vit:-10,desc:'Un tom llegendari a l\'atzar',cost:'Els enemics van un 15% més ràpid'},
+  publi:{name:'Publicitat amb faltes',good:false,w:1,vit:-8,desc:'Tinta ara mateix (no depèn de la vitalitat)',cost:'La falta queda escrita'},
+  altaveu:{name:"Altaveu d'anglicismes",good:false,w:.8,vit:-10,desc:'+1 projectil a les armes de tret',cost:'Apareixen molts més anglicismes'},
+  pacte:{name:'Pacte del barbarisme',good:false,w:.6,vit:-20,desc:'Cura total i 3 nivells de cop',cost:'La llengua en surt molt malmesa'},
+  follet:{name:'Pacte amb el Follet',good:null,w:.8,vit:0,desc:"Dona-li 3 toms diferents a canvi d'un espai d'arma"},
+  armanova:{name:'Arma del Follet',good:true,w:0,vit:0,desc:'Recull-la'}
+};
+const OBJ_KEYS=Object.keys(OBJS);
+
+// ----- connexió amb la resta de fitxers -----
+Object.assign(L,{ETYPES,BEH_INFO,CORR,CORR_KEYS,GLOSS_TOTAL,BOSSK,FOLK,PREJUDICIS,PREJ_REWARD,prejReward,ARENA_W,ARENA_H,chapterInfo,TARGETS,ALPHA,
+  LLULL_L,CH_TIME,BOSS_AT,BOSS_MULT,CHARS,SHOP,shopCost,RARITIES,TOMES,tomeDesc,OBJS,OBJ_KEYS});
+})(window.__lletrabonk);

@@ -52,7 +52,7 @@ No cal que siguin perfectes. Quan me'ls passis:
 
 ### Registre d'autoria
 
-Per a cada imatge, apunta a `assets/README.md` la data, l'eina (Nano Banana 3) i què hi has canviat tu (elecció d'animal, retocs, correccions). Desa també les variants descartades: documenten les teves decisions.
+Per a cada imatge, apunta a `assets/README.md` la data, l'eina (Nano Banana 3) i què hi has canviat tu (elecció d'animal, retocs, correccions). Les variants descartades no cal desar-les al projecte (decisió de l'autor, 23-12-2026).
 
 ---
 
