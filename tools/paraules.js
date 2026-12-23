@@ -32,11 +32,21 @@ if (creuades.length) console.error('ATENCIÓ: formes correctes que també surten
 let o = '# Paraules del joc\n\n';
 o += 'Llista de tots els errors que apareixen com a enemics, amb la forma correcta que es mostra quan es corregeixen.\n';
 o += 'Generada automàticament amb `node tools/paraules.js` a partir de `js/dades.js`. No l\'editis a mà: canvia la llista `ETYPES` i torna a executar l\'eina.\n';
+// Significat del signe de cada categoria (camp `ic`), validat per l'autor el 23-12-2026
+const SIGNES = {
+  barb: 'Lletra del castellà que el català no té', falta: 'Una lletra accentuada', calc: "«Igual que»: copia l'estructura del castellà",
+  doble: 'Dues lletres', angl: 'En català, només surt en manlleus i noms estrangers', dier: 'Una lletra amb dièresi', guio: 'El guionet mateix',
+  bv: 'Una de les dues lletres', gal: 'Lletra pròpia del francès', ital: 'Per la doble zeta italiana (*pizza*)',
+};
+const cats = Object.keys(ETYPES).filter((k) => !ETYPES[k].noGloss);
+for (const k of cats) if (!SIGNES[k]) console.error('ATENCIÓ: falta el significat del signe de', k);
+o += '\n## Signes de les categories\n\nCada paraula porta un signe a la cantonada que n\'indica la categoria, per no dependre només del color. Signes validats per l\'autor el 23-12-2026.\n\n| Signe | Categoria | Per què | Paraules |\n|:-:|---|---|--:|\n';
+for (const k of cats) o += `| **${ETYPES[k].ic}** | ${ETYPES[k].name} | ${SIGNES[k] || ''} | ${Object.keys(ETYPES[k].words).length} |\n`;
 let n = 0;
 for (const k in ETYPES) {
   const T = ETYPES[k];
   if (T.noGloss) continue;
-  o += `\n## ${T.name}\n\nClau: \`${k}\` · Comportament: ${BEH[T.beh].toLowerCase()}.\n\n| Error | Forma correcta |\n|---|---|\n`;
+  o += `\n## ${T.name}\n\nSigne: **${T.ic}** · Clau: \`${k}\` · Comportament: ${BEH[T.beh].toLowerCase()}.\n\n| Error | Forma correcta |\n|---|---|\n`;
   for (const w in T.words) { o += `| ${w} | ${T.words[w]} |\n`; n++; }
 }
 o += `\nTotal: ${n} paraules.\n`;

@@ -719,3 +719,27 @@ El joc passa de 115 a 113 paraules. Si l'autor vol recuperar alguna de les dues,
 | v | Confusió entre B i V | Una de les dues lletres |
 | œ | Mot francès | Lletra pròpia del francès |
 | z | Mot italià | Per la doble zeta italiana (*pizza*) |
+
+## 2026-12-23 (tarda) · Signes validats i ampliació a 300 paraules
+
+Paraules literals de l'autor:
+
+- Signes de les categories: «Validats. Hi estic d'acord. Fes constar l'equivalència dels signes a la documentació del joc per comprovar-los o recordarlos més endavant.»
+- Cops mestres: «Forma part de les proves que faré més tard i de les proves que faran els jugadors.»
+- Paraules: «Vull afegir més paraules.» «Realitza un buidatge de paraules al DIEC que siguin interessants d'incloure al joc. Han de ser paraules que puguin rebre l'assignació de qualque categoria d'errada de les actuals. Si ho necessites consulta webs externs. Seria interessant ampliar la llista fins a les 300 paraules. De moment.»
+- Prejudicis: «Tasca meva pendent per aquests propers dies.»
+
+### Com s'ha fet
+
+- **Signes:** l'equivalència és a `docs/paraules.md`, a dalt de tot, i a la taula de la secció 5.8 de `CLAUDE.md`.
+- **Sense buidatge del DIEC2:** l'avís legal de l'IEC no el permet sense autorització escrita. Les 187 paraules noves les ha proposades Claude; l'autor les ha acceptades (vegeu la resposta de sota).
+- **Comprovació:** totes s'han contrastat amb el diccionari lliure de Softcatalà (el del corrector ortogràfic). L'error no hi pot ser com a paraula catalana i la forma correcta hi ha de ser; els calcs i les altres expressions de més d'una paraula, el corrector no els pot jutjar i s'han triat per criteri. El diccionari no s'ha copiat al projecte.
+- **Consultes soltes al DIEC2:** «disfrutar», «vivenda», «barco», «parking» i «maestro» no hi són. El diccionari de Softcatalà, que també recull formes valencianes, admet les tres primeres; s'ha seguit l'IEC.
+- **Descartades** perquè el diccionari admet la forma com a paraula catalana, encara que sigui amb un altre sentit: «selfie», «software», «hardware», «show», «hobby», «gavardina», «pomelo», «fontaner» i «calcetins», entre d'altres. També s'han descartat les faltes d'accent que coincideixen amb un verb («telefon», «pagina», «ultim»…).
+
+### Resposta de l'autor
+
+- «Disfrutar, vivenda i barco són errades. Poden aparèixer. Són gaudir, habitatge i vaixell. Softcatalà marca paraules poc genuïnes. La resta també les pots deixar.»
+- «Actualitza el repositori amb les 300 paraules. Així serà més interessant el joc. Si detect qualque errada, ja la corregirem»
+
+La llista queda acceptada, també les paraules d'abans que Claude havia assenyalat («musica», «historia», «nomes», «aixo», «gafes», «online», «feedback» i «fake»).

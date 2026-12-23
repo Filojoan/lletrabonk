@@ -2,6 +2,10 @@
 
 ## [0.2.0-dev] · en desenvolupament
 
+**300 paraules (23-12-2026):** petició de l'autor (vegeu `docs/disseny.md`).
+- La llista d'errors passa de 113 a 300 paraules, repartides entre les deu categories.
+- `docs/paraules.md` explica què vol dir el signe de cada categoria.
+
 **Cops mestres i recompte d'errors (23-12-2026):** decisions de l'autor (vegeu `docs/disseny.md`).
 - L'atac especial es diu ara **cop mestre**, i cada autor en té un de propi: discs gegants (Llull), càrrega (Tirant), coloms (Rodoreda), focs (Verdaguer), onades de vent (March), arrels que curen (Costa i Llobera), un llamp de 40 salts (Salvà) i el temps aturat (Víctor Català). Fabra continua corregint tota la pantalla, ara amb el doble d'experiència. L'explicació surt a la fitxa de cada autor.
 - «Errors corregits» només compta paraules: ja no hi sumen la «b» i la «v» soltes ni els caps, i ara hi compten els rètols i la publicitat corregits.

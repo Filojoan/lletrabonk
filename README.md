@@ -32,12 +32,12 @@ Cal la carpeta sencera: `index.html` necessita al costat les carpetes `js/` (el 
 - **12 objectes de mapa**: 6 que ajuden la llengua, 5 tractes que donen poder a canvi de malmetre-la (es poden acceptar o rebutjar) i el Pacte amb el Follet.
 - **9 autors**, **12 armes** (fins al nivell 10), **16 toms** (fins a 10 vegades) i **6 caps del folklore català** amb patrons propis i segona fase.
 - **Un cop mestre propi per a cada autor**: discs gegants, coloms, focs, onades de vent, arrels que curen, el temps aturat…
-- **113 errors** en 10 categories (barbarismes, accents, dièresi, dobles consonants, guionets, B/V, anglicismes, mots francesos i italians, calcs), cadascuna amb un comportament propi.
+- **300 errors** en 10 categories (barbarismes, accents, dièresi, dobles consonants, guionets, B/V, anglicismes, mots francesos i italians, calcs), cadascuna amb un comportament propi.
 - **Pacte amb el Follet**: tres toms a canvi d'un espai d'arma.
 - **Retrats i sprites animats dels nou autors:** Pompeu Fabra, Ramon Llull, Tirant lo Blanc, Mercè Rodoreda, Jacint Verdaguer, Ausiàs March, Miquel Costa i Llobera, Maria Antònia Salvà i Víctor Català.
 - **Sprites de les armes** dissenyats per l'autor: les dotze armes tenen dibuix propi en pixel art.
 - **Progrés permanent**: Biblioteca de millores sense límit, glossari de correccions i desament al navegador amb codi d'exportació.
-- **Opcions de comoditat**: lletra més espaiada i menys moviment (sense sacsejades ni parpelleigs), i un signe a cada paraula que n'indica la categoria, per no dependre només del color.
+- **Opcions de comoditat**: lletra més espaiada i menys moviment (sense sacsejades ni parpelleigs), i un signe a cada paraula que n'indica la categoria, per no dependre només del color (vegeu [què vol dir cada signe](docs/paraules.md)).
 - **Comptes i classificació en línia** (opcional): amb un nom i una contrasenya, sense correu, les partides entren a la classificació del capítol més alt i dels errors corregits (de sempre i de la setmana). El servidor comprova cada partida. En obrir el joc es pot triar entre jugar com a convidat o entrar amb el compte, i el menú mostra els 20 primers de la setmana. Sense compte o sense connexió, el joc funciona igual. La política de privadesa és dins el joc; el detall tècnic és a [`servidor/`](servidor/README.md).
 
 ## Estat

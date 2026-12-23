@@ -3,9 +3,26 @@
 Llista de tots els errors que apareixen com a enemics, amb la forma correcta que es mostra quan es corregeixen.
 Generada automàticament amb `node tools/paraules.js` a partir de `js/dades.js`. No l'editis a mà: canvia la llista `ETYPES` i torna a executar l'eina.
 
+## Signes de les categories
+
+Cada paraula porta un signe a la cantonada que n'indica la categoria, per no dependre només del color. Signes validats per l'autor el 23-12-2026.
+
+| Signe | Categoria | Per què | Paraules |
+|:-:|---|---|--:|
+| **ñ** | Barbarisme castellà | Lletra del castellà que el català no té | 43 |
+| **à** | Falta d'accent | Una lletra accentuada | 35 |
+| **=** | Calc del castellà | «Igual que»: copia l'estructura del castellà | 28 |
+| **2** | Dobles consonants i ela geminada | Dues lletres | 35 |
+| **w** | Anglicisme | En català, només surt en manlleus i noms estrangers | 30 |
+| **ï** | Falta de dièresi | Una lletra amb dièresi | 30 |
+| **-** | Guionet de més o de menys | El guionet mateix | 27 |
+| **v** | Confusió entre B i V | Una de les dues lletres | 27 |
+| **œ** | Mot francès sense adaptar | Lletra pròpia del francès | 23 |
+| **z** | Mot italià sense adaptar | Per la doble zeta italiana (*pizza*) | 22 |
+
 ## Barbarisme castellà
 
-Clau: `barb` · Comportament: et persegueix.
+Signe: **ñ** · Clau: `barb` · Comportament: et persegueix.
 
 | Error | Forma correcta |
 |---|---|
@@ -30,10 +47,32 @@ Clau: `barb` · Comportament: et persegueix.
 | cumpleanys | aniversari |
 | ademés | a més |
 | desde | des de |
+| disfrutar | gaudir |
+| vivenda | habitatge |
+| barco | vaixell |
+| bocadillo | entrepà |
+| bombilla | bombeta |
+| camarer | cambrer |
+| cartero | carter |
+| conseguir | aconseguir |
+| cuidado | compte |
+| cuadro | quadre |
+| folleto | fullet |
+| monyeco | ninot |
+| mueble | moble |
+| novio | xicot |
+| sombra | ombra |
+| susto | ensurt |
+| aburrit | avorrit |
+| almenos | almenys |
+| cepillo | raspall |
+| olvidar | oblidar |
+| averiguar | esbrinar |
+| asco | fàstic |
 
 ## Falta d'accent
 
-Clau: `falta` · Comportament: ràpid i fràgil.
+Signe: **à** · Clau: `falta` · Comportament: ràpid i fràgil.
 
 | Error | Forma correcta |
 |---|---|
@@ -52,10 +91,30 @@ Clau: `falta` · Comportament: ràpid i fràgil.
 | anglés | anglès |
 | pagés | pagès |
 | cançò | cançó |
+| politica | política |
+| matematica | matemàtica |
+| gramatica | gramàtica |
+| lexic | lèxic |
+| camera | càmera |
+| proxim | pròxim |
+| rapid | ràpid |
+| facil | fàcil |
+| dificil | difícil |
+| util | útil |
+| exit | èxit |
+| interes | interès |
+| despres | després |
+| aqui | aquí |
+| nacio | nació |
+| jardi | jardí |
+| germa | germà |
+| nuvol | núvol |
+| esglesia | església |
+| familia | família |
 
 ## Calc del castellà
 
-Clau: `calc` · Comportament: lent i resistent.
+Signe: **=** · Clau: `calc` · Comportament: lent i resistent.
 
 | Error | Forma correcta |
 |---|---|
@@ -67,10 +126,30 @@ Clau: `calc` · Comportament: lent i resistent.
 | en quant a | pel que fa a |
 | en cas de que | en cas que |
 | hi ha que | cal |
+| per lo tant | per tant |
+| per lo menys | almenys |
+| a lo millor | potser |
+| degut a que | ja que |
+| sense embarg | tanmateix |
+| a mida que | a mesura que |
+| tal i com | tal com |
+| per suposat | és clar |
+| tirar a faltar | trobar a faltar |
+| donar pena | fer pena |
+| donar por | fer por |
+| donar vergonya | fer vergonya |
+| donar un passeig | fer un passeig |
+| sempre i quan | sempre que |
+| mentres tant | mentrestant |
+| els demés | els altres |
+| en serio | de debò |
+| contra més | com més |
+| lo mateix | el mateix |
+| deu de ser | deu ser |
 
 ## Dobles consonants i ela geminada
 
-Clau: `doble` · Comportament: es duplica una vegada.
+Signe: **2** · Clau: `doble` · Comportament: es duplica una vegada.
 
 | Error | Forma correcta |
 |---|---|
@@ -89,10 +168,30 @@ Clau: `doble` · Comportament: es duplica una vegada.
 | ferocarril | ferrocarril |
 | aribar | arribar |
 | guera | guerra |
+| comisió | comissió |
+| discusió | discussió |
+| impresió | impressió |
+| expresió | expressió |
+| profesió | professió |
+| clasificar | classificar |
+| necesari | necessari |
+| asociació | associació |
+| misatge | missatge |
+| pasaport | passaport |
+| caretera | carretera |
+| conexió | connexió |
+| inmens | immens |
+| inmediat | immediat |
+| excelent | excel·lent |
+| colaborar | col·laborar |
+| instalar | instal·lar |
+| paralel | paral·lel |
+| installació | instal·lació |
+| solicitud | sol·licitud |
 
 ## Anglicisme
 
-Clau: `angl` · Comportament: dispara de lluny.
+Signe: **w** · Clau: `angl` · Comportament: dispara de lluny.
 
 | Error | Forma correcta |
 |---|---|
@@ -107,10 +206,29 @@ Clau: `angl` · Comportament: dispara de lluny.
 | meeting | reunió |
 | weekend | cap de setmana |
 | feedback | comentaris |
+| parking | aparcament |
+| marketing | màrqueting |
+| casting | càsting |
+| ranking | rànquing |
+| sandwich | sandvitx |
+| football | futbol |
+| basket | bàsquet |
+| chat | xat |
+| click | clic |
+| sorry | perdó |
+| like | m'agrada |
+| follower | seguidor |
+| scanner | escàner |
+| slogan | eslògan |
+| stress | estrès |
+| leader | líder |
+| standard | estàndard |
+| cocktail | còctel |
+| ticket | tiquet |
 
 ## Falta de dièresi
 
-Clau: `dier` · Comportament: avança en zigzag.
+Signe: **ï** · Clau: `dier` · Comportament: avança en zigzag.
 
 | Error | Forma correcta |
 |---|---|
@@ -124,10 +242,30 @@ Clau: `dier` · Comportament: avança en zigzag.
 | egoïsme | egoisme |
 | traduïr | traduir |
 | conduïr | conduir |
+| ruina | ruïna |
+| cocaina | cocaïna |
+| proteina | proteïna |
+| bilingue | bilingüe |
+| sequència | seqüència |
+| frequent | freqüent |
+| ambiguitat | ambigüitat |
+| llengues | llengües |
+| veins | veïns |
+| suissa | suïssa |
+| gratuit | gratuït |
+| construit | construït |
+| traidor | traïdor |
+| aillar | aïllar |
+| agrait | agraït |
+| fluïd | fluid |
+| reünir | reunir |
+| heroïsme | heroisme |
+| reduïr | reduir |
+| produïr | produir |
 
 ## Guionet de més o de menys
 
-Clau: `guio` · Comportament: fa envestides en línia recta.
+Signe: **-** · Clau: `guio` · Comportament: fa envestides en línia recta.
 
 | Error | Forma correcta |
 |---|---|
@@ -140,10 +278,28 @@ Clau: `guio` · Comportament: fa envestides en línia recta.
 | extra-escolar | extraescolar |
 | anti-virus | antivirus |
 | escura-dents | escuradents |
+| vint i cinc | vint-i-cinc |
+| cinc cents | cinc-cents |
+| sud americà | sud-americà |
+| sudest | sud-est |
+| nord oest | nord-oest |
+| dutxar se | dutxar-se |
+| digues me | digues-me |
+| para-caigudes | paracaigudes |
+| guardaroba | guarda-roba |
+| ex-president | expresident |
+| auto-escola | autoescola |
+| super-mercat | supermercat |
+| micro-ones | microones |
+| video-joc | videojoc |
+| trenca-closques | trencaclosques |
+| cap-i-cua | capicua |
+| pitroig | pit-roig |
+| penyasegat | penya-segat |
 
 ## Confusió entre B i V
 
-Clau: `bv` · Comportament: en morir es parteix en una b i una v.
+Signe: **v** · Clau: `bv` · Comportament: en morir es parteix en una b i una v.
 
 | Error | Forma correcta |
 |---|---|
@@ -156,10 +312,28 @@ Clau: `bv` · Comportament: en morir es parteix en una b i una v.
 | mòvil | mòbil |
 | automòvil | automòbil |
 | haber | haver |
+| caball | cavall |
+| estaba | estava |
+| volígraf | bolígraf |
+| nerbi | nervi |
+| serbei | servei |
+| cerbell | cervell |
+| cerbesa | cervesa |
+| abet | avet |
+| abellana | avellana |
+| calv | calb |
+| reventar | rebentar |
+| viga | biga |
+| vasc | basc |
+| núbol | núvol |
+| savó | sabó |
+| cobard | covard |
+| arrivar | arribar |
+| aprobar | aprovar |
 
 ## Mot francès sense adaptar
 
-Clau: `gal` · Comportament: només rep la meitat del dany.
+Signe: **œ** · Clau: `gal` · Comportament: només rep la meitat del dany.
 
 | Error | Forma correcta |
 |---|---|
@@ -171,10 +345,25 @@ Clau: `gal` · Comportament: només rep la meitat del dany.
 | chalet | xalet |
 | menu | menú |
 | chauffeur | xofer |
+| cognac | conyac |
+| buffet | bufet |
+| purée | puré |
+| soufflé | suflé |
+| champignon | xampinyó |
+| cliché | clixé |
+| maquillage | maquillatge |
+| massage | massatge |
+| reportage | reportatge |
+| foulard | fulard |
+| beige | beix |
+| chimpanzé | ximpanzé |
+| début | debut |
+| maillot | mallot |
+| mayonnaise | maionesa |
 
 ## Mot italià sense adaptar
 
-Clau: `ital` · Comportament: t'encercla i s'hi abalança.
+Signe: **z** · Clau: `ital` · Comportament: t'encercla i s'hi abalança.
 
 | Error | Forma correcta |
 |---|---|
@@ -185,5 +374,20 @@ Clau: `ital` · Comportament: t'encercla i s'hi abalança.
 | maccheroni | macarrons |
 | tiramisu | tiramisú |
 | confetti | confeti |
+| broccoli | bròquil |
+| zucchini | carbassó |
+| parmigiano | parmesà |
+| gelato | gelat |
+| violoncello | violoncel |
+| libretto | llibret |
+| ghetto | gueto |
+| ballerina | ballarina |
+| bancarotta | bancarrota |
+| lotteria | loteria |
+| prosciutto | pernil |
+| gondola | góndola |
+| arlecchino | arlequí |
+| maestro | mestre |
+| carnevale | carnaval |
 
-Total: 113 paraules.
+Total: 300 paraules.

@@ -34,7 +34,7 @@ Aquestes regles són la base de la protecció de l'obra. No les saltis mai.
 
 - **Joc en fitxers, sense compilació** (decisió de l'autor, 22-12-2026; substitueix «un sol fitxer»): `index.html` (HTML), `css/joc.css` i `js/*.js`, carregats amb `<script src>` normals i en ordre. **Mai mòduls** (`type="module"`, `import`): no funcionen amb doble clic. No hi ha npm, ni frameworks, ni dependències externes. **No n'afegeixis** sense que l'autor ho demani.
 - **Com es comparteixen les coses entre fitxers:** cada fitxer és una funció tancada en mode estricte que rep l'objecte intern `L`. Dalt hi ha què agafa dels fitxers anteriors (`const {…}=L`) i baix què exporta (`Object.assign(L,{…})`), què agafa dels posteriors (`L.link`) i la còpia de les variables que canvien (`L.sync`). Si fas servir en un fitxer una cosa d'un altre, afegeix-la als dos llocs. **Les variables compartides que canvien** (`G`, `state`, `save`, `isTouch`, `selChar`, `W`, `H`, `DPR`, `ZOOM`, `RS`, `wantDash`, `wantUlt`, `tancMsg`, `lbUsed`, `resetArmed`) s'assignen **sempre** amb `set({nom:valor})`, mai directament; canviar-ne una propietat (`G.t=…`) és normal. `main.js` esborra `L` de `window` al final: només ha de quedar visible `__lb`.
-- **Versions:** les etiquetes `<script>` i `<link>` porten `?v=<versió>`. **En cada publicació cal canviar-lo a totes**, perquè el navegador no barregi fitxers vells i nous.
+- **Versions:** les etiquetes `<script>` i `<link>` porten `?v=<versió>` (si la versió no canvia, afegeix-hi un número: `0.2.0-dev.2`, `.3`…). **En cada publicació cal canviar-lo a totes**, perquè el navegador no barregi fitxers vells i nous.
 - **Política de seguretat (CSP):** a la capçalera d'`index.html`. Només deixa carregar fitxers propis i connectar amb Supabase. No hi pot haver codi JavaScript dins l'HTML (ni `<script>` en línia ni `onclick="…"`).
 - **Ha de funcionar sense servidor ni connexió**, obrint `index.html` amb doble clic (`file://`) en Chrome, Firefox, Safari o Edge, i també a GitHub Pages.
 - **Comptes i classificacions en línia** (decisió de l'autor, 19 i 20-12-2026; vegeu `docs/disseny.md`): l'**única** connexió a internet permesa és la del projecte Supabase de Lletrabonk (`https://nkuduphpineuswqfvvfw.supabase.co`), amb `fetch` directe a la seva API i **sense cap biblioteca externa**. És opcional: sense connexió, el joc funciona igual i només desapareix la part en línia. Al codi hi va només la clau pública (`sb_publishable_…`); **la clau secreta i la contrasenya de la base de dades no han d'aparèixer mai** al joc, al repositori ni a la conversa. Els jugadors no escriuen mai directament a les taules: tot passa per les funcions de `servidor/esquema.sql` (`SECURITY DEFINER`, `search_path` buit i noms complets `public.…`, `auth.…`). Cada canvi a l'esquema s'ha de provar amb `curl` cridant cada funció almenys una vegada. I s'ha de copiar també al repositori privat de còpies (`Filojoan/lletrabonk-copies`, `restauracio/lletrabonk-esquema.sql`), que el fa servir per restaurar. La sessió es desa fora de `save` (que s'exporta en el codi de desament).
@@ -186,21 +186,21 @@ Patrons decidits per Claude, pendents de revisió de l'autor; la flauta del Foll
 
 ### 5.8 Enemics: categories d'error (idea de l'autor sobre l'inventari; comportaments decidits per Claude)
 
-113 paraules en 10 categories, cadascuna amb un comportament propi. La llista completa és a `docs/paraules.md`. **L'autor, com a filòleg, ha de validar les paraules.**
+300 paraules en 10 categories, cadascuna amb un comportament propi i un signe (camp `ic`, validats per l'autor el 23-12-2026; el significat és a `docs/paraules.md`). La llista completa és a `docs/paraules.md`. **L'autor, com a filòleg, ha de validar les paraules.**
 
-| Clau | Categoria | Comportament | Apareix a partir de |
-|---|---|---|---|
-| `barb` | Barbarisme castellà | Persegueix | 0 s |
-| `falta` | Falta d'accent | Ràpid i fràgil | 20 s |
-| `calc` | Calc del castellà | Lent i resistent | 45 s |
-| `doble` | Dobles consonants i ela geminada | Es duplica una vegada | 65 s |
-| `angl` | Anglicisme | Dispara de lluny | 85 s |
-| `dier` | Falta de dièresi | Zigzag | 110 s |
-| `guio` | Guionet de més o de menys | Envestides avisades amb «!» | 135 s |
-| `bv` | Confusió entre B i V | En morir es parteix en una «b» i una «v» | 160 s |
-| `gal` | Mot francès sense adaptar | Rep la meitat de dany | 190 s |
-| `ital` | Mot italià sense adaptar | Encercla el jugador i s'hi abalança | 220 s |
-| `mini` | Lletra solta (intern) | Ràpid; no surt al glossari | — |
+| Clau | Signe | Categoria | Comportament | Apareix a partir de |
+|---|:-:|---|---|---|
+| `barb` | ñ | Barbarisme castellà | Persegueix | 0 s |
+| `falta` | à | Falta d'accent | Ràpid i fràgil | 20 s |
+| `calc` | = | Calc del castellà | Lent i resistent | 45 s |
+| `doble` | 2 | Dobles consonants i ela geminada | Es duplica una vegada | 65 s |
+| `angl` | w | Anglicisme | Dispara de lluny | 85 s |
+| `dier` | ï | Falta de dièresi | Zigzag | 110 s |
+| `guio` | - | Guionet de més o de menys | Envestides avisades amb «!» | 135 s |
+| `bv` | v | Confusió entre B i V | En morir es parteix en una «b» i una «v» | 160 s |
+| `gal` | œ | Mot francès sense adaptar | Rep la meitat de dany | 190 s |
+| `ital` | z | Mot italià sense adaptar | Encercla el jugador i s'hi abalança | 220 s |
+| `mini` | — | Lletra solta (intern) | Ràpid; no surt al glossari | — |
 
 Els temps d'aparició s'acceleren als capítols alts (×(1 + 0,35·(capítol−1))).
 
@@ -372,7 +372,7 @@ Entrada a `OBJS` (`good: true` verd, `false` morat, `null` neutre), dibuix a `dr
 
 ## 10. Pendent
 
-- **Revisió de l'autor** (vegeu `docs/disseny.md`, 23-12-2026): signes de les categories (se li ha explicat el significat) i equilibri dels nou cops mestres. La decoració dels terres està acceptada.
+- **Revisió de l'autor** (vegeu `docs/disseny.md`, 23-12-2026): equilibri dels nou cops mestres, que comprovarà jugant i amb les proves dels jugadors. La decoració dels terres i els signes de les categories estan acceptats.
 - **Servidor:** l'autor va executar el nou `servidor/esquema.sql` a Supabase el 23-12-2026; provat amb comptes de prova (desempat, fites, classificacions i accessos anònims rebutjats), i `restauracio/lletrabonk-esquema.sql` del repositori de còpies ja és igual.
 - **Prejudicis lingüístics:** l'autor ha de donar la llista (noms) i el text de l'explicació de cadascun (`PREJUDICIS`). Quan la doni, Claude proposarà una mecànica de combat per a cada prejudici.
 - **Revisió de l'autor** de les decisions visuals de Claude del 17-12-2026 (vespre): vel sobre el terra, marcs de cada tipus de paraula, efectes, colors dels prejudicis, fons del menú i lema «Salva la llengua. Defensa-la.» (vegeu `docs/disseny.md`). Els terres de les Homilies (B) i de la Renaixença (C) s'assemblen molt.
@@ -382,7 +382,7 @@ Entrada a `OBJS` (`good: true` verd, `false` morat, `null` neutre), dibuix a `dr
 - **Atacs de fase dels caps** (idea de l'autor, 21-12-2026): fets el Follet, la Bruixa i el Dimoni, amb els sprites de la foguera i del bassal; falten el gegant, la mòpia i el cíclop.
 - **Enciclopèdia de criatures** (idea de l'autor, 18-12-2026; concretada el 20-12-2026): un inventari de criatures amb els retrats dels caps, que el jugador **desbloqueja a mesura que avança** i que **apareix a la fitxa del seu compte**. Els retrats del Follet, la bruixa, el dimoni, la mòpia, el cíclop i el gegant (`assets/originals/<clau>-retrat.png`) es reserven per a aquesta enciclopèdia. No la programis fins que l'autor escrigui les definicions i explicacions de cada criatura (no n'inventis cap).
 - **Sprites dels atacs, del portal i dels objectes del mapa** (idea de l'autor, 17-12-2026; inventari a `docs/llista-sprites.md`). Les armes ja tenen el disseny de l'autor i els prompts a `docs/prompts-armes.md`; ja hi són totes dotze. La Flama del Canigó ja és la versió 2 (18-12-2026). Fets: el cofre, el tret enemic i les lletres d'experiència (20-12-2026; fitxes de 20 px i 26 px les grosses; `gemSprite`), el portal i els 13 objectes del mapa (21-12-2026), i el títol (proposta 3, triada per l'autor «de moment», 21-12-2026; prompts a `docs/prompts-mapa.md`) (`python tools/sprites.py arma <imatge> <clau> <amplada del fitxer> [--graella CxF] [--sense-retall] [--separa-esquerra <amplada>] [--carpeta mapa|titol] [--retall-propi]`).
-- **Revisió filològica de les 113 paraules** (`docs/paraules.md`). Casos que l'autor ha de mirar especialment: «dona igual», «en quant a», les hipercorreccions «egoïsme» i «traduïr», l'adaptació «tiramisú», i «café», «francés», «anglés» i «pagés», que l'IEC considera acceptables amb accent agut (vegeu `docs/disseny.md`, 17-12-2026).
+- **Revisió filològica de les 300 paraules** (`docs/paraules.md`; les 187 darreres les va proposar Claude i l'autor les va acceptar el 23-12-2026; si hi detecta cap errada, es corregirà). No es pot fer cap buidatge del DIEC2 (secció 2, punt 7): per ampliar la llista, contrasta-la amb el diccionari lliure de Softcatalà i consulta al DIEC2 només casos solts. Casos que l'autor ha de mirar especialment: «dona igual», «en quant a», les hipercorreccions «egoïsme» i «traduïr», l'adaptació «tiramisú», i «café», «francés», «anglés» i «pagés», que l'IEC considera acceptables amb accent agut (vegeu `docs/disseny.md`, 17-12-2026).
 - **Equilibri** després que l'autor jugui amb els límits nous.
 - **Comptes i classificacions** (20-12-2026): l'autor ha triat la classificació «Aquesta setmana» (no la del mes) i les còpies amb GitHub Actions al repositori privat `Filojoan/lletrabonk-copies` (fetes i assajades el 20-12-2026; vegeu `servidor/README.md`); desempat de «Capítol més alt» decidit el 22-12-2026 (arribar-hi abans); queden pendents els noms amb accents o no, la revisió de la política de privadesa (`#sPrivadesa`).
 - **Fase 2: progrés al núvol** (pla aprovat per l'autor el 21-12-2026; **no s'implementa fins que ho digui**, ara toca provar mecàniques amb jugadors). Gratuït, al mateix projecte Supabase: taula `progres`, funcions `llegeix_progres` i `desa_progres`, i `p_tinta` a `acaba_partida`. Decisions de l'autor, entre opcions proposades per Claude: comprovacions bàsiques al servidor contra les trampes, i, si hi ha dos dispositius, s'ajunta el millor de cada un. Pla complet: `/home/joan/.claude/plans/aquesta-fase-2-de-tidy-thompson.md` (fora del repositori).
