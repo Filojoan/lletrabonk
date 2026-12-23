@@ -4,7 +4,7 @@
 'use strict';
 const {set,$,ALPHA,ARENA_H,ARENA_W,BASE_SLOTS,BOSSK,BOSS_AT,BOSS_MULT,CAP,CHARS,CH_TIME,CORR,CORR_KEYS,DEAL_MAX,ETYPES,FLAUTA,MAX_SLOTS,OBJS,OBJ_KEYS,
   PREJUDICIS,RARITIES,TARGETS,TAU,TOMES,TOME_MAX,WEAPONS,WEAPON_MAX,areaOf,bossAI,bossArt,bossDeadSprite,bossDown,chapterInfo,clamp,copVelocitat,enemySprite,esc,
-  fmt,fmt1,fmtTime,loadBosses,lv,makeBoss,persist,pick,prejReward,rand,roman,sfx,spawnBoss,syncSave,tempsAturat,tomeDesc,tryUlt,updateHazards,updateUlt}=L;
+  fmt,fmt1,fmtTime,loadBosses,lv,makeBoss,mou,persist,pick,prejReward,pushOut,rand,roman,sfx,spawnBoss,syncSave,tempsAturat,tomeDesc,tryUlt,updateHazards,updateUlt,voreja}=L;
 let {H,W,ZOOM,isTouch,save}=L; // canvien durant la partida
 let lbUsed; // canvien durant la partida
 let backToPlay,gameOver,netFita,openChoice,openLevelUp,openPick,setHud,showScreen; // d'altres fitxers, disponibles quan tot s'ha carregat
@@ -12,6 +12,9 @@ let backToPlay,gameOver,netFita,openChoice,openLevelUp,openPick,setHud,showScree
 // ================= PARTIDA =================
 let state='menu';let G=null;
 const DASH_CD=2.2;
+// Cap cop no treu més d'aquesta part de la vida màxima (decisió de Claude, 23-12-2026, pendent de revisió). Sense això, els grans caps
+// dels capítols alts, i el Dimoni ja al primer, maten d'un sol cop un jugador amb tota la vida.
+const COP_MAX=.65;
 const MAX_GEMS=360,MAX_PROJ=480,MAX_PART=320,MAX_EPROJ=600,MAX_HAZ=40;
 // Límit d'enemics adaptatiu: puja si el dispositiu va sobrat i baixa si es satura.
 const PERF={cap:isTouch?240:340,min:160,max:isTouch?420:650,acc:0,n:0,t:0};
@@ -91,6 +94,8 @@ function pickType(){
   for(const k in ETYPES){const T=ETYPES[k];if(!T.w)continue;if(t>=T.unlock||(k==='angl'&&G.anglBoost>0))o.push([k,k==='angl'?T.w*(1+2*G.anglBoost):T.w]);}
   let s=0;for(const x of o)s+=x[1];let r=Math.random()*s;for(const x of o){r-=x[1];if(r<=0)return x[0];}return 'barb';
 }
+// Amplada dels enemics quan topen amb un element sòlid: els peus, no tota la paraula.
+const peus=e=>Math.min(e.r,22);
 function spawnEnemy(type,opt){
   opt=opt||{};const T=ETYPES[type];const elite=!!opt.elite;let x,y;
   if(opt.x!==undefined){x=opt.x;y=opt.y;}else{const a=rand(0,TAU),d=spawnDist();x=G.p.x+Math.cos(a)*d;y=G.p.y+Math.sin(a)*d;}
@@ -98,7 +103,7 @@ function spawnEnemy(type,opt){
     dmg:T.dmg*dmgScale()*(elite?1.5:1),xp:T.xp*(elite?15:1),elite,boss:false,flash:0,kx:0,ky:0,slowT:0,rootT:0,shootT:rand(1,2.5),lastHit:{},ultId:0,dead:false,r:T.r,
     beh:T.beh,ph:rand(0,TAU),st:'walk',tm:T.beh==='dup'?rand(2.5,4.5):rand(1,3),oa:0,ca:0,clone:!!opt.clone,dupDone:false};
   const s=enemySprite(e,false);e.r=clamp(Math.max(T.r*(elite?1.3:1),s.w*.34),10,MAXR-4);
-  e.maxHp=e.hp;G.enemies.push(e);return e;
+  pushOut(e,peus(e));e.maxHp=e.hp;G.enemies.push(e);return e;
 }
 function spawnLogic(dt){
   const ch=G.chapter,p=G.p,ot=overtime(),vm=vitMods();
@@ -124,8 +129,9 @@ function updateEnemies(dt){
     if(e.dead)continue;
     e.flash=Math.max(0,e.flash-dt);e.slowT=Math.max(0,e.slowT-dt);
     const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1;
-    if(!e.boss&&d>far){const a=p.moving?p.face+rand(-.8,.8):rand(0,TAU);const sd=spawnDist();e.x=p.x+Math.cos(a)*sd;e.y=p.y+Math.sin(a)*sd;continue;}
+    if(!e.boss&&d>far){const a=p.moving?p.face+rand(-.8,.8):rand(0,TAU);const sd=spawnDist();e.x=p.x+Math.cos(a)*sd;e.y=p.y+Math.sin(a)*sd;pushOut(e,peus(e));continue;}
     if(e.boss){e.hurtT=Math.max(0,e.hurtT-dt);e.atkT=Math.max(0,e.atkT-dt);if(dx<-4)e.flipX=true;else if(dx>4)e.flipX=false;}
+    let ux=dx/d,uy=dy/d,pas=0;
     let own=false;if(e.boss)own=bossAI(e,dt,dx,dy,d);
     if(!own){
       let sp=e.speed*G.enemySpeed*(e.slowT>0?.65:1);if(e.rootT>0){e.rootT-=dt;sp=0;}
@@ -148,11 +154,12 @@ function updateEnemies(dt){
         if(e.tm<=0){e.dupDone=true;if(G.enemies.length<enCap()){const c=spawnEnemy(e.type,{x:e.x+rand(-30,30),y:e.y+rand(-30,30),word:e.word,clone:true});c.hp=Math.min(c.hp,e.maxHp);c.maxHp=c.hp;addFloater(e.x,e.y-e.r-8,'×2','#8d6e00',16,.8,true);}}}
       if(fl.length&&!e.boss)for(const f of fl){const fx=f.x-e.x,fy=f.y-e.y,f2=fx*fx+fy*fy,near=f.r+40;
         if(f2<FLAUTA.r*FLAUTA.r&&f2>near*near){const fd=Math.sqrt(f2);mx=fx/fd;my=fy/fd;sp*=FLAUTA.mul;break;}}
-      e.x+=(mx*sp+e.kx)*dt;e.y+=(my*sp+e.ky)*dt;
+      e.x+=(mx*sp+e.kx)*dt;e.y+=(my*sp+e.ky)*dt;ux=mx;uy=my;pas=sp*dt*.7;
     }else{e.x+=e.kx*dt;e.y+=e.ky*dt;}
     e.kx*=decay;e.ky*=decay;
     if(!e.boss){query(e.x,e.y,e.r,o=>{if(o===e)return;const sx=e.x-o.x,sy=e.y-o.y,rr=(e.r+o.r)*.8,d2=sx*sx+sy*sy;
-      if(d2<rr*rr&&d2>.01){const dd=Math.sqrt(d2),push=(rr-dd)*.22;e.x+=sx/dd*push;e.y+=sy/dd*push;}});}
+      if(d2<rr*rr&&d2>.01){const dd=Math.sqrt(d2),push=(rr-dd)*.22;e.x+=sx/dd*push;e.y+=sy/dd*push;}});
+      voreja(e,peus(e),ux,uy,pas);}
     if(d<e.r*.85+p.r)hurtPlayer(e.dmg*(e.boss&&e.charge&&e.charge.phase==='go'?1.5:1));
   }
 }
@@ -181,13 +188,13 @@ function killEnemy(e){
     if(fresh||G.floaters.length<30)addFloater(e.x,e.y-e.r-10,(fresh?'nou! ':'')+'→ '+corr,'#1d7a46',fresh?20:16,fresh?1.6:1,true);}
   if(e.beh==='split')for(const w of ['b','v'])if(G.enemies.length<enCap()+10)spawnEnemy('mini',{x:e.x+rand(-24,24),y:e.y+rand(-24,24),word:w});
   const x2=G.ultFx&&G.ultFx.k==='fabra'?2:1; // cop mestre de Fabra
-  if(e.elite){G.chests.push({x:e.x,y:e.y,dead:false});dropGem(e.x,e.y,e.xp*x2,true,true);}
+  if(e.elite){const c={x:e.x,y:e.y,dead:false};pushOut(c,24);G.chests.push(c);dropGem(e.x,e.y,e.xp*x2,true,true);}
   else if(Math.random()<G.dropMul)dropGem(e.x,e.y,e.xp*x2,e.xp>=3);
 }
 function hurtPlayer(dmg){
   const p=G.p;if(p.inv>0||p.hp<=0)return;
   if(Math.random()<Math.min(CAP.evade,p.evade)){p.inv=.3;addFloater(p.x,p.y-p.r-8,'esquivat!','#1f3fbf',15,.7,true);return;}
-  const d=Math.max(1,dmg-p.armor);p.hp-=d;p.inv=.6;p.hurtT=.3;p.hpShow=2.5;G.shake=Math.min(12,G.shake+6);sfx('hurt');
+  const d=Math.max(1,Math.min(dmg-p.armor,p.maxHp*COP_MAX));p.hp-=d;p.inv=.6;p.hurtT=.3;p.hpShow=2.5;G.shake=Math.min(12,G.shake+6);sfx('hurt');
   addFloater(p.x,p.y-p.r-8,'-'+fmt(Math.max(1,d)),'#d8312b',16,.7);
 }
 
@@ -305,7 +312,7 @@ function pickObjKind(){
 }
 function spawnObject(){
   const kind=pickObjKind();const a=rand(0,TAU),d=rand(420,780);
-  G.objs.push({kind,x:G.p.x+Math.cos(a)*d,y:G.p.y+Math.sin(a)*d,ph:rand(0,TAU),prog:0,word:pick(CORR_KEYS),dead:false});
+  const o={kind,x:G.p.x+Math.cos(a)*d,y:G.p.y+Math.sin(a)*d,ph:rand(0,TAU),prog:0,word:pick(CORR_KEYS),dead:false};pushOut(o,44);G.objs.push(o);
 }
 function updateObjects(dt){
   const p=G.p;
@@ -397,7 +404,7 @@ function closeFollet(accept){
   if(accept&&f.sel.length===3){
     for(const id of f.sel)removeTome(id);G.maxW++;f.o.dead=true;G.deals.push('Pacte amb el Follet');
     const free=Object.keys(WEAPONS).filter(id=>!G.weapons.some(w=>w.id===id));const a=rand(0,TAU);
-    G.objs.push({kind:'armanova',wid:pick(free),x:G.p.x+Math.cos(a)*170,y:G.p.y+Math.sin(a)*170,ph:0,prog:0,word:'',dead:false});
+    const o={kind:'armanova',wid:pick(free),x:G.p.x+Math.cos(a)*170,y:G.p.y+Math.sin(a)*170,ph:0,prog:0,word:'',dead:false};pushOut(o,44);G.objs.push(o);
     sfx('portal');banner('Pacte segellat',`Ara tens ${G.maxW} espais d'arma. Recull l'arma que t'ha deixat el Follet`,'#9c6b00',3);
   }else f.o.cool=3;
   backToPlay();
@@ -523,8 +530,8 @@ function update(dt){
   p.dashCd=Math.max(0,p.dashCd-dt);
   if(wantDash){set({wantDash:false});if(p.dashCd<=0){const a=p.moving?Math.atan2(my,mx):p.face;p.dashDx=Math.cos(a);p.dashDy=Math.sin(a);p.dashT=.18;p.dashCd=DASH_CD;p.inv=Math.max(p.inv,.25);sfx('dash');}}
   const sp=playerSpeed();
-  if(p.dashT>0){p.dashT-=dt;p.x+=p.dashDx*sp*3.4*dt;p.y+=p.dashDy*sp*3.4*dt;addPart(p.x,p.y,'#1f3fbf');}
-  else{p.x+=mx*sp*dt;p.y+=my*sp*dt;}
+  if(p.dashT>0){p.dashT-=dt;mou(p,p.dashDx*sp*3.4*dt,p.dashDy*sp*3.4*dt);addPart(p.x,p.y,'#1f3fbf');}
+  else mou(p,mx*sp*dt,my*sp*dt);
   p.inv=Math.max(0,p.inv-dt);p.hurtT=Math.max(0,(p.hurtT||0)-dt);p.hpShow=Math.max(0,(p.hpShow||0)-dt);p.ultPose=Math.max(0,(p.ultPose||0)-dt);if(mx<-.1)p.flip=true;else if(mx>.1)p.flip=false;
   const regen=p.regen+(vitState()==='viva'?.5:0);
   if(regen>0)p.hp=Math.min(p.maxHp,p.hp+regen*dt);

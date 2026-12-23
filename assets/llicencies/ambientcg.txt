@@ -1,0 +1,8 @@
+ambientCG
+=========
+Fitxers: assets/ui/pergami.webp (Paper002, https://ambientcg.com/a/Paper002)
+         assets/ui/cuir.webp    (Leather030, https://ambientcg.com/a/Leather030)
+Baixats el 23-12-2026. Canvis: reduïts i tenyits.
+Autor: ambientCG, https://ambientcg.com
+Llicència: Creative Commons CC0 1.0 Universal (domini públic), https://creativecommons.org/publicdomain/zero/1.0/
+Pàgina de la llicència d'ambientCG: https://docs.ambientcg.com/license/

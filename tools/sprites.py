@@ -32,12 +32,13 @@
         lletres d'experiència), no per a fotogrames d'una animació.
 
   python tools/sprites.py terres tools/terres.json --paquets <carpeta>
-      Compon el terra de cada època amb rajoles de 16 px dels paquets CC0 de Kenney (descomprimits
-      dins <carpeta>) i desa assets/terra/<clau>.png: un bloc de 8 x 8 rajoles que es repeteix.
-      Les variants es trien a l'atzar però sempre igual (llavor fixa), de manera que el resultat
-      és idèntic cada vegada.
+      Compon el terra de cada època (bloc de 1024 x 1024 px que es repeteix sense costures) i el full
+      dels seus elements sòlids amb rajoles de 32 px de LPC Revised (descomprimit dins <carpeta>), i
+      desa assets/terra/<clau>.webp i <clau>-peces.webp. Escriu la taula SOLIDS de js/obstacles.js.
+      L'atzar té llavor fixa: el resultat és idèntic cada vegada.
   python tools/sprites.py ui tools/ui.json --paquets <carpeta>
-      Copia els marcs (Kenney · Fantasy UI Borders) i converteix els efectes (Kenney · Particle Pack)
+      Fa el marc dels menús (LPC Revised), les textures de pergamí i de cuir (ambientCG), copia els
+      marcs de les paraules (Kenney · Fantasy UI Borders) i converteix els efectes (Kenney · Particle Pack)
       a assets/ui/. Els marcs es poden tenyir d'un color; els efectes passen de blanc sobre negre
       a blanc amb transparència.
 
@@ -227,45 +228,107 @@ def retrat(ruta, ident):
     print('Desat', desti, '· afegeix', f"{ident}:'assets/retrats/{ident}.webp'", 'a PORTRAITS')
 
 
+def mascara(llavor, quant, sigma, n):
+    """Taques arrodonides que es repeteixen sense costures (n x n cantonades). Evita les que només es toquen en diagonal."""
+    from scipy.ndimage import gaussian_filter
+    g = gaussian_filter(np.random.default_rng(llavor).random((n, n)), sigma, mode='wrap')
+    m = g > np.quantile(g, 1 - quant)
+    canvi = True
+    while canvi:
+        canvi = False
+        for y in range(n):
+            for x in range(n):
+                x1, y1 = (x + 1) % n, (y + 1) % n
+                a, b, c, d = m[y, x], m[y, x1], m[y1, x], m[y1, x1]
+                if a == d and b == c and a != b:
+                    m[y, x] = m[y, x1] = m[y1, x] = m[y1, x1] = True
+                    canvi = True
+    return m
+
+
+# Rajola de vora segons quines cantonades (dalt esq., dalt dreta, baix esq., baix dreta) són dins la taca:
+# de l'anell de 3 x 3 o del bloc de 2 x 2 de cantonades interiors dels fulls de terreny de LPC.
+ANELL = {(0, 0, 0, 1): (0, 0), (0, 0, 1, 1): (1, 0), (0, 0, 1, 0): (2, 0), (0, 1, 0, 1): (0, 1),
+         (1, 0, 1, 0): (2, 1), (0, 1, 0, 0): (0, 2), (1, 1, 0, 0): (1, 2), (1, 0, 0, 0): (2, 2)}
+DINS = {(1, 1, 1, 0): (0, 0), (1, 1, 0, 1): (1, 0), (1, 0, 1, 1): (0, 1), (0, 1, 1, 1): (1, 1)}
+
+
 def terres(config, paquets):
+    """Terra de cada època (bloc de 1024 x 1024 px que es repeteix) i full amb les seves peces sòlides."""
     import random
+    n = 32
     with open(config, encoding='utf-8') as f:
         cfg = json.load(f)
     fulls = {}
-    def rajola(paq, c, r):
-        if paq not in fulls:
-            fulls[paq] = Image.open(os.path.join(paquets, cfg['paquets'][paq]['fitxer'])).convert('RGBA')
-        st = 16 + cfg['paquets'][paq]['separacio']
-        return fulls[paq].crop((c * st, r * st, c * st + 16, r * st + 16))
+
+    def tros(nom, x0, y0, x1, y1):
+        if nom not in fulls:
+            fulls[nom] = Image.open(os.path.join(paquets, nom + '.png')).convert('RGBA')
+        return fulls[nom].crop(tuple(int(round(v * 32)) for v in (x0, y0, x1, y1)))
+
+    def rajola(nom, x, y, w=1, h=1):
+        return tros(nom, x, y, x + w, y + h)
+
     desti_dir = os.path.join(ARREL, 'assets', 'terra')
     os.makedirs(desti_dir, exist_ok=True)
-    for i, t in enumerate(cfg['terres']):
-        rnd = random.Random(1000 + i)
-        rj = t['rajoles']
-        bloc = Image.new('RGBA', (128, 128))
-        for y in range(8):
-            for x in range(8):
-                if t.get('escaquer'):
-                    q = rj[(x + y) % 2]
-                else:
-                    v = rnd.random() * sum(q[3] for q in rj)
-                    for q in rj:
-                        v -= q[3]
-                        if v <= 0:
-                            break
-                bloc.paste(rajola(q[0], q[1], q[2]), (x * 16, y * 16))
-        desti = os.path.join(desti_dir, t['clau'] + '.png')
-        bloc.save(desti, optimize=True)
-        print('Desat', desti, '·', t['epoca'], '· opció', t['opcio'])
-    # peces de decoració: una fila per terra, recolzades al peu de la casella (16 x 32 px)
-    dec = Image.new('RGBA', (16 * 6, 32 * len(cfg['terres'])))
-    for i, t in enumerate(cfg['terres']):
-        for j, (paq, c, r, alt) in enumerate(t.get('decoracio', [])[:6]):
-            for k in range(alt):
-                dec.paste(rajola(paq, c, r + k), (j * 16, i * 32 + 32 - (alt - k) * 16))
-    desti = os.path.join(desti_dir, 'decoracio.png')
-    dec.save(desti, optimize=True)
-    print('Desat', desti)
+    linies = []
+    for t in cfg['terres']:
+        rnd = random.Random(t['llavor'])
+        bloc = Image.new('RGBA', (n * 32, n * 32))
+        nom, x, y, w, h = t['base']
+        if t['base_atzar']:
+            for j in range(n):
+                for i in range(n):
+                    bloc.paste(rajola(nom, x + rnd.randrange(w), y + rnd.randrange(h)), (i * 32, j * 32))
+        else:
+            for j in range(0, n, h):
+                for i in range(0, n, w):
+                    bloc.paste(rajola(nom, x, y, w, h), (i * 32, j * 32))
+        if t['calma']:
+            a = np.array(bloc).astype(float)
+            a[..., :3] = a[..., :3] * (1 - t['calma']) + a[..., :3].mean((0, 1)) * t['calma']
+            bloc = Image.fromarray(a.astype('uint8'))
+        m = np.ones((n, n), bool)
+        for k, p in enumerate(t['pegats']):
+            m = mascara(t['llavor'] * 10 + k, p['quant'], p['sigma'], n)
+            for y in range(n):
+                for x in range(n):
+                    c = tuple(int(v) for v in (m[y, x], m[y, (x + 1) % n], m[(y + 1) % n, x], m[(y + 1) % n, (x + 1) % n]))
+                    if sum(c) == 0:
+                        continue
+                    if sum(c) == 4:
+                        o = p['ple']
+                        s = rajola(p['full'], o[0] + rnd.randrange(o[2]), o[1] + rnd.randrange(o[3]))
+                    elif c in ANELL:
+                        s = rajola(p['full'], p['anell'][0] + ANELL[c][0], p['anell'][1] + ANELL[c][1])
+                    else:
+                        s = rajola(p['full'], p['dins'][0] + DINS[c][0], p['dins'][1] + DINS[c][1])
+                    bloc.alpha_composite(s, (x * 32, y * 32))
+        # dibuixos petits, sense col·lisió: només en caselles tot herba si «al_pegat»; mai a la vora del bloc
+        lloc = [(x, y) for y in range(1, n - 2) for x in range(1, n - 2)
+                if not t['al_pegat'] or (m[y, x] and m[y, x + 1] and m[y + 1, x] and m[y + 1, x + 1])]
+        rm = random.Random(t['llavor'] + 500)
+        for x, y in rm.sample(lloc, min(len(lloc), t['menut_n'])):
+            bloc.alpha_composite(tros(*rm.choice(t['menut'])), (x * 32, y * 32))
+        desti = os.path.join(desti_dir, t['clau'] + '.webp')
+        bloc.convert('RGB').save(desti, lossless=True, quality=100, method=4)
+        # peces sòlides, retallades i en una fila, separades per 2 px
+        ps = []
+        for p in t['peces']:
+            s = tros(p['full'], *p['caixa'])
+            ps.append((s.crop(s.getbbox()), p['r']))
+        full = Image.new('RGBA', (sum(s.width + 2 for s, _ in ps), max(s.height for s, _ in ps)))
+        x = 0
+        dades = []
+        for s, r in ps:
+            full.paste(s, (x, 0))
+            dades.append([x, s.width, s.height, r])
+            x += s.width + 2
+        d2 = os.path.join(desti_dir, t['clau'] + '-peces.webp')
+        full.save(d2, lossless=True, quality=100, method=4)
+        linies.append(f"  {json.dumps(t['clau'])}:{json.dumps(dades, separators=(',', ':'))}")
+        print('Desat', t['clau'], f'· terra {os.path.getsize(desti) // 1024} KB · peces {os.path.getsize(d2) // 1024} KB')
+    print("\nCopia això a SOLIDS, dins js/obstacles.js:\n" + ',\n'.join(linies))
 
 
 def ui(config, paquets):
@@ -274,14 +337,34 @@ def ui(config, paquets):
     desti_dir = os.path.join(ARREL, 'assets', 'ui')
     os.makedirs(desti_dir, exist_ok=True)
     ruta = lambda e: os.path.join(paquets, cfg['paquets'][e['paquet']]['carpeta'], e['fitxer'])
-    for m in cfg['marcs']:
+    # si falta la carpeta d'un paquet, les seves peces es deixen com estan
+    hi_es = lambda e: os.path.isdir(os.path.join(paquets, cfg['paquets'][e['paquet']]['carpeta'])) or print('Falta el paquet de', e['clau'])
+    for m in filter(hi_es, cfg['marcs']):
         a = np.array(Image.open(ruta(m)).convert('RGBA'))
         if m.get('tint'):
             h = m['tint'].lstrip('#')
             a[..., :3] = [int(h[i:i + 2], 16) for i in (0, 2, 4)]
         Image.fromarray(a).save(os.path.join(desti_dir, m['clau'] + '.png'), optimize=True)
         print('Desat', m['clau'] + '.png', '·', m['us'])
-    for e in cfg['efectes']:
+    for x in filter(hi_es, cfg['textures']):  # textura tenyida: se'n conserva el gra
+        g = np.array(Image.open(ruta(x)).convert('L').resize((x['mida'], x['mida']), Image.LANCZOS)).astype(float)
+        g = (g - g.mean()) / g.std()
+        a = np.clip(np.array(x['color'])[None, None] + g[..., None] * x['relleu'], 0, 255).astype('uint8')
+        Image.fromarray(a).save(os.path.join(desti_dir, x['clau'] + '.webp'), quality=82)
+        print('Desat', x['clau'] + '.webp', '·', x['us'])
+    if hi_es(cfg['tapes']):  # marc: la franja interior de cada costat queda d'un sol color, perquè es pugui estirar
+        x = cfg['tapes']
+        a = np.array(Image.open(ruta(x)).convert('RGBA').crop(x['caixa']))
+        n = len(a)
+        for i in range(17):
+            a[i, 17:n - 17] = a[i, 20] if i < 11 else (92, 20, 12, 255)
+        a[n - 17:, 17:n - 17] = a[:17, 17:n - 17][::-1]
+        a[17:n - 17, :17] = a[:17, 17:n - 17].transpose(1, 0, 2)
+        a[17:n - 17, n - 17:] = a[17:n - 17, :17][:, ::-1]
+        a[17:n - 17, 17:n - 17] = (92, 20, 12, 255)
+        Image.fromarray(a).save(os.path.join(desti_dir, x['clau'] + '.png'), optimize=True)
+        print('Desat', x['clau'] + '.png', '·', x['us'])
+    for e in filter(hi_es, cfg['efectes']):
         lum = Image.open(ruta(e)).convert('L').resize((e['mida'], e['mida']), Image.LANCZOS)
         out = Image.new('RGBA', lum.size, (255, 255, 255, 0))
         out.putalpha(lum)

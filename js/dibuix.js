@@ -3,38 +3,25 @@
 (function(L){
 'use strict';
 const {ART,BOSSK,BOSS_AT,CH_TIME,DASH_CD,ETYPES,FLAUTA,FOC_AX,FOC_D,FONT,HAZ_GEO,LSP,MART,OBJS,OBJ_SIGN,OBJ_W,PORTAL_GEO,PORTAL_W,PREJUDICIS,
-  PREJ_REWARD,SPRITES,TAU,TERRA,TERRA_KEYS,TOMES,UI,VIT_LABEL,WART,WEAPONS,WEAPON_MAX,bossArt,bossTop,cardSprite,chapterInfo,clamp,ctx,drawBoss,
-  enemySprite,fmt,fmt1,fmtTime,gemSprite,joy,martOk,nineSlice,otMul,overtime,pick,prejReward,rand,roman,rrect,setLS,tinted,vitState,wartOk,wdraw}=L;
+  PREJ_REWARD,SPRITES,TAU,TERRA,TERRA_KEYS,TOMES,UI,VIT_LABEL,WART,WEAPONS,WEAPON_MAX,bossArt,bossTop,cardSprite,chapterInfo,clamp,ctx,drawBoss,drawSolids,drawSolidsDavant,
+  enemySprite,fmt,fmt1,fmtTime,gemSprite,hash2,joy,loadTerra,martOk,nineSlice,otMul,overtime,pick,prejReward,rand,roman,rrect,setLS,solidsIn,tinted,vitState,wartOk,wdraw}=L;
 let {DPR,G,H,RS,W,ZOOM,isTouch,save,state}=L; // canvien durant la partida
 
 // ================= DIBUIX =================
 let menuT=0,menuFixT=1.5;const menuWords=[];
-function hash2(a,b){let h=(a*374761393+b*668265263)|0;h=(h^(h>>>13))*1274126177|0;return ((h^(h>>>16))>>>0);}
-// Terra de l'època: el bloc de 8 x 8 rajoles, ampliat ×3 sense suavitzar (pixel art), es repeteix.
-const FLOOR_SCALE=3,FLOOR_VEIL=.35,floorCache={};
-// Els escaquers tenen molt de contrast: s'hi posa més vel perquè les paraules es llegeixin bé (decisió de Claude).
-const FLOOR_VEIL_ERA={'segle-or':.6,modernisme:.6,avantguardes:.6};
-function floorPattern(era){const k=TERRA_KEYS[era],T=k&&TERRA[k];if(!T||!T.ok)return null;
-  if(!floorCache[k]){const c=document.createElement('canvas');c.width=T.img.width*FLOOR_SCALE;c.height=T.img.height*FLOOR_SCALE;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(T.img,0,0,c.width,c.height);floorCache[k]=ctx.createPattern(c,'repeat');}
-  return floorCache[k];}
-// Decoració del terra (decisió de Claude, pendent de l'autor): a cada casella de DECO_C px hi pot haver una peça de l'època.
-// La posició surt de hash2, de manera que sempre és la mateixa i es nota que el personatge avança. No té cap efecte en el joc.
-const DECO_C=270,DECO_P=62; // mida de la casella (px) i percentatge de caselles amb una peça
-function drawDeco(era,x0,y0,x1,y1){const T=TERRA.decoracio;if(!T||!T.ok)return;const w=16*FLOOR_SCALE,h=32*FLOOR_SCALE,M=DECO_C-w;
-  ctx.globalAlpha=.85;
-  for(let gy=Math.floor((y0-h)/DECO_C);gy<=Math.floor(y1/DECO_C);gy++)for(let gx=Math.floor((x0-w)/DECO_C);gx<=Math.floor(x1/DECO_C);gx++){
-    const a=hash2(gx*7+era*131+3,gy*13-5);if(a%100>=DECO_P)continue;const b=hash2(gy+977,gx-331);
-    ctx.drawImage(T.img,(a>>>8)%6*16,era*32,16,32,gx*DECO_C+Math.floor(b%M/FLOOR_SCALE)*FLOOR_SCALE,gy*DECO_C+Math.floor((b>>>12)%M/FLOOR_SCALE)*FLOOR_SCALE-h/2,w,h);}
-  ctx.globalAlpha=1;}
-function drawPaper(cx,cy,hue,ox,oy,stain,era,veil){
+// Terra de l'època: un bloc de 1024 px que es repeteix (tria de l'autor, 23-12-2026). No porta cap vel a sobre.
+const floorCache={};let floorEra=-1;
+function floorPattern(era){if(era!==floorEra){floorEra=era;loadTerra(era);}
+  const k=TERRA_KEYS[era],T=k&&TERRA[k];if(!T||!T.ok)return null;
+  return floorCache[k]||(floorCache[k]=ctx.createPattern(T.img,'repeat'));}
+function drawPaper(cx,cy,hue,ox,oy,stain,era,veil){ // veil: vel de paper (0-1), només al fons dels menús
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle=`hsl(${hue},40%,97%)`;ctx.fillRect(0,0,W,H);
   ctx.setTransform(RS,0,0,RS,DPR*W/2-RS*cx+ox*DPR,DPR*H/2-RS*cy+oy*DPR);
   const hw=W/2/ZOOM+40,hh=H/2/ZOOM+40,x0=cx-hw,x1=cx+hw,y0=cy-hh,y1=cy+hh;
   const pat=era===undefined?null:floorPattern(era);
-  if(pat){ctx.imageSmoothingEnabled=false;ctx.fillStyle=pat;ctx.fillRect(x0,y0,x1-x0,y1-y0);drawDeco(era,x0,y0,x1,y1);ctx.imageSmoothingEnabled=true;
-    // Vel de paper perquè les paraules i els trets destaquin sobre qualsevol terra (decisió de Claude, pendent de l'autor).
-    ctx.fillStyle=`rgba(253,253,247,${veil===undefined?(FLOOR_VEIL_ERA[TERRA_KEYS[era]]||FLOOR_VEIL):veil})`;ctx.fillRect(x0,y0,x1-x0,y1-y0);}
-  if(stain>0){const C=230;ctx.fillStyle='rgba(26,29,46,.16)';
+  if(pat){ctx.imageSmoothingEnabled=true;ctx.fillStyle=pat;ctx.fillRect(x0,y0,x1-x0,y1-y0);
+    if(veil){ctx.fillStyle=`rgba(253,253,247,${veil})`;ctx.fillRect(x0,y0,x1-x0,y1-y0);}}
+  if(stain>0){const C=230;ctx.fillStyle=pat?'rgba(20,16,34,.42)':'rgba(26,29,46,.16)';
     for(let gx=Math.floor(x0/C)-1;gx<=Math.floor(x1/C)+1;gx++)for(let gy=Math.floor(y0/C)-1;gy<=Math.floor(y1/C)+1;gy++){
       const h=hash2(gx,gy);if((h%1000)/1000>=stain*.5)continue;
       const bx=gx*C+(h>>>10)%C,by=gy*C+(h>>>18)%C,r=18+(h>>>4)%40;
@@ -54,7 +41,7 @@ function drawMenuBg(dt){
     for(let i=0;i<18;i++){const [k,w]=pick(all);menuWords.push({k,w,x:rand(0,1),y:rand(0,1),v:rand(.008,.025),ph:rand(0,TAU),fix:-1});}}
   menuFixT-=dt;if(menuFixT<=0){menuFixT=rand(1.6,3);const c=menuWords.filter(m=>m.fix<0&&m.x>.05&&m.x<.95);if(c.length)pick(c).fix=0;}
   const ci=chapterInfo(save.maxChapter);
-  drawPaper(menuT*14,menuT*5,ci.hue,0,0,0,ci.i,.42);
+  drawPaper(menuT*14,menuT*5,ci.hue,0,0,0,ci.i,.18);
   ctx.setTransform(DPR,0,0,DPR,0,0);
   for(const m of menuWords){m.x+=m.v*dt;if(m.x>1.15){m.x=-.15;m.y=rand(0,1);m.fix=-1;const all=ETYPES[m.k].list;m.w=pick(all);}
     if(m.fix>=0)m.fix+=dt;
@@ -175,6 +162,7 @@ function render(dt){
     ctx.lineWidth=10;ctx.strokeStyle='#1a1d2e';ctx.strokeRect(-hw-5,-hh-5,A.w+10,A.h+10);ctx.lineWidth=3;ctx.strokeStyle=col;ctx.strokeRect(-hw+4,-hh+4,A.w-8,A.h-8);}
   const hw=W/2/ZOOM+80,hh=H/2/ZOOM+80,vx0=p.x-hw,vx1=p.x+hw,vy0=p.y-hh,vy1=p.y+hh;
   const vis=(x,y,m)=>x>vx0-(m||0)&&x<vx1+(m||0)&&y>vy0-(m||0)&&y<vy1+(m||0);
+  const sols=solidsIn(vx0,vy0,vx1,vy1);drawSolids(sols); // elements sòlids: per sota de les paraules, els trets i els avisos
   // portal
   if(G.portal&&martOk('portal')&&martOk('remoli')&&vis(G.portal.x,G.portal.y,90)){const P=G.portal,g=PORTAL_GEO,pw=PORTAL_W,x0=P.x-g.dx*pw,y0=P.y-g.dy*pw;
     ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
@@ -367,6 +355,7 @@ function render(dt){
     ctx.fillStyle='#fff';ctx.font=`18px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(G.char.ini,p.x,p.y+1);
     const fx=p.x+Math.cos(p.face)*(p.r+9),fy=p.y+Math.sin(p.face)*(p.r+9);ctx.save();ctx.translate(fx,fy);ctx.rotate(p.face);ctx.fillStyle='#1a1d2e';ctx.beginPath();ctx.moveTo(6,0);ctx.lineTo(-4,-5);ctx.lineTo(-4,5);ctx.closePath();ctx.fill();ctx.restore();}
   ctx.globalAlpha=1;
+  drawSolidsDavant(sols,p);
   // cop mestre: ona inicial i dibuix propi de cada autor
   if(G.ultFx)drawCop(G.ultFx);
   if(G.ultFx&&G.ultFx.ona){const u=G.ultFx;ctx.strokeStyle=G.char.color;ctx.globalAlpha=clamp(1-u.r/u.max,0,1);ctx.lineWidth=14;ctx.beginPath();ctx.arc(u.x,u.y,u.r,0,TAU);ctx.stroke();
@@ -430,10 +419,11 @@ function drawHUD(){
   // ----- targeta central (capítol, rellotge, caps, vitalitat, paraula i experiència) -----
   let cw=Math.min(560,W-16),cx0=(W-cw)/2;
   if(cx0+cw>W-104){cx0=Math.min(cx0,W-104-cw);if(cx0<8){cx0=8;cw=W-112;}} // no tapis el botó de pausa
-  const pad=12,fs=narrow?12:13,y0=8,mid=cx0+cw/2;
+  const tapes=!!(UI.tapes&&UI.tapes.ok),gruix=narrow?11:17,pad=tapes?gruix+(narrow?5:6):12,fs=narrow?12:13,y0=8,mid=cx0+cw/2;
   const rowH=narrow?22:24,bs=narrow?18:22;
   const ch=pad+rowH*3+bs+8+14+pad-4;
-  if(UI['marc-hud']&&UI['marc-hud'].ok){ctx.fillStyle='rgba(253,253,247,.92)';ctx.fillRect(cx0+2,y0+2,cw-4,ch-4);nineSlice(ctx,'marc-hud','#1a1d2e',cx0,y0,cw,ch,15);}
+  if(tapes){ctx.fillStyle='rgba(247,238,214,.95)';ctx.fillRect(cx0+4,y0+4,cw-8,ch-8);nineSlice(ctx,'tapes',null,cx0,y0,cw,ch,gruix,17);}
+  else if(UI['marc-hud']&&UI['marc-hud'].ok){ctx.fillStyle='rgba(253,253,247,.92)';ctx.fillRect(cx0+2,y0+2,cw-4,ch-4);nineSlice(ctx,'marc-hud','#1a1d2e',cx0,y0,cw,ch,15);}
   else{ctx.fillStyle='rgba(253,253,247,.9)';rrect(ctx,cx0,y0,cw,ch,12);ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#1a1d2e';ctx.stroke();
     ctx.fillStyle='rgba(26,29,46,.9)';rrect(ctx,cx0+3,y0+ch,cw-3,3,1.5);ctx.fill();}
   let y=y0+pad+rowH/2;
@@ -466,7 +456,7 @@ function drawHUD(){
   const vs=vitState(),vcol=vs==='viva'?'#1d7a46':(vs==='estable'?'#8a6200':'#5b2a6e');
   const vlab=narrow?'Vitalitat':'Vitalitat de la llengua';ctx.font=`800 ${fs}px ${FONT}`;setLS(ctx,LSP(fs));const lw=ctx.measureText(vlab).width+10;
   hudText(vlab,cx0+pad,y,fs,vcol,'left','800');
-  const vtxt=Math.round(G.vit)+' · '+VIT_LABEL[vs];ctx.font=`800 ${fs}px ${FONT}`;const tw2=ctx.measureText(vtxt).width+10;
+  const vtxt=Math.round(G.vit)+' · '+(narrow?VIT_LABEL[vs].replace('llengua ',''):VIT_LABEL[vs]);ctx.font=`800 ${fs}px ${FONT}`;const tw2=ctx.measureText(vtxt).width+10;
   const vw=Math.max(50,cw-pad*2-lw-tw2);bar(cx0+pad+lw,y-6,vw,12,G.vit/100,vs==='estable'?'#c98a00':vcol);
   for(const t of [30,70]){ctx.fillStyle='#1a1d2e';ctx.fillRect(cx0+pad+lw+vw*t/100-1,y-9,2,18);}
   hudText(vtxt,cx0+cw-pad,y,fs,vcol,'right','800');

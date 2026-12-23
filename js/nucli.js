@@ -31,8 +31,12 @@ const fmt1=v=>String(Math.round(v*10)/10).replace('.',',');
 const fmtTime=t=>{t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');};
 function roman(n){if(!(n<1e5))return String(n);const m=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];let s='';for(const [v,r] of m){while(n>=v){s+=r;n-=v;}}return s;}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Nombre sempre igual per a cada parella (a,b): serveix per col·locar coses al mapa infinit sense haver-les de desar.
+function hash2(a,b){let h=(a*374761393+b*668265263)|0;h=(h^(h>>>13))*1274126177|0;return ((h^(h>>>16))>>>0);}
 const hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+// Color de categoria, raresa o arma enfosquit, per escriure'l sobre el pergamí amb prou contrast (si el navegador no coneix color-mix, surt la tinta normal)
+const fosc=c=>`color-mix(in srgb,${c} 74%,#000)`;
 
 // ----- connexió amb la resta de fitxers -----
-Object.assign(L,{TAU,rand,pick,clamp,$,FONT,fmt,fmt1,fmtTime,roman,esc,hasOwn});
+Object.assign(L,{TAU,rand,pick,clamp,$,FONT,fmt,fmt1,fmtTime,roman,esc,fosc,hash2,hasOwn});
 })();

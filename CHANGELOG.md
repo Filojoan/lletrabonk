@@ -2,6 +2,17 @@
 
 ## [0.2.0-dev] · en desenvolupament
 
+**Dificultat (23-12-2026):** observació de l'autor (vegeu `docs/disseny.md`).
+- Cap cop no treu més del 65% de la vida màxima. Abans, els grans caps podien matar d'un sol cop un jugador amb tota la vida.
+- El joc és una mica més fàcil als capítols alts: les marques d'abans i d'ara no són del tot comparables.
+
+**Terres, elements sòlids i menús nous (23-12-2026):** petició i tria de l'autor (vegeu `docs/disseny.md`).
+- *Terres:* cada època té un terra nou, més gran i amb més detall, sense el vel blanc que l'apagava.
+- *Elements sòlids:* arbres, roques, columnes, fonts, bancs… aturen el jugador i els enemics. Els trets, les armes i els caps hi passen.
+- *Menús:* aspecte de manuscrit antic, amb pergamí, marc ornamentat i botons de cuir. La disposició és la mateixa.
+- *Llegibilitat:* textos dels menús amb prou contrast sobre el pergamí i botons desactivats que es poden llegir. Al mòbil, la taula de la classificació ja no surt de la pantalla.
+- *Crèdits:* s'admeten recursos amb llicència CC0, CC-BY i OGA-BY, citant sempre els autors: LPC Revised, ambientCG i Kenney.
+
 **300 paraules (23-12-2026):** petició de l'autor (vegeu `docs/disseny.md`).
 - La llista d'errors passa de 113 a 300 paraules, repartides entre les deu categories.
 - `docs/paraules.md` explica què vol dir el signe de cada categoria.

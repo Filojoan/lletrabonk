@@ -3,7 +3,7 @@
 (function(L){
 'use strict';
 const {set,$,ART,BEH_INFO,CHARS,CH_TIME,CORR,ETYPES,FILLERS,GLOSS_TOTAL,MAX_CH,PORTRAITS,PREJUDICIS,RARITIES,SHOP,TOMES,VIT_LABEL,WEAPONS,WEAPON_MAX,
-  addWeapon,applyTome,audioInit,availableTomes,banner,chapterInfo,encodeSave,esc,fillOut,fmt,fmt1,fmtTime,hasOwn,joy,keys,lv,newRun,overtime,persist,
+  addWeapon,applyTome,audioInit,availableTomes,banner,chapterInfo,encodeSave,esc,fosc,fillOut,fmt,fmt1,fmtTime,hasOwn,joy,keys,lv,newRun,overtime,persist,
   pick,rollRarity,roman,sfx,shopCost,spriteCache,syncSave,tomeCapped,tomeDesc,tomeMax,upgradable,vitState}=L;
 let {G,isTouch,save,state}=L; // canvien durant la partida
 let resetArmed; // canvien durant la partida
@@ -47,7 +47,7 @@ function renderLevel(){
       if(c.kind==='new'){tag='Arma nova';title=Wd.name;body=esc(Wd.desc)+'<br><span class="small">'+esc(Wd.info(Wd.st(1)))+'</span>';}
       else{const w=G.weapons.find(x=>x.id===c.id);tag='Millora · Nv. '+w.lvl+' → '+(w.lvl+1)+(w.lvl+1>=WEAPON_MAX?' (màxim)':'');title=Wd.name;body=esc(Wd.info(Wd.st(w.lvl+1)));}}
     const ico=c.kind==='fill'?'+':(c.kind==='tome'?'TOM':WEAPONS[c.id].ab);
-    return `<button class="card" data-i="${i}" style="border-color:${col}"><div class="row between"><span class="ico" style="background:${col}">${esc(ico)}</span><span class="key">${i+1}</span></div><span class="tag" style="color:${col}">${esc(tag)}</span><h3>${esc(title)}</h3><div>${body}</div></button>`;
+    return `<button class="card" data-i="${i}" style="border-color:${col}"><div class="row between"><span class="ico" style="background:${col}">${esc(ico)}</span><span class="key">${i+1}</span></div><span class="tag" style="color:${fosc(col)}">${esc(tag)}</span><h3>${esc(title)}</h3><div>${body}</div></button>`;
   }).join('');
   $('bReroll').style.display=dict?'none':'';
   $('bReroll').textContent='Canvia les opcions (R) · '+G.rerolls;$('bReroll').disabled=G.rerolls<=0;
@@ -186,9 +186,9 @@ function renderQuadern(){
 function renderPrejList(){
   $('plCount').textContent=prejWon()+' / '+PREJUDICIS.length;
   $('plList').innerHTML=PREJUDICIS.map((P,i)=>{const r=save.prej[P.id];
-    if(!r||!r.n)return `<div><b style="color:${P.col}">${esc(P.name)}</b> <span class="small">· capítol ${roman(i+1)} · encara no l'has vençut</span></div>`;
+    if(!r||!r.n)return `<div><b style="color:${fosc(P.col)}">${esc(P.name)}</b> <span class="small">· capítol ${roman(i+1)} · encara no l'has vençut</span></div>`;
     const txt=String(P.text||'').trim();
-    return `<div><b style="color:${P.col}">${esc(P.name)}</b> <span class="chip g">Vençut ${r.n} ${r.n===1?'vegada':'vegades'} · millor temps ${fmtTime(r.best)}</span>`+
+    return `<div><b style="color:${fosc(P.col)}">${esc(P.name)}</b> <span class="chip g">Vençut ${r.n} ${r.n===1?'vegada':'vegades'} · millor temps ${fmtTime(r.best)}</span>`+
       (txt?txt.split(/\n\s*\n/).map(q=>`<p style="margin:8px 0 0">${esc(q)}</p>`).join(''):`<p class="small" style="margin:8px 0 0">Explicació pendent de l'autor.</p>`)+`</div>`;}).join('');
 }
 // Lletra més espaiada (proposta de Claude aprovada per l'autor, 17-12-2026): més espai entre lletres i paraules,
@@ -218,7 +218,7 @@ function renderShop(){
 function renderGloss(){
   $('glossCount').textContent=save.gloss.length+' / '+GLOSS_TOTAL;
   $('glossList').innerHTML=Object.keys(ETYPES).filter(k=>!ETYPES[k].noGloss).map(k=>{const T=ETYPES[k];
-    return `<h3 style="color:${T.color};margin-top:12px"><b class="cat" style="background:${T.color}" aria-hidden="true">${T.ic}</b> ${esc(T.name)} <span class="small">· ${esc(BEH_INFO[T.beh])}</span></h3><div class="gloss">${T.list.map(w=>save.gloss.includes(w)?`<div><s>${esc(w)}</s> → <span class="ok">${esc(T.words[w])}</span></div>`:`<div class="small">· · · → · · ·</div>`).join('')}</div>`;}).join('');
+    return `<h3 style="color:${fosc(T.color)};margin-top:12px"><b class="cat" style="background:${T.color}" aria-hidden="true">${T.ic}</b> ${esc(T.name)} <span class="small">· ${esc(BEH_INFO[T.beh])}</span></h3><div class="gloss">${T.list.map(w=>save.gloss.includes(w)?`<div><s>${esc(w)}</s> → <span class="ok">${esc(T.words[w])}</span></div>`:`<div class="small">· · · → · · ·</div>`).join('')}</div>`;}).join('');
 }
 function startRun(){
   audioInit();syncSave();if(!save.unlocked[selChar])return;save.lastChar=selChar;persist();

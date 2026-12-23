@@ -2,7 +2,7 @@
 // © 2026 Joan González Sastre · PolyForm Noncommercial 1.0.0 (vegeu LICENSE.md)
 (function(L){
 'use strict';
-const {BOSSK,BOSS_LOOK,BOSS_MULT,CH_TIME,FOLK,TAU,bossTop,loadBossArt,persist,pick,rand,roman,sfx,syncSave}=L;
+const {BOSSK,BOSS_LOOK,BOSS_MULT,CH_TIME,FOLK,TAU,bossTop,loadBossArt,persist,pushOut,pick,rand,roman,sfx,syncSave}=L;
 let {save}=L; // canvien durant la partida
 let G; // canvien durant la partida
 let ARENA_TYPES,MAXR,MAX_EPROJ,MAX_HAZ,addFloater,addPart,arenaWin,banner,chMul,dmgScale,dropGem,enCap,hpScale,hurtPlayer,spawnEnemy; // d'altres fitxers, disponibles quan tot s'ha carregat
@@ -117,10 +117,10 @@ function bossDown(e){
   if(e.prej){for(let i=0;i<16;i++)dropGem(e.x+rand(-70,70),e.y+rand(-70,70),12,true,true);arenaWin();return;}
   if(info.final)G.finalFight={hp:info.max,t:Math.max(1,G.t-G.finalSpawnT)};G.ult=Math.min(100,G.ult+30);G.shake=16;G.tintaAcc+=(info.final?80:25)*chMul();
   for(let i=0;i<16;i++)dropGem(e.x+rand(-70,70),e.y+rand(-70,70),6*(info.final?2:1),true,true);
-  G.chests.push({x:e.x+40,y:e.y,dead:false});
+  const cofre={x:e.x+40,y:e.y,dead:false};pushOut(cofre,24);G.chests.push(cofre);
   sfx('chest');
   if(info.final){
-    G.finalDown=true;G.portal={x:e.x,y:e.y,r:48,ch:G.chapter+1};
+    G.finalDown=true;G.portal={x:e.x,y:e.y,r:48,ch:G.chapter+1};pushOut(G.portal,60); // els caps travessen les peces: el portal, sempre fora
     syncSave();if(save.maxChapter<G.chapter+1){save.maxChapter=G.chapter+1;persist();}
     banner('El gran cap ha caigut!','El portal al capítol '+roman(G.chapter+1)+' és obert. Entra-hi quan vulguis','#1d7a46',3.6);sfx('portal');
   }else banner('Cap vençut!','','#1d7a46',2);

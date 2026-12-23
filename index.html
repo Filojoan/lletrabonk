@@ -13,7 +13,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Lletrabonk · 0.2.0-dev</title>
 <meta name="author" content="Joan González Sastre">
-<link rel="stylesheet" href="css/joc.css?v=0.2.0-dev.2">
+<link rel="stylesheet" href="css/joc.css?v=0.2.0-dev.3">
 </head>
 <body>
 <p id="falta">El joc no s'ha pogut carregar. Si te l'has baixat, cal la carpeta sencera (amb <b>js</b>, <b>css</b> i <b>assets</b>), no només aquest fitxer. Si jugues en línia, torna a carregar la pàgina.</p>
@@ -155,6 +155,7 @@
         <li>Cada capítol dura <b>6 minuts</b>. Hi ha caps a l'<b>1:30</b>, als <b>3:20</b> i el <b>gran cap</b> als <b>5:00</b>.</li>
         <li>Els caps són criatures del folklore català: el follet, la bruixa, el dimoni, la mòpia, el cíclop i el gegant. Cadascun lluita a la seva manera i canvia de fase a la meitat de la vida.</li>
         <li>Quan cau el gran cap s'obre un <b>portal</b>. Hi pots entrar quan vulguis: et porta a la <b>sala del prejudici</b>, on t'espera un prejudici lingüístic. Com més de pressa el vencis, més tinta guanyaràs: <b>1000</b> fins a 1:00, <b>300</b> fins a 2:00 i <b>100</b> si hi passes més temps. Aquesta tinta es desa a l'acte.</li>
+        <li>Els arbres, les roques, les columnes i els altres elements del mapa t'aturen a tu i als enemics. Els trets, les armes i els caps hi passen.</li>
         <li>Després del prejudici continues al capítol següent amb el nivell, les armes i els toms.</li>
         <li>Si el rellotge arriba a zero, comença el <b>temps afegit</b>: els enemics creixen de manera exponencial, però l'experiència i la tinta també. Fins on t'atreveixes a quedar-te?</li>
       </ul>
@@ -171,13 +172,14 @@
       <ul class="help">
         <li><b style="color:var(--good)">Verds</b>: ajuden la llengua i s'activen en tocar-los. L'Ateneu demana que t'hi quedis 5 segons.</li>
         <li><b style="color:var(--bad)">Morats</b>: et donen poder a canvi de malmetre la llengua. En tocar-los, tries si acceptes el tracte o si el rebutges i el corregeixes.</li>
-        <li><b style="color:#9c6b00">Pacte amb el Follet</b>: si li dones tres toms diferents, et dona un espai d'arma més (fins a 9) i deixa una arma al mapa.</li>
+        <li><b style="color:var(--or)">Pacte amb el Follet</b>: si li dones tres toms diferents, et dona un espai d'arma més (fins a 9) i deixa una arma al mapa.</li>
       </ul>
       <h3>Límits</h3>
       <ul class="help">
         <li>Cada arma arriba com a màxim al <b>nivell 10</b> i cada tom es pot acumular <b>10 vegades</b>.</li>
         <li>Quan ja ho tens tot al màxim, les cartes ofereixen recompenses a l'atzar: vida, tinta o vitalitat.</li>
         <li>Com més nivell tens, més resistents són els errors.</li>
+        <li>Cap cop no et pot treure més del <b>65%</b> de la vida màxima.</li>
       </ul>
     </div>
   </div>
@@ -205,7 +207,10 @@
   <div class="stat"><span>Retrats i sprites</span><b>Direcció artística de Joan González Sastre, generats amb Nano Banana 3 (Google)</b></div>
   <div class="stat"><span>Tipografia</span><b>Atkinson Hyperlegible Next, de Braille Institute i col·laboradors (SIL Open Font License 1.1; vegeu assets/fonts/OFL.txt)</b></div>
   <div class="stat"><span>Comptes i classificació</span><b>Supabase, amb servidors a Frankfurt (UE); vegeu la <button class="btn" data-go="sPrivadesa" data-back="sCredits" type="button" style="min-height:0;padding:0 6px;font-size:14px;box-shadow:none">política de privadesa</button></b></div>
-  <div class="stat"><span>Terres, marcs i efectes</span><b>Kenney (kenney.nl), domini públic (CC0); vegeu assets/llicencies/</b></div>
+  <div class="stat"><span>Terres, elements del mapa i marc dels menús</span><b><a href="https://github.com/ElizaWy/LPC" target="_blank" rel="noopener">LPC Revised</a>, d'Eliza Wyatt (DeathsDarling), Lanea Zimmerman (Sharm), BlueCarrot16, Hyptosis i altres; peces retallades i modificades, amb llicència <a href="https://static.opengameart.org/OGA-BY-3.0.txt" target="_blank" rel="noopener">OGA-BY 3.0</a></b></div>
+  <div class="stat"><span>Pergamí i cuir</span><b><a href="https://ambientcg.com" target="_blank" rel="noopener">ambientCG</a>, domini públic (CC0)</b></div>
+  <div class="stat"><span>Marcs de les paraules i efectes</span><b><a href="https://kenney.nl" target="_blank" rel="noopener">Kenney</a>, domini públic (CC0)</b></div>
+  <p class="small" style="margin-top:12px">Els gràfics d'altres autors conserven la seva llicència. Els crèdits complets de cada full són a assets/llicencies/ i a assets/README.md.</p>
   <p class="small" style="margin-top:12px">Els autors de la literatura catalana que hi apareixen són un homenatge. Cap institució ni hereu no està vinculat amb aquest joc.</p>
   <h3 style="margin-top:14px">Llicència</h3>
   <p>Copyright © 2026 Joan González Sastre. Distribuït sota la llicència <a href="https://polyformproject.org/licenses/noncommercial/1.0.0" target="_blank" rel="noopener">PolyForm Noncommercial 1.0.0</a>: s'hi pot jugar, estudiar-lo i modificar-lo amb finalitats no comercials, mantenint aquest avís. Qualsevol ús comercial necessita permís de l'autor.</p>
@@ -323,18 +328,19 @@
   <div class="row" style="margin-top:18px"><button class="btn go" id="bAgain">Torna-hi</button><button class="btn" data-go="sShop">Biblioteca</button><button class="btn" data-go="sMenu">Menú</button></div>
 </div></div>
 
-<script src="js/nucli.js?v=0.2.0-dev.2"></script>
-<script src="js/dades.js?v=0.2.0-dev.2"></script>
-<script src="js/desament.js?v=0.2.0-dev.2"></script>
-<script src="js/art.js?v=0.2.0-dev.2"></script>
-<script src="js/so.js?v=0.2.0-dev.2"></script>
-<script src="js/armes.js?v=0.2.0-dev.2"></script>
-<script src="js/caps.js?v=0.2.0-dev.2"></script>
-<script src="js/cops.js?v=0.2.0-dev.2"></script>
-<script src="js/partida.js?v=0.2.0-dev.2"></script>
-<script src="js/dibuix.js?v=0.2.0-dev.2"></script>
-<script src="js/pantalles.js?v=0.2.0-dev.2"></script>
-<script src="js/linia.js?v=0.2.0-dev.2"></script>
-<script src="js/main.js?v=0.2.0-dev.2"></script>
+<script src="js/nucli.js?v=0.2.0-dev.3"></script>
+<script src="js/dades.js?v=0.2.0-dev.3"></script>
+<script src="js/desament.js?v=0.2.0-dev.3"></script>
+<script src="js/art.js?v=0.2.0-dev.3"></script>
+<script src="js/so.js?v=0.2.0-dev.3"></script>
+<script src="js/obstacles.js?v=0.2.0-dev.3"></script>
+<script src="js/armes.js?v=0.2.0-dev.3"></script>
+<script src="js/caps.js?v=0.2.0-dev.3"></script>
+<script src="js/cops.js?v=0.2.0-dev.3"></script>
+<script src="js/partida.js?v=0.2.0-dev.3"></script>
+<script src="js/dibuix.js?v=0.2.0-dev.3"></script>
+<script src="js/pantalles.js?v=0.2.0-dev.3"></script>
+<script src="js/linia.js?v=0.2.0-dev.3"></script>
+<script src="js/main.js?v=0.2.0-dev.3"></script>
 </body>
 </html>

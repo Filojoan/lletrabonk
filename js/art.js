@@ -47,15 +47,20 @@ const WART={};
 for(const id in WEAPON_ART){const img=new Image();WART[id]=Object.assign({img,ok:false},WEAPON_ART[id]);img.onload=()=>{WART[id].ok=true;WART[id].fw=img.width/WART[id].n;WART[id].fh=img.height;};img.onerror=()=>{WART[id].ok=false;};img.src='assets/armes/'+id+'.webp';}
 const wartOk=id=>WART[id]&&WART[id].ok;
 
-// ================= TERRES, MARCS I EFECTES (recursos CC0 de Kenney; vegeu assets/README.md) =================
-// Terra de cada època, en el mateix ordre que ERES (tria de l'autor, 17-12-2026). Es genera amb tools/sprites.py terres.
+// ================= TERRES, MARCS I EFECTES (LPC Revised i Kenney; vegeu assets/README.md) =================
+// Terra de cada època, en el mateix ordre que ERES (tria de l'autor, 23-12-2026). Es genera amb tools/sprites.py terres.
+// A TERRA hi ha, per a cada època, el terra (<clau>, bloc de 1024 px que es repeteix) i el full de peces sòlides (<clau>-peces).
 const TERRA_KEYS=['homilies','besties','segle-or','decadencia','renaixenca','modernisme','noucentisme','avantguardes','postguerra','avui'];
 const TERRA={},UI={};
 function loadImg(src,obj,k,cb){const img=new Image();obj[k]={img,ok:false};img.onload=()=>{obj[k].ok=true;if(cb)cb();};img.onerror=()=>{obj[k].ok=false;};img.src=src;}
-for(const k of [...TERRA_KEYS,'decoracio'])loadImg('assets/terra/'+k+'.png',TERRA,k); // «decoracio»: peces disperses de tots els terres (una fila per terra)
+// Es carreguen el de l'època que es juga i el de la següent. Si un no arriba, es torna a provar en canviar d'època.
+function loadTerra(era){for(const i of [era,(era+1)%TERRA_KEYS.length])for(const k of [TERRA_KEYS[i],TERRA_KEYS[i]+'-peces']){
+  if(TERRA[k]&&(TERRA[k].ok||TERRA[k].wait))continue;loadImg('assets/terra/'+k+'.webp',TERRA,k);const T=TERRA[k];T.wait=true;T.img.addEventListener('error',()=>{T.wait=false;});}}
+loadTerra(0);
 // Marcs (Fantasy UI Borders, blancs: el joc els tenyeix) i efectes (Particle Pack). Quan arriben, es refan els sprites de les paraules.
 for(const k of ['marc-paraula','marc-elit','marc-cap','marc-gran','marc-hud','fx-orbe','fx-foc'])loadImg('assets/ui/'+k+'.png',UI,k,()=>{spriteCache.clear();});
-loadImg('assets/ui/marc-llibre.png',UI,'marc-llibre',()=>{document.body.classList.add('framed');});
+// Tapes del llibre dels menús (CSS, classe «framed») i marc de la targeta del joc.
+loadImg('assets/ui/tapes.png',UI,'tapes',()=>{document.body.classList.add('framed');});
 // Sprites del mapa (assets/mapa/<clau>.webp, imatges de l'autor): cofre, tret enemic (2 fotogrames), lletres d'experiència
 // (3 fotogrames: normal, grossa i daurada), portal (arc buit i disc del remolí, que gira darrere l'arc) i objectes
 // del mapa (obj-<clau>). Si un no carrega, el joc dibuixa la forma de sempre.
@@ -115,9 +120,9 @@ function tinted(k,col){const U=UI[k];if(!U||!U.ok)return null;const key=k+'|'+co
   c=document.createElement('canvas');c.width=U.img.width;c.height=U.img.height;const g=c.getContext('2d');g.drawImage(U.img,0,0);
   g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,c.width,c.height);tintCache.set(key,c);return c;}
 // Marc de 9 trossos: les cantonades no es deformen i les vores s'estiren. cs: mida de la cantonada. Retorna false si el marc no ha carregat.
-function nineSlice(g,k,col,x,y,w,h,cs){const src=tinted(k,col);if(!src)return false;const S=src.width/3;cs=Math.min(cs,w/2,h/2);
+function nineSlice(g,k,col,x,y,w,h,cs,tall){const src=col?tinted(k,col):UI[k]&&UI[k].ok&&UI[k].img;if(!src)return false;const S=tall||src.width/3,fx=[0,S,src.width-S,src.width];cs=Math.min(cs,w/2,h/2); // tall: mida de les cantonades al fitxer (si no, un terç)
   const xs=[x,x+cs,x+w-cs,x+w],ys=[y,y+cs,y+h-cs,y+h];const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
-  for(let r=0;r<3;r++)for(let c=0;c<3;c++){if(r===1&&c===1)continue;const dw=xs[c+1]-xs[c],dh=ys[r+1]-ys[r];if(dw>0&&dh>0)g.drawImage(src,c*S,r*S,S,S,xs[c],ys[r],dw,dh);}
+  for(let r=0;r<3;r++)for(let c=0;c<3;c++){if(r===1&&c===1)continue;const dw=xs[c+1]-xs[c],dh=ys[r+1]-ys[r];if(dw>0&&dh>0)g.drawImage(src,fx[c],fx[r],fx[c+1]-fx[c],fx[r+1]-fx[r],xs[c],ys[r],dw,dh);}
   g.imageSmoothingEnabled=sm;return true;}
 // kind: N normal, E elit, B cap, F gran cap o prejudici, OK forma correcta (menú)
 function cardSprite(word,color,size,kind,flash,ic){ // ic: signe de la categoria, en un cercle a la cantonada
@@ -188,7 +193,7 @@ function gemSprite(ch,gold,big){
 }
 
 // ----- connexió amb la resta de fitxers -----
-Object.assign(L,{SPRITES,PORTRAITS,ART,BOSS_SPRITES,BOSS_LOOK,BART,loadBossArt,WART,wartOk,TERRA_KEYS,TERRA,UI,MART,martOk,HAZ_GEO,PORTAL_W,PORTAL_GEO,OBJ_W,
+Object.assign(L,{SPRITES,PORTRAITS,ART,BOSS_SPRITES,BOSS_LOOK,BART,loadBossArt,WART,wartOk,TERRA_KEYS,TERRA,loadTerra,UI,MART,martOk,HAZ_GEO,PORTAL_W,PORTAL_GEO,OBJ_W,
   OBJ_SIGN,FOC_AX,FOC_D,wdraw,cv,ctx,spriteCache,W,H,DPR,ZOOM,RS,isTouch,resize,LSP,setLS,rrect,tinted,nineSlice,cardSprite,enemySprite,bossArt,
   bossTop,drawBoss,bossDeadSprite,gemSprite});
 L.sync.push(()=>{({G,save,W,H,DPR,ZOOM,RS,isTouch}=L);});

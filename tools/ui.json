@@ -1,19 +1,26 @@
 {
-  "_nota": "Marcs i efectes de la interfície, de paquets CC0 de Kenney (decisions de Claude, pendents de revisió de l'autor). Els marcs són blancs i el joc els tenyeix; marc-llibre ja surt tenyit per als menús (CSS). Els efectes passen de blanc sobre negre a blanc amb transparència. Genera amb: python tools/sprites.py ui tools/ui.json --paquets <carpeta amb els zips descomprimits>",
+  "_nota": "Marcs, textures i efectes de la interfície: Kenney i ambientCG (CC0) i LPC Revised (OGA-BY 3.0). Menús: versió B, «Manuscrit il·luminat», triada per l'autor (23-12-2026). Els marcs són blancs i el joc els tenyeix. Els efectes passen de blanc sobre negre a blanc amb transparència. Genera amb: python tools/sprites.py ui tools/ui.json --paquets <carpeta amb els zips descomprimits>",
   "paquets": {
     "borders": {"carpeta": "kenney_fantasy-ui-borders", "nom": "Kenney · Fantasy UI Borders", "origen": "https://opengameart.org/content/fantasy-ui-borders"},
-    "particles": {"carpeta": "particle", "nom": "Kenney · Particle Pack", "origen": "https://opengameart.org/content/particle-pack-80-sprites"}
+    "particles": {"carpeta": "particle", "nom": "Kenney · Particle Pack", "origen": "https://opengameart.org/content/particle-pack-80-sprites"},
+    "lpc": {"carpeta": "lpc", "nom": "LPC Revised (OGA-BY 3.0)", "origen": "https://github.com/ElizaWy/LPC (revisió f07f7f5)"},
+    "paper": {"carpeta": "Paper002", "nom": "ambientCG · Paper002", "origen": "https://ambientcg.com/a/Paper002"},
+    "cuir": {"carpeta": "Leather030", "nom": "ambientCG · Leather030", "origen": "https://ambientcg.com/a/Leather030"}
   },
   "marcs": [
     {"clau": "marc-paraula", "paquet": "borders", "fitxer": "PNG/Default/Border/panel-border-009.png", "us": "paraules dels enemics"},
     {"clau": "marc-elit", "paquet": "borders", "fitxer": "PNG/Default/Border/panel-border-012.png", "us": "enemics d'elit"},
     {"clau": "marc-cap", "paquet": "borders", "fitxer": "PNG/Default/Border/panel-border-020.png", "us": "caps del folklore"},
     {"clau": "marc-gran", "paquet": "borders", "fitxer": "PNG/Default/Border/panel-border-024.png", "us": "gran cap i prejudicis"},
-    {"clau": "marc-hud", "paquet": "borders", "fitxer": "PNG/Default/Border/panel-border-014.png", "us": "targeta del HUD i fila d'armes"},
-    {"clau": "marc-llibre", "paquet": "borders", "fitxer": "PNG/Default/Border/panel-border-014.png", "tint": "#1a1d2e", "us": "panells dels menús (CSS)"}
+    {"clau": "marc-hud", "paquet": "borders", "fitxer": "PNG/Default/Border/panel-border-014.png", "us": "targeta del HUD i fila d'armes"}
   ],
   "efectes": [
     {"clau": "fx-orbe", "paquet": "particles", "fitxer": "PNG/circle_05.png", "mida": 64, "us": "halo dels trets enemics"},
     {"clau": "fx-foc", "paquet": "particles", "fitxer": "PNG/fire_01.png", "mida": 96, "us": "fogueres del Dimoni"}
-  ]
+  ],
+  "textures": [
+    {"clau": "pergami", "paquet": "paper", "fitxer": "Paper002_1K-JPG_Color.jpg", "mida": 512, "color": [243, 230, 200], "relleu": 3.2, "us": "fons dels panells"},
+    {"clau": "cuir", "paquet": "cuir", "fitxer": "Leather030_1K-JPG_Color.jpg", "mida": 384, "color": [112, 30, 34], "relleu": 7, "us": "botons"}
+  ],
+  "tapes": {"clau": "tapes", "paquet": "lpc", "fitxer": "Structure/Floor/Floral Carpet B.png", "caixa": [704, 0, 800, 96], "us": "marc dels panells i de la targeta del joc: 9 trossos de 17 px"}
 }

@@ -111,7 +111,7 @@ const sessio = (x) => JSON.stringify(Object.assign({ nom: 'prova', at: 'a0', rt:
   if (part !== 'partides') {
   console.log('Fitxers');
   await prova('totes les imatges, estils i tipografies existeixen', () => {
-    const f = obre(); for (let c = 1; c < 5; c++) f.L.loadBosses(c); const L = f.L;
+    const f = obre(); for (let c = 1; c < 5; c++) f.L.loadBosses(c); for (let i = 0; i < 10; i++) f.L.loadTerra(i); const L = f.L;
     const css = [...html.matchAll(/<link rel="stylesheet" href="([^"?]+)/g)].map((m) => m[1]); cal(css.length, 'cap full d\'estils');
     const tot = new Set([...IMATGES, ...css, ...Object.values(L.PORTRAITS), ...[...html.matchAll(/<img src="([^"]+)"/g)].map((m) => m[1])]);
     for (const c of css) for (const m of fs.readFileSync(path.join(arrel, c), 'utf8').matchAll(/url\("?([^")]+)/g)) if (!m[1].startsWith('data:')) tot.add(path.join(path.dirname(c), m[1]));
@@ -126,6 +126,41 @@ const sessio = (x) => JSON.stringify(Object.assign({ nom: 'prova', at: 'a0', rt:
     L.killEnemy(e('bv', 'savata')); cal(G.kills === 1, 'savata: ' + G.kills); const m = G.enemies.filter((o) => o.type === 'mini'); cal(m.length === 2, 'no deixa la b i la v'); for (const o of m) L.killEnemy(o); cal(G.kills === 1, 'les lletres soltes compten');
     const b = L.makeBoss('follet', 900, 900, 10, false, 1); G.groups[1] = { name: 'x', max: 10, kind: 'follet' }; L.killEnemy(b); cal(G.kills === 1, 'el cap compta');
     for (const k of ['boutique', 'mozzarella']) cal(!(k in L.CORR), k + ' és al DIEC2'); });
+  await prova('cap cop no treu més del 65% de la vida', () => { const f = obre(), G = jugar(f), L = f.L, p = G.p; p.maxHp = p.hp = 100; p.armor = 0; p.evade = 0;
+    p.inv = 0; L.hurtPlayer(1e6); cal(p.hp === 35, 'cop enorme: queda ' + p.hp); p.inv = 0; L.hurtPlayer(10); cal(p.hp === 25, 'cop petit: queda ' + p.hp); p.inv = 0; p.armor = 4; L.hurtPlayer(10); cal(p.hp === 19, 'armadura: queda ' + p.hp); p.inv = 0; L.hurtPlayer(1e6); cal(p.hp < 0, 'dos cops forts han de poder matar'); });
+  console.log('Elements sòlids');
+  const dins = (L, o, r) => { const s = L.solidAt(Math.floor(o.x / L.SOL_C), Math.floor(o.y / L.SOL_C)); return !!s && Math.hypot(o.x - s.x, o.y - s.y) < s.r + r - 1e-6; };
+  const cerca = (L) => { for (let cx = 2; cx < 60; cx++) for (let cy = 2; cy < 9; cy++) { const s = L.solidAt(cx, cy); if (s) return s; } throw new Error('cap peça'); };
+  const tranquil = (f, ch) => { const G = jugar(f), L = f.L; G.chapter = ch || 1; G.weapons.length = 0; G.p.maxHp = G.p.hp = 1e9; G.nextObj = 1e9; G.nextElite = 1e9; f.sensePartida = () => { G.spawnAcc = -1e9; G.xpNeed = 1e9; G.pending = 0; }; f.sensePartida(); return G; };
+  await prova('peces: les vuit de cada època, separades i lluny de l\'inici', () => { const f = obre({ llavor: 1 }), L = f.L, G = tranquil(f); let n = 0, caselles = 0;
+    for (let ch = 1; ch <= 20; ch++) { G.chapter = ch; const vistes = new Set();
+      for (let cx = -15; cx < 15; cx++) for (let cy = -15; cy < 15; cy++) { caselles++; const s = L.solidAt(cx, cy); if (!s) continue; n++; vistes.add(s.sx);
+        cal(Math.hypot(s.x, s.y) >= 220 + s.r, 'peça a l\'inici'); const m = Math.min(s.x - cx * L.SOL_C, s.y - cy * L.SOL_C, (cx + 1) * L.SOL_C - s.x, (cy + 1) * L.SOL_C - s.y); cal(m >= 90 + s.r - 1e-6, 'massa a prop de la vora: ' + m); }
+      cal(vistes.size === 8, `capítol ${ch}: ${vistes.size} peces`); }
+    cal(n / caselles > .4 && n / caselles < .5, 'densitat ' + n / caselles); return Math.round(n / caselles * 100) + '% de les caselles'; });
+  await prova('el jugador no travessa cap peça, ni esquivant a tota velocitat', () => { const f = obre({ llavor: 2 }), L = f.L, G = tranquil(f), p = G.p; p.speedMul = 9;
+    for (let ch = 1; ch <= 10; ch++) { G.chapter = ch; const s = cerca(L);
+      for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12 + .01, D = s.r + p.r + 40; p.x = s.x + Math.cos(a) * D; p.y = s.y + Math.sin(a) * D; p.dashT = .18; p.dashDx = -Math.cos(a); p.dashDy = -Math.sin(a);
+        for (let k = 0; k < 4; k++) { const ax = p.x, ay = p.y; f.sensePartida(); L.update(.05); cal(!dins(L, p, p.r), 'jugador dins');
+          for (let t = 0; t <= 1; t += .02) { const q = { x: ax + (p.x - ax) * t, y: ay + (p.y - ay) * t }; cal(Math.hypot(q.x - s.x, q.y - s.y) > s.r * .5, 'l\'ha travessada'); } } } } });
+  await prova('un enemic just darrere d\'una peça la voreja i arriba al jugador', () => { let pitjor = 0;
+    for (let ch = 1; ch <= 10; ch++) for (const tipus of ['barb', 'falta', 'calc']) { const f = obre({ llavor: ch }), L = f.L, G = tranquil(f, ch), p = G.p, s = cerca(L), D = s.r + 60; p.x = s.x + D; p.y = s.y;
+      const e = L.spawnEnemy(tipus, { x: s.x - D, y: s.y }); const recte = 2 * D / e.speed; let t = 0; for (; t < 30 && Math.hypot(p.x - e.x, p.y - e.y) > e.r + p.r; t += 1 / 60) { f.sensePartida(); p.inv = 9; L.update(1 / 60); cal(!dins(L, e, Math.min(e.r, 22)), 'enemic dins'); }
+      cal(t < 30, `capítol ${ch}: ${tipus} encallat`); pitjor = Math.max(pitjor, t / recte); } return 'triga com a màxim ×' + pitjor.toFixed(1); });
+  await prova('en una partida plena, cap enemic ni el jugador és dins d\'una peça', () => { const f = obre({ llavor: 9 }), L = f.L, G = tranquil(f), p = G.p; let mirats = 0;
+    for (let i = 0; i < 300; i++) L.spawnEnemy(L.ARENA_TYPES[i % L.ARENA_TYPES.length]);
+    for (let n = 0; n < 900; n++) { f.sensePartida(); p.hp = 1e9; L.keys.clear(); L.keys.add(['KeyD', 'KeyS', 'KeyA', 'KeyW'][Math.floor(n / 90) % 4]); if (n % 140 === 0) L.set({ wantDash: true }); L.update(1 / 30); cal(L.state === 'playing', L.state);
+      if (n % 3 === 0) { cal(!dins(L, p, p.r), 'jugador'); for (const e of G.enemies) if (!e.boss) { mirats++; cal(!dins(L, e, Math.min(e.r, 22)), 'enemic ' + e.type); } } } return mirats + ' comprovacions'; });
+  await prova('objectes, cofres, arma del Follet i portal sempre es poden agafar', () => { let moguts = 0;
+    for (let ch = 1; ch <= 10; ch++) { const f = obre({ llavor: ch }), L = f.L, G = tranquil(f, ch), p = G.p, s = cerca(L);
+      for (let i = 0; i < 400; i++) { p.x = i * 97; p.y = i * 61; G.objs.length = 0; L.spawnObject(); const o = G.objs[0]; cal(!dins(L, o, p.r), 'objecte ' + o.kind); }
+      G.objs.length = 0; const el = L.spawnEnemy('barb', { x: s.x, y: s.y, elite: true }); el.x = s.x + 1; el.y = s.y; L.killEnemy(el); let c = G.chests[G.chests.length - 1]; cal(!dins(L, c, p.r), 'cofre d\'elit');
+      const b = L.makeBoss('follet', s.x, s.y, 10, true, 1); cal(b.x === s.x && b.y === s.y, 'els caps hi han de passar'); G.groups[1] = { name: 'x', max: 10, kind: 'follet', final: true }; L.killEnemy(b); cal(!dins(L, G.portal, p.r), 'portal'); moguts++;
+      c = G.chests[G.chests.length - 1]; cal(!dins(L, c, p.r), 'cofre del cap');
+      for (let i = 0; i < 40; i++) { p.x = s.x + 170 * Math.cos(i); p.y = s.y + 170 * Math.sin(i); G.follet = { o: {}, sel: [] }; for (const id of ['forca', 'vida', 'area']) { G.tomes[id] = 1; G.tomeLog.push({ id, v: 0, ri: 0 }); } G.follet.sel = ['forca', 'vida', 'area']; G.lvOpen = -1e9; G.maxW = 6; L.closeFollet(true); const o = G.objs.pop(); cal(o.kind === 'armanova' && !dins(L, o, p.r), 'arma del Follet'); } } });
+  await prova('els trets travessen les peces; a la sala del prejudici no n\'hi ha', () => { const f = obre({ llavor: 4 }), L = f.L, G = tranquil(f), s = cerca(L), p = G.p; p.x = s.x - 300; p.y = s.y;
+    L.addProj('accent', 0, 600, 1, 9, 2, 8); G.eprojs.push({ x: s.x - 100, y: s.y, vx: 230, vy: 0, r: 7, dmg: 1, life: 3, dead: false }); for (let i = 0; i < 60; i++) { f.sensePartida(); L.update(1 / 60); } cal(G.projs.length && G.projs[0].x > s.x + 100, 'tret propi'); cal(G.eprojs.length && G.eprojs[0].x > s.x + 60, 'tret enemic');
+    L.enterArena(); const q = { x: s.x, y: s.y }; cal(L.pushOut(q, 20) === null && L.solidsIn(-600, -600, 600, 600).length === 0, 'peces a la sala'); });
   for (const a of AUTORS) await prova('cop mestre de ' + a, () => {
     const f = obre({ llavor: 3 }), L = f.L; const G = jugar(f, a), p = G.p; p.maxHp = 1000; p.hp = 500; G.weapons.length = 0;
     for (let i = 0; i < 60; i++) { const r = 60 + i * 6, e = L.spawnEnemy('barb', { x: Math.cos(i) * r, y: Math.sin(i) * r }); e.maxHp = e.hp = 1e6; }

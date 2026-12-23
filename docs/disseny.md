@@ -743,3 +743,91 @@ Paraules literals de l'autor:
 - «Actualitza el repositori amb les 300 paraules. Així serà més interessant el joc. Si detect qualque errada, ja la corregirem»
 
 La llista queda acceptada, també les paraules d'abans que Claude havia assenyalat («musica», «historia», «nomes», «aixo», «gafes», «online», «feedback» i «fake»).
+
+## 2026-12-23 (vespre) · Terres, elements sòlids i menús amb personalitat
+
+Petició de l'autor (paraules literals):
+
+- «Busca per internet repositoris d'assets gratuïts. Amb llicència per fer-ne ús. Inclourem sempre les referències dels autors.»
+- «Backgrounds (el fons del mapa és molt pla i sense esperit).»
+- «Elements del mapa amb entitat física (col·lisions), i amb major qualitat.»
+- «Assets de interfície gràfica pels menús (els actuals són molt plans i uniformes, no tenen personalitat)»
+- «A partir dels assets trobats o dels suggeriments, els usaré o modificaré, si l'autor ho permet.»
+
+Decisions de l'autor, **entre opcions proposades per Claude**:
+
+| Qüestió | Decisió de l'autor |
+|---|---|
+| Llicències | CC0 i amb citació (CC-BY, OGA-BY). Substitueix «només CC0», del 17-12-2026 |
+| Què aturen els elements sòlids | El jugador i els enemics; els trets, les armes i els caps hi passen |
+| Aire dels menús | Llibre antic: tapes de cuir, pergamí, cantoneres i botons amb relleu |
+| Pressupost | Només paquets gratuïts |
+
+### Com s'ha fet
+
+Feina i tries de Claude, **pendents de la decisió de l'autor**:
+
+- **Font principal:** *LPC Revised* (OGA-BY 3.0), perquè cobreix les deu èpoques amb un sol estil. Per als menús, textures d'ambientCG (CC0). Es van descartar paquets coneguts, com els de Cainos o *Tiny Swords*, perquè la seva llicència prohibeix redistribuir els fitxers i el repositori és públic.
+- **Làmines de tria:** `docs/mostra-mapa-1.png` i `docs/mostra-mapa-2.png` (dos terres i vuit peces per època), `docs/mostra-escala.png` (mida ×1 o ×2) i `docs/mostra-menus.png` (A, còdex de cuir; B, manuscrit il·luminat). La tria de terres i peces de cada època és una proposta de Claude.
+- **El vel:** els terres de la làmina no porten el vel blanc que ara tenen al joc (35–60%), que era una de les causes que es veiessin plans.
+- El joc no canvia fins que l'autor respongui.
+
+### Tria de l'autor (23-12-2026, després de veure les làmines)
+
+Paraules literals de l'autor (la tria, posada en una sola línia):
+
+> Homilies A · Bèsties A · Segle d'Or B · Decadència B · Renaixença B · Modernisme B · Noucentisme B · Avantguardes A · Postguerra A · Literatura avui B
+> «Mida x1, la recomanada.»
+> «Menús B, els recomanats.»
+> «Executa i aplica els canvis usant al màxim les teves capacitats.»
+
+L'autor no va demanar de treure cap peça: hi són totes vuit a cada època.
+
+### Com s'ha programat
+
+Decisions de programació de Claude, **pendents de revisió de l'autor**:
+
+- **Terres:** un bloc de 1024 × 1024 px per època, sense vel. Els detalls petits (flors, bolets, papers) són dins el terra i no aturen ningú. El vel només queda, molt suau, darrere els menús.
+- **On surten els elements sòlids:** el mapa es divideix en caselles de 360 px; un 45% en tenen un, sempre a 90 px o més de la vora. Així hi ha com a mínim 180 px entre peces i ningú no hi pot quedar tancat. No n'hi ha cap a menys de 220 px de l'inici del capítol ni a la sala del prejudici.
+- **Topar-hi:** només atura la base de la peça (radi de 14 a 30 px), no la copa ni la part alta. Els enemics la voregen. Els objectes, els cofres, l'arma del Follet i el portal apareixen sempre fora de les peces.
+- **Dibuix:** les peces van sota les paraules. Si el jugador passa per darrere d'una copa, es veu mig transparent damunt la seva figura. Si la imatge no carrega, surt una roca dibuixada.
+- **Dificultat:** els elements sòlids no la canvien de manera apreciable (vegeu l'entrada següent). Una primera mesura, amb un jugador simulat massa maldestre, feia pensar que sí.
+- **Menús:** la disposició i els textos no canvien. Els colors dels botons (vermell fosc, blau, verd, morat), el contrast dels textos i el marc de la targeta de la partida són tria de Claude.
+
+## 2026-12-23 (nit) · Dificultat dels capítols alts
+
+Observació i petició de l'autor (paraules literals):
+
+- «La dificultat del joc escala bastant.»
+- «A la versió anterior als canvis gràfics era difícil passar del capítol III al IV. Sense millores de la biblioteca. Amb millores de la biblioteca el joc avançarà molt millor. S'ha de tenir en compte.»
+- «Ajusta la dificultat si creus que és necessari. Analitza quines opcions podem implementar, si cal.»
+
+### Què s'ha mesurat
+
+Claude va fer un jugador simulat que esquiva, tria cartes, recull objectes i travessa portals, i el va fer jugar amb els nou autors. No és una persona: serveix per comparar versions, no per predir fins on arribarà ningú.
+
+- **Els elements sòlids no fan el joc més difícil:** capítol mitjà 2,78 abans i 2,97 ara (36 partides cada versió; la diferència és soroll).
+- **La causa del mur:** el dany dels enemics es multiplica gairebé per 1,8 a cada capítol, i la vida del jugador només creix sumant. Al final del capítol III, tocar el gran cap treia uns 300 punts, i uns 600 si és el Dimoni a la fase 2, amb jugadors de 150 a 450 de vida. El Dimoni ja podia matar d'un sol cop al capítol I.
+
+### Opcions estudiades
+
+| Opció | Resultat |
+|---|---|
+| Menys dany per capítol (×1,45 en lloc de ×1,6) | Efecte petit: la mort d'un sol cop continua |
+| Topall per cop, el 50% de la vida màxima | El mur desapareix, però sense Biblioteca queda massa fàcil |
+| Topall del 50% i menys dany per capítol (×1,5) | No millora l'anterior |
+| **Topall per cop, el 65% de la vida màxima** | **La triada** |
+
+Capítol mitjà assolit amb la regla triada (partides diferents de les que van servir per descartar opcions):
+
+| Biblioteca | Abans | Ara | Arriben al IV, abans → ara |
+|---|---|---|---|
+| Sense millores (45 partides) | 3,27 | 3,77 | 27% → 38% |
+| Millores mitjanes, uns 2.450 de tinta (36) | 3,68 | 4,20 | 31% → 42% |
+| Millores altes, uns 16.500 de tinta (36) | 4,83 | 5,17 | 75% → 75% |
+
+### Com s'ha programat
+
+Decisió de Claude, **pendent de revisió de l'autor**: `COP_MAX=.65`, a `js/partida.js`. S'aplica després de l'armadura i a tots els cops. Dos cops forts seguits continuen matant. No canvien ni la vida dels enemics, ni els caps, ni el doble de mal del Dimoni (idea de l'autor), ni la Biblioteca.
+
+Per observar jugant: el simulador mor sovint amb el primer gran cap, sobretot amb Ausiàs March, Víctor Català i Tirant. Pot ser que juguin pitjor en mans del simulador o que els falti força al principi; no s'ha canviat res.
