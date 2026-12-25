@@ -2,6 +2,13 @@
 
 ## [0.2.0-dev] · en desenvolupament
 
+**Primer prejudici, «La utilitat» (25-12-2026):** idea de l'autor (vegeu `docs/disseny.md`).
+- El prejudici «Hi ha llengües més útils que d'altres» és una aranya, al final del capítol I, amb tres atacs especials: «No ets útil» (anell de foc que s'ha de travessar esquivant), «Teranyina lingüística» (teranyines que alenteixen) i «Fil d'aranya» (un fil que es trenca corrent). Entremig, llança bolles de teranyina.
+- En vèncer-la, el joc mostra l'explicació escrita per l'autor. També es pot rellegir a la pantalla «Prejudicis».
+- El combat dura més, els cops no maten fàcilment i ningú no la pot vèncer sense haver vist els tres atacs.
+- La sala del prejudici és més gran: 1500 × 1000.
+- L'aranya i tots els seus atacs tenen imatges de l'autor: teranyines, bolles, anell de flames, corda, lligams i capoll.
+
 **Dificultat (23-12-2026):** observació de l'autor (vegeu `docs/disseny.md`).
 - Cap cop no treu més del 65% de la vida màxima. Abans, els grans caps podien matar d'un sol cop un jugador amb tota la vida.
 - El joc és una mica més fàcil als capítols alts: les marques d'abans i d'ara no són del tot comparables.

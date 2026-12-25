@@ -18,19 +18,22 @@ for(const id in PORTRAITS){if(!ART[id])ART[id]={ok:false};const im=new Image();i
 // El Follet té dues versions: la gran (fase 1) i la petita (quan es multiplica a la fase 2).
 const BOSS_SPRITES={"follet":{"fw":200,"fh":260,"body":256,"frames":8,"cx":0.454},"follet-petit":{"fw":151,"fh":163,"body":160,"frames":8,"cx":0.514},
   "bruixa":{"fw":291,"fh":292,"body":288,"frames":8,"cx":0.512},"dimoni":{"fw":284,"fh":292,"body":288,"frames":8,"cx":0.494},"ciclop":{"fw":278,"fh":292,"body":288,"frames":8,"cx":0.495},"gegant":{"fw":290,"fh":292,"body":288,"frames":8,"cx":0.476},
-  "mopia":{"fw":318,"fh":293,"body":288,"frames":8,"cx":0.49}};
+  "mopia":{"fw":318,"fh":293,"body":288,"frames":8,"cx":0.49},"aranya":{"fw":334,"fh":307,"body":288,"frames":8,"cx":0.502}};
 // Mida al joc de cada aspecte de cap: h = alçada del cos en px (l'autor fa 58), r = radi de col·lisió (com a màxim MAXR-4),
 // fly = px que s'enlaira mentre camina (la bruixa camina volant amb l'escombra). Els grans caps (dimoni, gegant) són els més grans.
 // Xifres de Claude, pendents de revisió de l'autor (l'autor va demanar que el Follet fos com a mínim el doble del protagonista).
 const BOSS_LOOK={follet:{art:'follet',h:128,r:50},'follet-petit':{art:'follet-petit',h:76,r:30},
   bruixa:{art:'bruixa',h:128,r:46,fly:16},ciclop:{art:'ciclop',h:136,r:50},dimoni:{art:'dimoni',h:150,r:56},gegant:{art:'gegant',h:160,r:56},
-  mopia:{art:'mopia',h:128,r:46}};
+  mopia:{art:'mopia',h:128,r:46},
+  aranya:{art:'aranya',h:160,r:54}}; // cap de la sala; si el sprite no carrega, la dibuixa drawAranya (js/prejudicis.js)
 const BART={};
+// Sprites dels atacs de cada cap (assets/mapa/<clau>.webp), que es carreguen amb ell.
+const BOSS_FX={dimoni:['foguera'],bruixa:['bassal'],aranya:['aranya-tela','aranya-bolla','aranya-flama','aranya-fil','aranya-lligams','aranya-capoll']};
 // Els sprites dels caps són els fitxers més grossos: es carreguen quan s'acosta el seu capítol (loadBosses, a caps.js).
 // Si un no ha arribat a temps o no hi ha connexió, el cap es dibuixa com a targeta i es torna a intentar més endavant.
 function loadBossArt(kind){for(const id of kind==='follet'?['follet','follet-petit']:[kind])if(BOSS_SPRITES[id]&&!(BART[id]&&(BART[id].ok||BART[id].wait))){
   const img=new Image(),A=BART[id]={img,ok:false,wait:true,white:null};img.onload=()=>{A.ok=true;A.wait=false;};img.onerror=()=>{A.wait=false;};img.src='assets/caps/'+id+'.webp';}
-  const h=kind==='dimoni'?'foguera':kind==='bruixa'?'bassal':null;if(h&&!(MART[h]&&(MART[h].ok||MART[h].wait))){loadImg('assets/mapa/'+h+'.webp',MART,h);MART[h].wait=true;MART[h].img.addEventListener('error',()=>{MART[h].wait=false;});}}
+  for(const h of BOSS_FX[kind]||[])if(!(MART[h]&&(MART[h].ok||MART[h].wait))){loadImg('assets/mapa/'+h+'.webp',MART,h);MART[h].wait=true;MART[h].img.addEventListener('error',()=>{MART[h].wait=false;});}}
 // Sprites de les armes (assets/armes/<clau>.webp). Si un no carrega, el joc dibuixa la forma de sempre.
 // n: fotogrames en una fila. Les altres xifres situen el dibuix (en píxels del fitxer o en fracció del fotograma).
 const WEAPON_ART={

@@ -3,8 +3,8 @@
 (function(L){
 'use strict';
 const {set,$,ALPHA,ARENA_H,ARENA_W,BASE_SLOTS,BOSSK,BOSS_AT,BOSS_MULT,CAP,CHARS,CH_TIME,CORR,CORR_KEYS,DEAL_MAX,ETYPES,FLAUTA,MAX_SLOTS,OBJS,OBJ_KEYS,
-  PREJUDICIS,RARITIES,TARGETS,TAU,TOMES,TOME_MAX,WEAPONS,WEAPON_MAX,areaOf,bossAI,bossArt,bossDeadSprite,bossDown,chapterInfo,clamp,copVelocitat,enemySprite,esc,
-  fmt,fmt1,fmtTime,loadBosses,lv,makeBoss,mou,persist,pick,prejReward,pushOut,rand,roman,sfx,spawnBoss,syncSave,tempsAturat,tomeDesc,tryUlt,updateHazards,updateUlt,voreja}=L;
+  PREJUDICIS,RARITIES,TARGETS,TAU,TOMES,TOME_MAX,WEAPONS,WEAPON_MAX,alentit,areaOf,bossAI,bossArt,bossDeadSprite,bossDown,chapterInfo,clamp,copVelocitat,enemySprite,esc,
+  fmt,fmt1,fmtTime,iniciaAranya,loadBosses,lv,makeBoss,mou,persist,pick,prejDe,prejReward,pushOut,rand,roman,sfx,spawnBoss,syncSave,tempsAturat,tomeDesc,tryUlt,updateHazards,updateUlt,voreja}=L;
 let {H,W,ZOOM,isTouch,save}=L; // canvien durant la partida
 let lbUsed; // canvien durant la partida
 let backToPlay,gameOver,netFita,openChoice,openLevelUp,openPick,setHud,showScreen; // d'altres fitxers, disponibles quan tot s'ha carregat
@@ -160,11 +160,12 @@ function updateEnemies(dt){
     if(!e.boss){query(e.x,e.y,e.r,o=>{if(o===e)return;const sx=e.x-o.x,sy=e.y-o.y,rr=(e.r+o.r)*.8,d2=sx*sx+sy*sy;
       if(d2<rr*rr&&d2>.01){const dd=Math.sqrt(d2),push=(rr-dd)*.22;e.x+=sx/dd*push;e.y+=sy/dd*push;}});
       voreja(e,peus(e),ux,uy,pas);}
-    if(d<e.r*.85+p.r)hurtPlayer(e.dmg*(e.boss&&e.charge&&e.charge.phase==='go'?1.5:1));
+    if(d<e.r*.85+p.r){const env=e.boss&&e.charge&&e.charge.phase==='go'?1.5:1;hurtPlayer(e.dmg*env,e.cop&&e.cop*env);}
   }
 }
 function hitEnemy(e,base,o){
   if(e.dead)return;const p=G.p;let d=base*p.dmg;const crit=Math.random()<p.crit;if(crit)d*=2;if(e.beh==='armor'&&!e.boss)d*=.5;
+  if(e.minHp>0&&e.hp-d<e.minHp){d=Math.max(0,e.hp-e.minHp);if(d<=0){e.flash=.07;return;}} // capoll de l'aranya (js/prejudicis.js)
   e.hp-=d;e.flash=.07;G.dealt+=d;
   if(o&&o.kb&&(o.kx||o.ky)&&!e.boss){const l=Math.hypot(o.kx,o.ky)||1,k=o.kb*(e.elite?.35:1);e.kx+=o.kx/l*k;e.ky+=o.ky/l*k;}
   const lim=o&&o.quiet?18:45;
@@ -179,7 +180,7 @@ function killEnemy(e){
   if(e.dead)return;e.dead=true;
   if(!G.ultFx)G.ult=Math.min(100,G.ult+(e.elite?6:.7)*G.p.ultGain);
   G.tintaAcc+=.25*chMul()*otMul();
-  if(G.deadFx.length<70){const ba=e.boss&&bossArt(e);G.deadFx.push(ba?{s:bossDeadSprite(e,ba),x:e.x,y:e.y,t:0,dur:.6,dead:false}:{s:enemySprite(e,false),x:e.x,y:e.y,t:0,dur:.35,dead:false});}
+  if(G.deadFx.length<70){const ba=e.boss&&bossArt(e);G.deadFx.push(!ba&&e.bk==='aranya'?{s:enemySprite(e,false),fig:e,x:e.x,y:e.y,t:0,dur:.6,dead:false}:ba?{s:bossDeadSprite(e,ba),x:e.x,y:e.y,t:0,dur:.6,dead:false}:{s:enemySprite(e,false),x:e.x,y:e.y,t:0,dur:.35,dead:false});}
   const col=e.boss?(e.col||BOSSK[e.bk].col):ETYPES[e.type].color;
   for(let i=0;i<(e.boss?40:5);i++)addPart(e.x,e.y,col);
   if(e.boss){bossDown(e);return;}
@@ -191,10 +192,11 @@ function killEnemy(e){
   if(e.elite){const c={x:e.x,y:e.y,dead:false};pushOut(c,24);G.chests.push(c);dropGem(e.x,e.y,e.xp*x2,true,true);}
   else if(Math.random()<G.dropMul)dropGem(e.x,e.y,e.xp*x2,e.xp>=3);
 }
-function hurtPlayer(dmg){
+// max: part de la vida màxima que aquest cop pot treure, si és menys que el topall general.
+function hurtPlayer(dmg,max){
   const p=G.p;if(p.inv>0||p.hp<=0)return;
   if(Math.random()<Math.min(CAP.evade,p.evade)){p.inv=.3;addFloater(p.x,p.y-p.r-8,'esquivat!','#1f3fbf',15,.7,true);return;}
-  const d=Math.max(1,Math.min(dmg-p.armor,p.maxHp*COP_MAX));p.hp-=d;p.inv=.6;p.hurtT=.3;p.hpShow=2.5;G.shake=Math.min(12,G.shake+6);sfx('hurt');
+  const d=Math.max(1,Math.min(dmg-p.armor,p.maxHp*(max||COP_MAX)));p.hp-=d;p.inv=.6;p.hurtT=.3;p.hpShow=2.5;G.shake=Math.min(12,G.shake+6);sfx('hurt');
   addFloater(p.x,p.y-p.r-8,'-'+fmt(Math.max(1,d)),'#d8312b',16,.7);
 }
 
@@ -234,7 +236,7 @@ function updateProjs(dt){
 function updateEProjs(dt){
   const p=G.p;
   for(const b of G.eprojs){if(b.dead)continue;b.life-=dt;if(b.life<=0){b.dead=true;continue;}b.x+=b.vx*dt;b.y+=b.vy*dt;
-    const dx=b.x-p.x,dy=b.y-p.y,rr=b.r+p.r*.8;if(dx*dx+dy*dy<rr*rr&&p.inv<=0){hurtPlayer(b.dmg);b.dead=true;}}
+    const dx=b.x-p.x,dy=b.y-p.y,rr=b.r+p.r*.8;if(dx*dx+dy*dy<rr*rr&&p.inv<=0){hurtPlayer(b.dmg,b.cap);b.dead=true;}}
 }
 function updateZones(dt){
   for(const z of G.zones){if(z.dead)continue;z.life-=dt;if(z.life<=0){z.dead=true;continue;}if(z.cop)continue;z.tick-=dt;
@@ -437,19 +439,20 @@ const ARENA_TYPES=Object.keys(ETYPES).filter(k=>ETYPES[k].w>0);
 function enterArena(){
   const p=G.p,xpLeft=gemsLeft();
   // Vida del cap (decisió de Claude, pendent de revisió): el dany per segon que el jugador va fer al gran cap, × 60 s.
-  // Així, vèncer-lo en menys d'un minut demana jugar bé en qualsevol capítol.
+  // Al capítol I, × 130: a la sala totes les armes van contra un sol cap i el dany és més del doble (mesurat amb el jugador simulat,
+  // 25-12-2026). Així, vèncer-lo en menys d'un minut demana jugar bé.
   const ff=G.finalFight,base=700*BOSS_MULT[2]*hpScale();
-  const hp=ff?clamp(ff.hp/ff.t*60,ff.hp*.6,ff.hp*2.5):base;
-  const pi=(G.chapter-1)%PREJUDICIS.length,P=PREJUDICIS[pi];
+  const c1=G.chapter===1,hp=ff?clamp(ff.hp/ff.t*(c1?130:60),ff.hp*(c1?1.4:.6),ff.hp*(c1?7:2.5)):base;
+  const P=prejDe(G.chapter),pi=PREJUDICIS.indexOf(P),kind=P.cap||'prej';
   clearField();G.portal=null;G.portalBlock=false;G.groups={};G.ultFx=null;G.follet=null;
-  p.x=0;p.y=ARENA_H/2-120;p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.5);p.inv=2;
+  p.x=0;p.y=200;p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.5);p.inv=2;
   G.portals++;syncSave();save.portals++;persist();
-  const group=++G.bossGroup;G.groups[group]={name:P.name,max:hp,final:true,kind:'prej',col:P.col};
-  const e=makeBoss('prej',0,-ARENA_H/2+140,hp,true,group,P.name);
-  Object.assign(e,{prej:true,col:P.col,ph:1,t1:2,t2:4,t3:0,t4:6,t5:3});
+  const group=++G.bossGroup;G.groups[group]={name:P.name,max:hp,final:true,kind,col:P.col};
+  const e=makeBoss(kind,0,-200,hp,true,group,P.name);
+  Object.assign(e,{prej:true,col:P.col,ph:1,t1:2,t2:4,t3:0,t4:6,t5:3});if(kind==='aranya')iniciaAranya(e);
   G.ct=0;G.arena={pi,t:0,w:ARENA_W,h:ARENA_H,tier:prejReward(0),flash:0,won:false,reward:0};
   if(xpLeft>0)addXP(xpLeft);
-  banner(P.name,"Prejudici lingüístic · venç-lo en menys d'un minut i guanyaràs 1000 de tinta",P.col,3.4);sfx('portal');G.shake=10;
+  banner(P.name,P.frase?'«'+P.frase+'»':"Prejudici lingüístic · venç-lo en menys d'un minut i guanyaràs 1000 de tinta",P.col,3.4);sfx('portal');G.shake=10;
 }
 function arenaLogic(dt){
   const A=G.arena;A.flash=Math.max(0,A.flash-dt);
@@ -477,13 +480,14 @@ function arenaWin(){
 function openPrej(){
   const A=G.arena,P=PREJUDICIS[A.pi];set({state:'choice'});G.lvOpen=performance.now();G.prejOpen=true;
   $('pjTitle').textContent=P.name;$('pjTitle').style.color=P.col;
+  $('pjFrase').textContent=P.frase?'«'+P.frase+'»':'';$('pjFrase').hidden=!P.frase;
   $('pjTime').innerHTML=`L'has vençut en <b>${fmtTime(A.t)}</b> · <span class="ink">+${A.reward} de tinta</span> (ja és desada)`;
   const tiers=[['Fins a 1:00',1000],['De 1:01 a 2:00',300],['Més de 2:00',100]];
   $('pjTiers').innerHTML=tiers.map(t=>`<span class="chip${t[1]===A.reward?' g':''}">${t[0]} · ${t[1]}${t[1]===A.reward?' ✓':''}</span>`).join(' ');
   const txt=String(P.text||'').trim();
   $('pjText').innerHTML=txt?txt.split(/\n\s*\n/).map(q=>`<p>${esc(q)}</p>`).join(''):`<p class="small">Explicació pendent de l'autor.</p>`;
   $('pjGo').textContent='Continua al capítol '+roman(G.chapter+1);
-  showScreen('sPrej');setHud(false);
+  showScreen('sPrej');setHud(false);const q=$('sPrej').querySelector('.panel');if(q)q.scrollTop=0; // l'explicació, sempre des de dalt
 }
 function prejContinue(){
   if(state!=='choice'||!G||!G.prejOpen||performance.now()-G.lvOpen<250)return;
@@ -529,9 +533,9 @@ function update(dt){
   p.moving=ml>.08;if(p.moving)p.face=Math.atan2(my,mx);
   p.dashCd=Math.max(0,p.dashCd-dt);
   if(wantDash){set({wantDash:false});if(p.dashCd<=0){const a=p.moving?Math.atan2(my,mx):p.face;p.dashDx=Math.cos(a);p.dashDy=Math.sin(a);p.dashT=.18;p.dashCd=DASH_CD;p.inv=Math.max(p.inv,.25);sfx('dash');}}
-  const sp=playerSpeed();
+  const sp=playerSpeed(),spc=sp*alentit(); // spc: caminant; les teranyines de l'aranya no alenteixen l'esquivada
   if(p.dashT>0){p.dashT-=dt;mou(p,p.dashDx*sp*3.4*dt,p.dashDy*sp*3.4*dt);addPart(p.x,p.y,'#1f3fbf');}
-  else mou(p,mx*sp*dt,my*sp*dt);
+  else mou(p,mx*spc*dt,my*spc*dt);
   p.inv=Math.max(0,p.inv-dt);p.hurtT=Math.max(0,(p.hurtT||0)-dt);p.hpShow=Math.max(0,(p.hpShow||0)-dt);p.ultPose=Math.max(0,(p.ultPose||0)-dt);if(mx<-.1)p.flip=true;else if(mx>.1)p.flip=false;
   const regen=p.regen+(vitState()==='viva'?.5:0);
   if(regen>0)p.hp=Math.min(p.maxHp,p.hp+regen*dt);

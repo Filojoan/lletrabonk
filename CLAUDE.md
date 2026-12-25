@@ -61,6 +61,7 @@ js/obstacles.js         Elements sòlids: `SOLIDS`, `solidAt`, `pushOut`, `vorej
 js/armes.js             Les 12 armes i els topalls
 js/cops.js              Cops mestres: `COPS`, `tryUlt`, `updateUlt`
 js/caps.js              Caps i prejudicis: aparició, càrrega dels sprites i patrons
+js/prejudicis.js        Caps de la sala amb mecàniques pròpies (l'aranya): xifres (`ARANYA`), patrons i dibuix
 js/partida.js           Estat `G` i regles
 js/dibuix.js            Tot el que es dibuixa al llenç
 js/pantalles.js         Cartes, decisions, pausa, final i menús
@@ -77,6 +78,7 @@ docs/mostra-mapa-1.png, -2.png, mostra-escala.png, mostra-menus.png  Làmines am
 docs/prompts-sprites.md Guia de prompts de Nano Banana 3 per als retrats i sprites dels autors
 docs/llista-sprites.md  Inventari d'atacs, portal i objectes que l'autor vol redibuixar en pixel art
 docs/prompts-armes.md   Prompts de Nano Banana 3 per als sprites de les 12 armes (disseny de l'autor)
+docs/prompts-prejudicis.md Prompts de Nano Banana 3 per als caps dels prejudicis (l'aranya i els seus atacs)
 docs/prompts-mapa.md    Prompts de Nano Banana 3 per al portal, el cofre, les lletres, el tret enemic, els objectes del mapa i el títol
 assets/README.md        Registre d'autoria i procés de cada imatge
 assets/originals/       Imatges tal com surten de Nano Banana 3
@@ -282,15 +284,16 @@ Vida (+10), Dany (+5%), Velocitat (+3%), Imant (+8%), Experiència (+5%), Regene
 ### 5.14 Sala del prejudici (idea de l'autor, 17-12-2026)
 
 - Decisions de l'autor: sala més petita i tancada, després del portal i abans del capítol següent; un cap que representa un **prejudici lingüístic**; tinta segons el temps: **1000** fins a 1:00, **300** fins a 2:00 i **100** si es triga més. És una **xifra fixa**, sense multiplicadors, que es desa (`save.tinta`) en el moment de vèncer-lo. En vèncer-lo, el joc mostra l'explicació del prejudici, **que escriu l'autor**: no n'inventis cap. Després, capítol següent.
-- Dades: `PREJUDICIS` (`id`, `name`, `col`, `text`; `text:''` = «Explicació pendent de l'autor»), `PREJ_REWARD`, `prejReward(t)` (segons sencers del rellotge), `ARENA_W`×`ARENA_H` = 1000×700. Mentre l'autor no doni la llista, hi ha deu noms provisionals, «PREJUDICI 1» … «PREJUDICI 10» (ids `p1`…`p10`, decisió de l'autor), un per capítol. Pantalla `#sPrejList` (menú «Prejudicis»): els vençuts, amb el millor temps i l'explicació.
+- Dades: `PREJUDICIS` (`id`, `name`, `col`, `text`; `text:''` = «Explicació pendent de l'autor»), `PREJ_REWARD`, `prejReward(t)` (segons sencers del rellotge), `frase` (el prejudici), `cap` (clau a `BOSSK`; buit = cap provisional `prej`), `prejDe(capítol)`, `ARENA_W`×`ARENA_H` = 1500×1000. Un per capítol. El primer (`p1`) és «LA UTILITAT»; els altres nou tenen encara noms provisionals, «PREJUDICI 2» … «PREJUDICI 10» (ids `p2`…`p10`, decisió de l'autor). Pantalla `#sPrejList` (menú «Prejudicis»): els vençuts, amb el millor temps i l'explicació.
 - Codi: `enterArena` (des de l'opció del portal), `arenaLogic`, `arenaWalls`, `arenaWin` (desa la tinta i `save.prej`), `openPrej` (pantalla `#sPrej`, estat `choice`, `G.prejOpen`), `prejContinue` → `nextChapter`. Dins la sala avança `G.arena.t` i no `G.ct`; no apareixen enemics, objectes ni caps del folklore.
-- Decisions de Claude pendents de revisió: vida del cap = dany per segon fet al gran cap × 60 s (`G.finalFight`); tres fases (`bossAI`, `case 'prej'`).
+- **L'aranya, «La utilitat»** (`p1`, idea de l'autor, 25-12-2026; `js/prejudicis.js`): atacs especials `anell` («No ets útil», cal travessar-lo esquivant), `tela` («Teranyina lingüística», `G.hazards` amb `kind:'tela'`, alenteix) i `fil` («Fil d'aranya», cal córrer per trencar-lo), a `e.esp`; bolles de teranyina (`G.eprojs` amb `kind:'seda'`). El text de l'explicació és de l'autor: **no el canviïs** sense consultar-l'hi. Objectiu de l'autor: un repte petit i assumible, i que sempre es visquin els tres atacs. Per això `e.minHp` (capoll) no deixa baixar la vida fins que els ha fet, i cada cop té topall (`hurtPlayer(dmg,max)`; `ARANYA.mal`, `e.cop`, `b.cap`). Tot el que tregui vida a un cap ha de respectar `e.minHp`.
+- Decisions de Claude pendents de revisió: vida del cap = dany per segon fet al gran cap × 60 s (× 130 al capítol I, mesurat) (`G.finalFight`); cap provisional amb tres fases (`bossAI`, `case 'prej'`); xifres de l'aranya.
 
 ---
 
 ## 6. Arquitectura del codi
 
-Seccions (comentaris `// =====`) i fitxer on són: UTILITATS a `nucli`; DADES, tenda i toms a `dades`; ART i LLENÇ a `art`; ARMES a `armes`; COPS MESTRES a `cops`; DESAMENT a `desament`; SO a `so`; PARTIDA a `partida` i `caps`; ELEMENTS SÒLIDS a `obstacles`; CARTES, DECISIONS, PAUSA I FINAL i PANTALLES a `pantalles`; DIBUIX a `dibuix`; EN LÍNIA a `linia`; ESDEVENIMENTS i BUCLE a `main`.
+Seccions (comentaris `// =====`) i fitxer on són: UTILITATS a `nucli`; DADES, tenda i toms a `dades`; ART i LLENÇ a `art`; ARMES a `armes`; COPS MESTRES a `cops`; L'ARANYA a `prejudicis`; DESAMENT a `desament`; SO a `so`; PARTIDA a `partida` i `caps`; ELEMENTS SÒLIDS a `obstacles`; CARTES, DECISIONS, PAUSA I FINAL i PANTALLES a `pantalles`; DIBUIX a `dibuix`; EN LÍNIA a `linia`; ESDEVENIMENTS i BUCLE a `main`.
 
 | Secció | Contingut |
 |---|---|
@@ -380,7 +383,7 @@ Entrada a `OBJS` (`good: true` verd, `false` morat, `null` neutre), dibuix a `dr
 - **Terres, elements sòlids i menús nous** (fets el 23-12-2026 amb la tria de l'autor; vegeu `docs/disseny.md`): l'autor ha de revisar jugant les xifres dels elements sòlids i l'aspecte dels menús. Codi de les làmines, fora del repositori: `/home/joan/.claude/plans/lletrabonk-mostres/`.
 - **Revisió de l'autor** (vegeu `docs/disseny.md`, 23-12-2026): equilibri dels nou cops mestres, que comprovarà jugant i amb les proves dels jugadors. La decoració dels terres i els signes de les categories estan acceptats.
 - **Servidor:** l'autor va executar el nou `servidor/esquema.sql` a Supabase el 23-12-2026; provat amb comptes de prova (desempat, fites, classificacions i accessos anònims rebutjats), i `restauracio/lletrabonk-esquema.sql` del repositori de còpies ja és igual.
-- **Prejudicis lingüístics:** l'autor ha de donar la llista (noms) i el text de l'explicació de cadascun (`PREJUDICIS`). Quan la doni, Claude proposarà una mecànica de combat per a cada prejudici.
+- **Prejudicis lingüístics:** fet el primer, «La utilitat» (l'aranya, 25-12-2026): sprite i atacs fets amb imatges de l'autor (`assets/mapa/aranya-*.webp`, a `MART`; es carreguen amb `BOSS_FX`); falta que l'autor en revisi les xifres jugant. Per als altres nou, l'autor ha de donar el nom, la frase i l'explicació.
 - **Revisió de l'autor** de les decisions visuals de Claude del 17-12-2026 (vespre): marcs de cada tipus de paraula, efectes, colors dels prejudicis, lema «Salva la llengua. Defensa-la.» (vegeu `docs/disseny.md`).
 
 - **Interfície i menús:** el HUD segueix la distribució «Centre compacte» i la pàgina inicial és el llibre obert, tots dos aprovats per l'autor (17-12-2026). La resta de menús no es redissenya sense les seves indicacions.

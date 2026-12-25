@@ -61,7 +61,7 @@ function updateUlt(dt){
   // ona inicial: toca els caps (12%) i, amb Fabra, corregeix tothom i esborra els trets
   if(u.ona){u.r+=1500*dt;const r2=u.r*u.r;
     for(const e of G.enemies){if(e.dead||e.ultId===u.id||!(e.boss||C.ona))continue;const dx=e.x-u.x,dy=e.y-u.y;if(dx*dx+dy*dy>r2)continue;e.ultId=u.id;
-      if(e.boss){const d=(G.groups[e.group]?G.groups[e.group].max:e.maxHp)*.12;e.hp-=d;e.flash=.2;addFloater(e.x,e.y-e.r,fmt(d),'#8a6200',24,.9);if(e.hp<=0)killEnemy(e);}else C.ona(e);}
+      if(e.boss){const d=(G.groups[e.group]?G.groups[e.group].max:e.maxHp)*.12;e.hp=Math.max(e.hp-d,e.minHp||0);e.flash=.2;addFloater(e.x,e.y-e.r,fmt(d),'#8a6200',24,.9);if(e.hp<=0)killEnemy(e);}else C.ona(e);}
     if(C.tret)for(const b of G.eprojs){const dx=b.x-u.x,dy=b.y-u.y;if(dx*dx+dy*dy<=r2)b.dead=true;}
     if(u.r>=u.max)u.ona=false;}
   if(C.update&&u.t<=u.dur+dt)C.update(u,dt);

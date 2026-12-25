@@ -188,7 +188,7 @@ function renderPrejList(){
   $('plList').innerHTML=PREJUDICIS.map((P,i)=>{const r=save.prej[P.id];
     if(!r||!r.n)return `<div><b style="color:${fosc(P.col)}">${esc(P.name)}</b> <span class="small">· capítol ${roman(i+1)} · encara no l'has vençut</span></div>`;
     const txt=String(P.text||'').trim();
-    return `<div><b style="color:${fosc(P.col)}">${esc(P.name)}</b> <span class="chip g">Vençut ${r.n} ${r.n===1?'vegada':'vegades'} · millor temps ${fmtTime(r.best)}</span>`+
+    return `<div><b style="color:${fosc(P.col)}">${esc(P.name)}</b> <span class="chip g">Vençut ${r.n} ${r.n===1?'vegada':'vegades'} · millor temps ${fmtTime(r.best)}</span>`+(P.frase?`<div>«${esc(P.frase)}»</div>`:'')+
       (txt?txt.split(/\n\s*\n/).map(q=>`<p style="margin:8px 0 0">${esc(q)}</p>`).join(''):`<p class="small" style="margin:8px 0 0">Explicació pendent de l'autor.</p>`)+`</div>`;}).join('');
 }
 // Lletra més espaiada (proposta de Claude aprovada per l'autor, 17-12-2026): més espai entre lletres i paraules,

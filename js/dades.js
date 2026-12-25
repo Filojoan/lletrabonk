@@ -87,14 +87,25 @@ const FOLK=['follet','bruixa','dimoni','mopia','ciclop','gegant'];
 // text:'' vol dir «explicació pendent de l'autor». Els paràgrafs se separen amb una línia en blanc.
 // Noms provisionals «PREJUDICI 1…10» (decisió de l'autor, 17-12-2026: «De moment l'enemic té per nom PREJUDICI 1, PREJUDICI 2, etc.»).
 // Colors foscos: decisió de Claude, pendent de l'autor. Un per capítol; després de la desena tornen a començar.
+// frase: el prejudici tal com el va formular l'autor; cap: cap amb mecàniques pròpies (js/prejudicis.js). Sense «cap», surt el cap provisional.
 const PREJUDICIS=['#4a3b2a','#5b2a6e','#7a1f1f','#1f4a5b','#3d4a1f','#6b4a12','#2a2f5b','#6e2a4f','#24584a','#4a4a4a']
-  .map((col,i)=>({id:'p'+(i+1),name:'PREJUDICI '+(i+1),col,text:''}));
+  .map((col,i)=>({id:'p'+(i+1),name:'PREJUDICI '+(i+1),frase:'',cap:'',col,text:''}));
+// Primer prejudici (idea de l'autor, 25-12-2026): una aranya. L'explicació (text) és de l'autor: no la canviïs.
+Object.assign(PREJUDICIS[0],{name:'LA UTILITAT',frase:"Hi ha llengües més útils que d'altres",cap:'aranya',text:[
+  "Això és com dir que la Filosofia, la Música o l’Expressió Artística no tenen importància en la formació de les persones. En què ens basam per afirmar que quelcom és o no útil?",
+  "En qualsevol cas, una llengua sempre és útil per als seus parlants, perquè constitueix el vehicle d’intercanvi d’informació (i de construcció de la cosmovisió compartida) de les persones que la parlen. Només per aquest fet, totes les llengües són útils, exactament en la mateixa mesura, per a les persones que les parlen. No així per a aquelles persones que no les coneixen.",
+  "En termes estrictament pràctics, la llengua catalana és útil en la mesura en què algú vulgui viure entre nosaltres en unes condicions d’igualtat d’oportunitats. És evident que en molts àmbits hi ha una presència important de la llengua catalana. Participar en igualtat de condicions en el món educatiu només es pot fer plenament si se sap català; optar a un lloc a l’administració també implica haver de conèixer la llengua catalana; i pledejar per qualsevol lloc de feina sempre resultarà avantatjós per a aquells que coneguin el català enfront d’aquells que desconeguin la llengua.",
+  "El català, per tant, presenta un doble vessant d’utilitat: és útil, en tant que llengua compartida, per a tots aquells que parlam català i és útil per viure als diversos territoris on es parla la nostra llengua."
+].join('\n\n')});
+const prejDe=ch=>PREJUDICIS[(ch-1)%PREJUDICIS.length];
+BOSSK.aranya={name:'LA UTILITAT',col:'#4a3b2a',speed:78};
 BOSSK.prej={name:'EL PREJUDICI',col:'#4a3b2a',speed:60};
 // Tinta segons el temps (decisió de l'autor): fins a 1:00 → 1000; fins a 2:00 → 300; més → 100.
 // Es compten els segons sencers que mostra el rellotge (1:00,9 encara és «1:00»).
 const PREJ_REWARD=[[60,1000],[120,300],[Infinity,100]];
 const prejReward=t=>{const f=Math.floor(t);for(const q of PREJ_REWARD)if(f<=q[0])return q[1];return 100;};
-const ARENA_W=1000,ARENA_H=700;
+// Sala: 1500 × 1000 (abans 1000 × 700); l'autor la trobava «bastant petita» (25-12-2026). Mida de Claude, pendent de revisió.
+const ARENA_W=1500,ARENA_H=1000;
 const ERES=[["Les Homilies d'Organyà",48],['El Llibre de les bèsties',30],["El Segle d'Or valencià",12],['La Decadència',200],['La Renaixença',95],['El Modernisme',160],['El Noucentisme',190],['Les Avantguardes',330],['La postguerra',220],["La literatura d'avui",120]];
 function chapterInfo(ch){const i=(ch-1)%ERES.length,ed=Math.floor((ch-1)/ERES.length);return {name:ERES[i][0]+(ed>0?' · reedició '+roman(ed+1):''),hue:ERES[i][1],i};}
 const TARGETS=['FABRA','LLULL','TIRANT','CANIGÓ','RODOREDA','PARAULA','LLENGUA','ROSSINYOL','PAPALLONA','MALLORCA','VALÈNCIA','TINTA','PLOMA','POEMA','LLIBRE','ESTEL','AIGUA','VERDAGUER','MERCÈ','AUSIÀS','PLAÇA','DIAMANT','ALGUER','LLETRA','FORMENTOR','SOLITUD','ESPIGUES','VELES'];
@@ -169,6 +180,6 @@ const OBJS={
 const OBJ_KEYS=Object.keys(OBJS);
 
 // ----- connexió amb la resta de fitxers -----
-Object.assign(L,{ETYPES,BEH_INFO,CORR,CORR_KEYS,GLOSS_TOTAL,BOSSK,FOLK,PREJUDICIS,PREJ_REWARD,prejReward,ARENA_W,ARENA_H,chapterInfo,TARGETS,ALPHA,
+Object.assign(L,{ETYPES,BEH_INFO,CORR,CORR_KEYS,GLOSS_TOTAL,BOSSK,FOLK,PREJUDICIS,prejDe,PREJ_REWARD,prejReward,ARENA_W,ARENA_H,chapterInfo,TARGETS,ALPHA,
   LLULL_L,CH_TIME,BOSS_AT,BOSS_MULT,CHARS,SHOP,shopCost,RARITIES,TOMES,tomeDesc,OBJS,OBJ_KEYS});
 })(window.__lletrabonk);

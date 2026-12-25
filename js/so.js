@@ -38,6 +38,7 @@ const SFX={
   ult:[.5,()=>{tone(80,1200,.7,'sawtooth',.06);tone(1200,90,.7,'square',.025);}],
   boss:[.5,()=>tone(110,50,.6,'sawtooth',.07)],
   buy:[.08,()=>tone(660,990,.1,'triangle',.05)],
+  seda:[.12,()=>tone(620,1500,.16,'triangle',.035)],
   flauta:[.5,()=>arp([1047,1175,1319,1568,1319],'sine',.05,.09)]
 };
 function sfx(n){

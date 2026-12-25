@@ -12,6 +12,8 @@
       (els caps es dibuixen més grans que els autors i necessiten més resolució).
       Amb --estricte (juntament amb --magenta), el fons es treu per distància al color #FF00FF:
       cal quan el dibuix té liles o morats, que el mode normal esborraria. També val per a «arma».
+      Amb --seda (també per a «arma»), conserva els fils blancs i prims barrejats amb el fons i els
+      torna de color de seda (l'aranya i les teranyines).
   python tools/sprites.py retrat <imatge.jpg> <id>
       Redueix un retrat a 384 x 384 i desa assets/retrats/<id>.webp.
   python tools/sprites.py arma <imatge.png> <id> <amplada> [--graella CxF] [--sense-retall] [--separa-esquerra <amplada>]
@@ -53,6 +55,9 @@ ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BODY = 112  # alçada del cos en píxels dins el full final (sense efectes de l'atac especial)
 
 
+SEDA = False  # opció --seda
+
+
 def treu_magenta(img):
     a = np.array(img.convert('RGB')).astype(np.int32)
     R, G, B = a[..., 0], a[..., 1], a[..., 2]
@@ -68,6 +73,11 @@ def treu_magenta(img):
     out[..., 0] = np.where(spill, np.minimum(out[..., 0], G + 25), out[..., 0])
     out[..., 2] = np.where(spill, np.minimum(out[..., 2], G + 25), out[..., 2])
     al = np.where(alpha >= 0.5, 255, 0).astype(np.uint8)
+    if SEDA:  # blanc barrejat amb magenta: vermell i blau alts, i verd clarament per sobre del del fons
+        fil = (alpha < 0.75) & (np.minimum(R, B) > 170) & (G > 70)
+        for c, v in enumerate((214, 220, 234)):
+            out[..., c] = np.where(fil, v, out[..., c])
+        al[fil] = 255
     lab, n = ndimage.label(al > 0)
     if n:
         mides = ndimage.sum(al > 0, lab, range(1, n + 1))
@@ -385,6 +395,7 @@ if __name__ == '__main__':
         sys.exit(0)
     if len(sys.argv) < 4 or sys.argv[1] not in ('full', 'retrat', 'arma') or (sys.argv[1] == 'arma' and len(sys.argv) < 5):
         sys.exit(__doc__)
+    SEDA = '--seda' in sys.argv
     if sys.argv[1] == 'full':
         carpeta = sys.argv[sys.argv.index('--carpeta') + 1] if '--carpeta' in sys.argv else 'sprites'
         cos = int(sys.argv[sys.argv.index('--cos') + 1]) if '--cos' in sys.argv else BODY

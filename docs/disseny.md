@@ -831,3 +831,48 @@ Capítol mitjà assolit amb la regla triada (partides diferents de les que van s
 Decisió de Claude, **pendent de revisió de l'autor**: `COP_MAX=.65`, a `js/partida.js`. S'aplica després de l'armadura i a tots els cops. Dos cops forts seguits continuen matant. No canvien ni la vida dels enemics, ni els caps, ni el doble de mal del Dimoni (idea de l'autor), ni la Biblioteca.
 
 Per observar jugant: el simulador mor sovint amb el primer gran cap, sobretot amb Ausiàs March, Víctor Català i Tirant. Pot ser que juguin pitjor en mans del simulador o que els falti força al principi; no s'ha canviat res.
+
+## 2026-12-25 · Primer prejudici: «La utilitat», l'aranya
+
+Paraules de l'autor:
+
+- «El primer prejudici serà: "Hi ha llengües més útils que d'altres". LA UTILITAT.»
+- «He tengut la idea de representar el prejudici com una aranya. Tens 100% de llibertat absoluta per proposar-me un prompt per generar l'aranya amb Nano Banana 3 aplicant l'estil de la resta de personatges. L'aranya ha de ser temible, perillosa i violenta.»
+- «Ha de tenir sufient vida com per estar a la sala una quantitat de temps suficient com per suposar un repte. Assumible, però un petit repte. Potser la manera és ajustar la potència dels seus atacs perquè no puguin eliminar el jugador fàcilment, però sí que suposin un repte per mecàniques.»
+- «No ets útil: Envolta el jugador amb un anell de foc. Apareix al seu voltant. El jugador ha s'usar l'esquiva per evitar el mal.»
+- «Teranyina lingüística: Limita el moviment del jugador i va més lent. Àrea de teranyines a terra.»
+- «Fil d'aranya: Enllaça un fil de teranyina amb el jugador i el jugador ha de córrer per separar-se i trencar el fil.»
+- «Entre aquests atacs, l'aranya pot usar atacs més normals com el llançament de bolles de teranyina (en comptes de les típiques bolles de foc.»
+- «És molt important que el jugador pugui viure l'experiència dels atacs de l'aranya. Que no mori tan ràpid com per no rebre cap atac especial de l'aranya.»
+- «Segurament haurem d'ajustar la mida de la sala del prejudici. És bastant petita.»
+- Sobre l'explicació: «Explicació del prejudici. Que l'invalida com a vàlid. Incloure'l quan es venç el prejudici». El text és de l'autor (`PREJUDICIS[0].text`, a `js/dades.js`). Claude només en va llevar una coma entre subjecte i verb («optar a un lloc a l'administració també implica»), després de consultar-ho.
+- En rebre l'aranya, els atacs i aquestes propostes: «Esic d'acord amb tot.»
+
+### Com s'ha programat
+
+Decisions de programació de Claude, **acceptades per l'autor** (25-12-2026; les xifres es poden ajustar quan s'hagi jugat):
+
+- **On surt:** al final del capítol I (i, com que n'hi ha deu, altra vegada a l'XI, a l'XXI…). Els altres nou prejudicis encara tenen el cap provisional.
+- **Sala:** 1500 × 1000 en lloc de 1000 × 700, per a tots els prejudicis. Teranyines decoratives a les cantonades quan hi ha l'aranya.
+- **Ordre dels atacs:** el primer cop surten sempre en l'ordre en què els va escriure l'autor, i cada un amb una indicació curta («Esquiva…», «Corre i trenca el fil!»). Després, barrejats, amb 5,5, 4,6 o 3,8 s entre un i l'altre segons la fase.
+- **No ets útil:** l'anell (radi 150) avisa 1,2 s seguint el jugador i es tanca en 1,25 s. Caminant no se'n surt; l'esquivada el travessa. Si el jugador acaba d'esquivar, l'avís s'allarga fins a 1,8 s perquè tengui l'esquivada a punt.
+- **Teranyina lingüística:** una teranyina sota el jugador i 3, 4 o 6 més a prop, segons la fase; duren 9 s. A dins es camina al 45% de la velocitat. No fan mal i no alenteixen l'esquivada.
+- **Fil d'aranya:** l'aranya s'acosta corrents, lliga el jugador i l'estira. El fil es trenca en sortir del cercle verd (440 px) i llavors l'aranya queda atordida 1,8 s. Si passen 5 s, arrossega el jugador i el mossega.
+- **Atacs normals:** ventalls de 3 o 5 bolles de teranyina; des de la fase 2, envestides avisades; a la fase 3, també un anell de 12 bolles. No invoca paraules.
+- **Mal:** cada cop té un topall propi, en part de la vida màxima del jugador: bolla 8%, tocar-la 14%, envestida 21%, anell 20%, mossegada 22%. Val per a qualsevol capítol.
+- **Veure sempre els tres atacs:** la vida no baixa de 2/3, 1/3 i 6% fins que l'aranya ha fet el primer, el segon i el tercer atac especial. Mentrestant es veu dins un capoll de seda, i l'atac que falta surt de seguida.
+- **Vida:** al capítol I, el dany per segon fet al gran cap × 130 s (abans × 60 s). Les sales dels altres capítols conserven la fórmula d'abans.
+- **Aspecte:** sprite generat per l'autor el mateix dia (cos de 160 px, com el Gegant; radi 54). El dibuix (moneda d'or esquerdada, llibres embolicats en seda) el va proposar Claude al prompt. Si no carrega, surt una aranya dibuixada amb codi.
+- **Gràfics dels atacs:** petició de l'autor (25-12-2026): «Hauria de crear assets pels atacs de l'aranya. Genera prompts.» Prompts de sis peces a `docs/prompts-prejudicis.md`, apartat 2. L'autor les va generar el mateix dia i ja són al joc; si una no carrega, l'atac es dibuixa amb codi.
+
+### Què s'ha mesurat
+
+Amb el jugador simulat, que no és una persona (sala del capítol I, partides sense millores de la Biblioteca):
+
+| | Abans (cap provisional) | Ara (aranya) |
+|---|---|---|
+| Durada, valor del mig | 21 s | 57 s |
+| La vencen en 1:00 o menys | 100% | 72% |
+| Veuen els tres atacs especials | — | 100% (29 de 29) |
+| Vida perduda, valor del mig | 15% | 40% |
+| Hi moren | 0 de 25 | 0 de 29 |

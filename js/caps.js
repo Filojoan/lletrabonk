@@ -2,10 +2,10 @@
 // © 2026 Joan González Sastre · PolyForm Noncommercial 1.0.0 (vegeu LICENSE.md)
 (function(L){
 'use strict';
-const {BOSSK,BOSS_LOOK,BOSS_MULT,CH_TIME,FOLK,TAU,bossTop,loadBossArt,persist,pushOut,pick,rand,roman,sfx,syncSave}=L;
+const {BOSSK,BOSS_LOOK,BOSS_MULT,CH_TIME,FOLK,TAU,bossTop,loadBossArt,persist,prejDe,pushOut,pick,rand,roman,sfx,syncSave}=L;
 let {save}=L; // canvien durant la partida
 let G; // canvien durant la partida
-let ARENA_TYPES,MAXR,MAX_EPROJ,MAX_HAZ,addFloater,addPart,arenaWin,banner,chMul,dmgScale,dropGem,enCap,hpScale,hurtPlayer,spawnEnemy; // d'altres fitxers, disponibles quan tot s'ha carregat
+let ARENA_TYPES,MAXR,MAX_EPROJ,MAX_HAZ,addFloater,addPart,aranyaAI,arenaWin,banner,chMul,dmgScale,dropGem,enCap,hpScale,hurtPlayer,spawnEnemy; // d'altres fitxers, disponibles quan tot s'ha carregat
 
 // Flauta del Follet (idea de l'autor, 21-12-2026): mentre toca, les paraules properes corren cap a ell.
 // cada/dura: segons entre tocades i durada (follet gran); cadaP/duraP: el mateix per als follets petits;
@@ -17,8 +17,8 @@ function makeBoss(kind,x,y,hp,final,group,word,r,look){
     flash:0,kx:0,ky:0,slowT:0,rootT:0,lastHit:{},ultId:0,dead:false,r:r||MAXR-4,t1:2.5,t2:4,t3:0,t4:5,flute:null,phase2:false,split:false,tele:null,charge:null,slam:null,seen:0,invis:false,spA:0};
   G.enemies.push(e);return e;
 }
-// Demana els sprites dels caps d'un capítol. Es crida en començar la partida i, per al capítol següent, quan surt el primer cap.
-function loadBosses(ch){for(let i=0;i<3;i++)loadBossArt(FOLK[(3*(ch-1)+i)%FOLK.length]);}
+// Demana els sprites dels caps d'un capítol i el del seu prejudici. Es crida en començar la partida i, per al capítol següent, quan surt el primer cap.
+function loadBosses(ch){for(let i=0;i<3;i++)loadBossArt(FOLK[(3*(ch-1)+i)%FOLK.length]);const c=prejDe(ch).cap;if(c)loadBossArt(c);}
 function spawnBoss(idx){
   const final=idx===2;const kind=FOLK[(3*(G.chapter-1)+idx)%FOLK.length];
   const a=rand(0,TAU);const hp=700*BOSS_MULT[idx]*hpScale();const group=++G.bossGroup;
@@ -29,12 +29,12 @@ function spawnBoss(idx){
   sfx('boss');G.shake=10;
   banner(BOSSK[kind].name,final?'El gran cap del capítol! Venç-lo per obrir el portal':'Cap '+(idx+1)+' de 3','#b3261e',2.8);
 }
-function eshoot(e,a,sp,dm){if(G.eprojs.length>=MAX_EPROJ)return;G.eprojs.push({x:e.x,y:e.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:8,dmg:e.dmg*dm,life:5,dead:false});}
+function eshoot(e,a,sp,dm,mes){if(G.eprojs.length>=MAX_EPROJ)return;const b={x:e.x,y:e.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:8,dmg:e.dmg*dm,life:5,dead:false};if(mes)Object.assign(b,mes);G.eprojs.push(b);}
 function ering(e,n,sp,dm){const off=rand(0,TAU);for(let i=0;i<n;i++)eshoot(e,off+i*TAU/n,sp,dm);sfx('boss');}
 function summon(e,type,n){for(let i=0;i<n;i++){const a=i*TAU/n;if(G.enemies.length<enCap()+20)spawnEnemy(type,{x:e.x+Math.cos(a)*90,y:e.y+Math.sin(a)*90});}}
 // retorna true si el cap controla el seu propi moviment aquest fotograma
 function bossAI(e,dt,dx,dy,d){
-  if(e.bk!=='prej'&&!e.phase2&&!e.split&&e.hp<e.maxHp*.5){e.phase2=true;e.speed*=e.bk==='bruixa'?1.6:1.25;e.hurtT=.5;addFloater(e.x,e.y-bossTop(e)-24,'FASE 2','#b3261e',22,1.4,true);sfx('boss');
+  if(!e.prej&&!e.phase2&&!e.split&&e.hp<e.maxHp*.5){e.phase2=true;e.speed*=e.bk==='bruixa'?1.6:1.25;e.hurtT=.5;addFloater(e.x,e.y-bossTop(e)-24,'FASE 2','#b3261e',22,1.4,true);sfx('boss');
     if(e.bk==='follet')splitFollet(e);
     else if(e.bk==='bruixa')addFloater(e.x,e.y+bossTop(e)+34,'Més ràpida!',BOSSK.bruixa.col,22,1.4,true);
     else if(e.bk==='dimoni'){e.dmg*=2;addFloater(e.x,e.y+bossTop(e)+34,'Doble de mal!',BOSSK.dimoni.col,22,1.4,true);}}
@@ -81,7 +81,8 @@ function bossAI(e,dt,dx,dy,d){
     case 'gegant': // lent; cops de peu en cercle
       e.t1-=dt;if(e.t1<=0){e.t1=P2?2.8:4;e.slam={t:1,r:190};return true;}
       return false;
-    case 'prej':{ // cap del prejudici: tres fases (patrons de Claude, pendents de revisió de l'autor)
+    case 'aranya':return aranyaAI(e,dt,dx,dy,d); // prejudici «La utilitat» (js/prejudicis.js)
+    case 'prej':{ // cap provisional dels prejudicis: tres fases (patrons de Claude, pendents de revisió de l'autor)
       const ph=e.hp<e.maxHp/3?3:(e.hp<e.maxHp*2/3?2:1);
       if(ph!==e.ph){e.ph=ph;e.speed*=1.15;addFloater(e.x,e.y-e.r-24,'FASE '+ph,e.col,22,1.4,true);sfx('boss');G.shake=10;}
       e.t1-=dt;if(e.t1<=0){e.t1=ph===1?2.4:(ph===2?2:1.7);const n=ph===1?5:7,a0=Math.atan2(dy,dx);for(let i=0;i<n;i++)eshoot(e,a0+(i-(n-1)/2)*.14,250,.5);sfx('boss');}
@@ -107,6 +108,7 @@ function updateHazards(dt){
   for(const h of G.hazards){if(h.dead)continue;
     if(h.arm>0){h.arm-=dt;continue;}
     h.life-=dt;if(h.life<=0){h.dead=true;continue;}
+    if(h.kind==='tela')continue; // teranyina: no fa mal, alenteix (vegeu playerSpeed)
     h.tick-=dt;if(h.tick<=0){const dx=p.x-h.x,dy=p.y-h.y;if(dx*dx+dy*dy<h.r*h.r){hurtPlayer(h.dmg);h.tick=.4;}}}
 }
 function bossDown(e){
@@ -127,7 +129,7 @@ function bossDown(e){
 }
 
 // ----- connexió amb la resta de fitxers -----
-Object.assign(L,{loadBosses,FLAUTA,makeBoss,spawnBoss,bossAI,updateHazards,bossDown});
-L.link.push(()=>{({ARENA_TYPES,MAXR,MAX_EPROJ,MAX_HAZ,addFloater,addPart,arenaWin,banner,chMul,dmgScale,dropGem,enCap,hpScale,hurtPlayer,spawnEnemy}=L);});
+Object.assign(L,{loadBosses,FLAUTA,makeBoss,spawnBoss,eshoot,bossAI,updateHazards,bossDown});
+L.link.push(()=>{({ARENA_TYPES,MAXR,MAX_EPROJ,MAX_HAZ,addFloater,addPart,aranyaAI,arenaWin,banner,chMul,dmgScale,dropGem,enCap,hpScale,hurtPlayer,spawnEnemy}=L);});
 L.sync.push(()=>{({G,save}=L);});
 })(window.__lletrabonk);

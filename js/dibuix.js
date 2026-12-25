@@ -3,7 +3,7 @@
 (function(L){
 'use strict';
 const {ART,BOSSK,BOSS_AT,CH_TIME,DASH_CD,ETYPES,FLAUTA,FOC_AX,FOC_D,FONT,HAZ_GEO,LSP,MART,OBJS,OBJ_SIGN,OBJ_W,PORTAL_GEO,PORTAL_W,PREJUDICIS,
-  PREJ_REWARD,SPRITES,TAU,TERRA,TERRA_KEYS,TOMES,UI,VIT_LABEL,WART,WEAPONS,WEAPON_MAX,bossArt,bossTop,cardSprite,chapterInfo,clamp,ctx,drawBoss,drawSolids,drawSolidsDavant,
+  PREJ_REWARD,SPRITES,TAU,TERRA,TERRA_KEYS,TOMES,UI,VIT_LABEL,WART,WEAPONS,WEAPON_MAX,bossArt,bossTop,cardSprite,chapterInfo,clamp,ctx,drawAranya,drawAranyaFx,drawBolla,drawBoss,drawCau,drawLligams,drawSolids,drawSolidsDavant,drawTela,
   enemySprite,fmt,fmt1,fmtTime,gemSprite,hash2,joy,loadTerra,martOk,nineSlice,otMul,overtime,pick,prejReward,rand,roman,rrect,setLS,solidsIn,tinted,vitState,wartOk,wdraw}=L;
 let {DPR,G,H,RS,W,ZOOM,isTouch,save,state}=L; // canvien durant la partida
 
@@ -159,7 +159,7 @@ function render(dt){
   drawPaper(p.x,p.y,ci.hue,ox,oy,stain,ci.i);
   if(G.arena){const A=G.arena,hw=A.w/2,hh=A.h/2,B=6000,col=PREJUDICIS[A.pi].col; // fora de la sala, fosc
     ctx.fillStyle='rgba(26,29,46,.9)';ctx.fillRect(-B,-B,2*B,B-hh);ctx.fillRect(-B,hh,2*B,B-hh);ctx.fillRect(-B,-hh,B-hw,2*hh);ctx.fillRect(hw,-hh,B-hw,2*hh);
-    ctx.lineWidth=10;ctx.strokeStyle='#1a1d2e';ctx.strokeRect(-hw-5,-hh-5,A.w+10,A.h+10);ctx.lineWidth=3;ctx.strokeStyle=col;ctx.strokeRect(-hw+4,-hh+4,A.w-8,A.h-8);}
+    ctx.lineWidth=10;ctx.strokeStyle='#1a1d2e';ctx.strokeRect(-hw-5,-hh-5,A.w+10,A.h+10);ctx.lineWidth=3;ctx.strokeStyle=col;ctx.strokeRect(-hw+4,-hh+4,A.w-8,A.h-8);if(PREJUDICIS[A.pi].cap==='aranya')drawCau(A);}
   const hw=W/2/ZOOM+80,hh=H/2/ZOOM+80,vx0=p.x-hw,vx1=p.x+hw,vy0=p.y-hh,vy1=p.y+hh;
   const vis=(x,y,m)=>x>vx0-(m||0)&&x<vx1+(m||0)&&y>vy0-(m||0)&&y<vy1+(m||0);
   const sols=solidsIn(vx0,vy0,vx1,vy1);drawSolids(sols); // elements sòlids: per sota de les paraules, els trets i els avisos
@@ -221,7 +221,7 @@ function render(dt){
     ctx.beginPath();ctx.moveTo(c.x-18,c.y-4+b);ctx.lineTo(c.x+18,c.y-4+b);ctx.stroke();ctx.fillStyle='#1a1d2e';ctx.fillRect(c.x-3,c.y-7+b,6,8);}
   // bassals verds de la bruixa i fogueres del dimoni: primer l'avís (cercle discontinu) i després el sprite
   // (HAZ_GEO), que apareix en 0,15 s i s'esvaeix el darrer mig segon; si no carrega, el dibuix de sempre
-  for(const h of G.hazards){if(!vis(h.x,h.y,h.r*1.4))continue;ctx.save();
+  for(const h of G.hazards){if(!vis(h.x,h.y,h.r*1.4))continue;if(h.kind==='tela'){drawTela(h);continue;}ctx.save();
     const gm=HAZ_GEO[h.kind];
     if(h.arm<=0&&gm&&martOk(gm.art)){const A=MART[gm.art].img,fw=A.width/4,fh=A.height,sx=h.r/(gm.rx*fw),sy=h.r/(gm.ry*fw),fr=Math.floor(G.t*gm.fps+(h.ph||0))%4;
       ctx.globalAlpha=(h.max?clamp((h.max-h.life)/.15,0,1):1)*clamp(h.life/.5,0,1);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
@@ -254,12 +254,13 @@ function render(dt){
         ctx.beginPath();ctx.moveTo(nx+4.5,ny-1);ctx.lineTo(nx+4.5,ny-16);ctx.quadraticCurveTo(nx+9,ny-13,nx+11,ny-8);ctx.stroke();}
       ctx.restore();}}
   // enemics morts (ratllats)
-  for(const d of G.deadFx){const k=d.t/d.dur,s=d.s;
+  for(const d of G.deadFx){const k=d.t/d.dur,s=d.s;if(d.fig){ctx.globalAlpha=1-k;drawAranya(d.fig);ctx.globalAlpha=1;continue;}
     ctx.globalAlpha=1-k;ctx.drawImage(s.c,d.x-s.w/2,d.y-s.h/2-k*12,s.w,s.h);
     ctx.strokeStyle='#d8312b';ctx.lineWidth=3;ctx.beginPath();const lw=s.w*.8*Math.min(1,k*3);ctx.moveTo(d.x-s.w*.4,d.y-k*12);ctx.lineTo(d.x-s.w*.4+lw,d.y-k*12-3);ctx.stroke();ctx.globalAlpha=1;}
   // enemics
   for(const e of G.enemies){if(e.dead||!vis(e.x,e.y,e.boss?200:0))continue;
-    if(e.boss){const ba=bossArt(e);if(ba){if(e.invis)ctx.globalAlpha=e.flash>0?.6:.2;drawBoss(e,ba);ctx.globalAlpha=1;continue;}}
+    if(e.boss){const ba=bossArt(e);if(ba){if(e.invis)ctx.globalAlpha=e.flash>0?.6:.2;drawBoss(e,ba);ctx.globalAlpha=1;continue;}
+      if(e.bk==='aranya'){drawAranya(e);continue;}}
     const s=enemySprite(e,e.flash>0);const by=e.boss?Math.sin(G.t*3)*4:0;
     if(e.rootT>0){ctx.strokeStyle='#2e7d32';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(e.x,e.y+s.h/2,s.w*.4,6,0,0,TAU);ctx.stroke();}
     const sh=e.st==='tele'&&!save.calm?rand(-2.5,2.5):0;
@@ -273,12 +274,13 @@ function render(dt){
     ctx.globalAlpha=1;
     if(e.st==='tele'){ctx.fillStyle='#d8312b';ctx.font='900 18px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',e.x,e.y-s.h/2-10);}
     if(e.elite&&e.hp<e.maxHp){const bw=s.w*.7;ctx.fillStyle='rgba(26,29,46,.25)';ctx.fillRect(e.x-bw/2,e.y+s.h/2+2,bw,4);ctx.fillStyle='#d8312b';ctx.fillRect(e.x-bw/2,e.y+s.h/2+2,bw*clamp(e.hp/e.maxHp,0,1),4);}}
+  for(const e of G.enemies)if(!e.dead&&e.bk==='aranya')drawAranyaFx(e); // atacs de l'aranya
   // projectils enemics
   ctx.textAlign='center';ctx.textBaseline='middle';
   {const glow=tinted('fx-orbe','#ff3b2f');ctx.font='bold 11px '+FONT;setLS(ctx,'0px');ctx.textAlign='center';ctx.textBaseline='middle';
   const foc=martOk('foc')?MART.foc.img:null,ffw=foc?foc.width/2:0,ff=Math.floor(G.t*10)%2;
   if(foc){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';}
-  for(const b of G.eprojs){if(!vis(b.x,b.y))continue;
+  for(const b of G.eprojs){if(!vis(b.x,b.y))continue;if(b.kind==='seda'){drawBolla(b);continue;}
     if(glow){const d=b.r*4.2;ctx.globalAlpha=.75;ctx.drawImage(glow,b.x-d/2,b.y-d/2,d,d);ctx.globalAlpha=1;}
     if(foc){ // bola de foc: el centre de la bola, al punt del tret; la cua, enrere
       const w=(2*b.r+2)/FOC_D,h=w*foc.height/ffw;ctx.save();ctx.translate(b.x,b.y);ctx.rotate(Math.atan2(b.vy,b.vx));
@@ -355,6 +357,7 @@ function render(dt){
     ctx.fillStyle='#fff';ctx.font=`18px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(G.char.ini,p.x,p.y+1);
     const fx=p.x+Math.cos(p.face)*(p.r+9),fy=p.y+Math.sin(p.face)*(p.r+9);ctx.save();ctx.translate(fx,fy);ctx.rotate(p.face);ctx.fillStyle='#1a1d2e';ctx.beginPath();ctx.moveTo(6,0);ctx.lineTo(-4,-5);ctx.lineTo(-4,5);ctx.closePath();ctx.fill();ctx.restore();}
   ctx.globalAlpha=1;
+  for(const e of G.enemies)if(!e.dead&&e.bk==='aranya')drawLligams(e);
   drawSolidsDavant(sols,p);
   // cop mestre: ona inicial i dibuix propi de cada autor
   if(G.ultFx)drawCop(G.ultFx);
