@@ -2,7 +2,7 @@
 // © 2026 Joan González Sastre · PolyForm Noncommercial 1.0.0 (vegeu LICENSE.md)
 (function(L){
 'use strict';
-const {set,$,ACC_KEY,BART,BOSS_LOOK,BOSS_SPRITES,CHARS,ETYPES,MART,MR,NET,PERF,PREJUDICIS,PREJ_REWARD,SAVE_KEY,SHOP,TOMES,WART,WEAPONS,applySpaced,
+const {set,$,ACC_KEY,BART,BOSS_LOOK,BOSS_SPRITES,CHARS,DET,ETYPES,MART,MR,NET,PERF,PREJUDICIS,PREJ_REWARD,SAVE_KEY,SHOP,TOMES,WART,WEAPONS,applySpaced,
   applyTome,arenaWin,audioInit,choose,closeFollet,cobraTancades,compteLabel,cv,decodeSave,defaultSave,desaTancada,encodeSave,enterArena,gameOver,
   genChoices,joy,keys,loadSess,lv,makeBoss,netFlush,nextChapter,openChest,pauseGame,perfTick,persist,prejContinue,prejReward,removeTome,render,
   renderCompte,renderGloss,renderMenu,renderPrejList,renderQuadern,renderSelect,renderShop,reroll,resize,resolveChoice,resume,sanitize,setHud,sfx,
@@ -95,7 +95,7 @@ let last=performance.now();
 function loop(ts){
   const frameMs=ts-last;let dt=frameMs/1000;last=ts;if(!(dt>0))dt=0;dt=Math.min(dt,.05);
   const w0=performance.now();
-  try{if(state==='playing'&&G)update(dt);render(dt);perfTick(performance.now()-w0,frameMs);}
+  try{if(DET.canvi){DET.canvi=false;resize();}if(state==='playing'&&G)update(dt);render(dt);perfTick(performance.now()-w0,frameMs);}
   catch(err){console.error(err);}
   requestAnimationFrame(loop);
 }
@@ -106,7 +106,7 @@ applySpaced();showScreen(NET.sess?'sMenu':'sInici');// sense sessió, primer la 
 requestAnimationFrame(loop);
 
 // Ganxo de proves (inofensiu)
-const LB={get state(){return state;},get G(){return G;},NET,netFlush,save:()=>save,start:c=>{set({selChar:c||'fabra'});startRun();},choose,resolveChoice,pause:pauseGame,resume,keys,gameOver,spawnObject,nextChapter,enterArena,arenaWin,PREJUDICIS,PREJ_REWARD,prejReward,spawnEnemy,makeBoss,spawnBoss,genChoices,openChest,applyTome,removeTome,TOMES,WEAPONS,PERF,ETYPES,WART,MART,BOSS_SPRITES,BOSS_LOOK,BART};
+const LB={get state(){return state;},get G(){return G;},NET,netFlush,save:()=>save,start:c=>{set({selChar:c||'fabra'});startRun();},choose,resolveChoice,pause:pauseGame,resume,keys,gameOver,spawnObject,nextChapter,enterArena,arenaWin,PREJUDICIS,PREJ_REWARD,prejReward,spawnEnemy,makeBoss,spawnBoss,genChoices,openChest,applyTome,removeTome,TOMES,WEAPONS,PERF,DET,ETYPES,WART,MART,BOSS_SPRITES,BOSS_LOOK,BART};
 // Qualsevol accés al ganxo des de la consola fa que les partides deixin de comptar per a la classificació.
 const lbMark=()=>{set({lbUsed:true});if(G)G.tocada=true;};
 window.__lb=new Proxy(LB,{get(t,k){lbMark();return t[k];},has(t,k){lbMark();return k in t;},ownKeys(t){lbMark();return Reflect.ownKeys(t);},

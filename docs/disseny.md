@@ -979,3 +979,45 @@ L'autor va copiar la llista de canvis que Claude li havia proposat per al text d
 Decisió de l'autor: «M'agrada més el nom de "El Gir" per al talp. I "Minoria?", amb el símbol ?, per a la RATA.»
 
 Substitueixen els noms provisionals de Claude («L'EDUCACIÓ» i «LA MINORIA»). Al joc s'escriuen en majúscules, com «LA UTILITAT»: «EL GIR» i «MINORIA?».
+
+## 2026-12-26 (nit) · Fluïdesa i visibilitat
+
+Observacions de l'autor, jugant amb Maria Antònia Salvà al capítol III (nivells 152 a 192):
+
+> El joc va lent. Molts elements en pantalla. Tenc un ordinador potent... No vull imaginar com va en un mòbil o ordinador menys potent... Avalua aquest fenomen. Recalcula. Planifica el que calgui. Però manca fluïdesa quan passa això.
+
+> Aquí ja era mal de jugar... pocs fotogrames, molts elements en pantalla... Poca visibilitat... No es veuen els projectils dels enemics i acabes morint.
+
+### Què passava
+
+La causa principal no era el nombre d'elements. A Chrome, Brave i Edge, la manera de pintar el terra desactivava la targeta gràfica per a tot el camp de joc. A més, el joc no se n'adonava, perquè només mesurava el temps de càlcul i no el de pintar.
+
+### Com s'ha programat
+
+Decisions de programació de Claude, **pendents de revisió de l'autor**:
+
+- **Terra:** es pinta a partir d'una còpia en memòria. Es veu igual.
+- **Trets enemics:** damunt de tot, amb una vora blanca i fosca. Abans quedaven per sota dels trets propis i dels números.
+- **Focs de la Flama del Canigó:** a partir de quatre en pantalla es fan més transparents, fins al 45%. El mal i la mida són els mateixos.
+- **Números de dany:** com a màxim 120 alhora; els més antics no es dibuixen.
+- **Detall automàtic:** per sota d'unes 42 imatges per segon, primer desapareixen els halos dels trets i es dibuixen menys números; després baixa la resolució; i només al final es redueix el límit d'enemics.
+- Les regles, el dany i l'aparició d'enemics no canvien.
+
+### Què s'ha mesurat
+
+Escena simulada com la de l'autor (gran cap del capítol III, nivell 192), en imatges per segon:
+
+| | Abans | Ara |
+|---|---|---|
+| Ordinador de l'autor, Chromium, 2560 × 1304 (sense límit de pantalla) | 10 | 412 |
+| Mida de mòbil, processador 4 vegades més lent (targeta gràfica de l'ordinador) | 5 | 60 |
+| Chromium sense targeta gràfica, 1366 × 768 | 32 | 41 |
+| Firefox sense targeta gràfica, 2560 × 1304 | 37 | 46 |
+
+No s'ha provat en cap mòbil real.
+
+### Petició dels jugadors de mòbil
+
+L'autor, en demanar la publicació: «Hi ha jugadors de mòbil que em demanaven mode baix rendiment. Segurament amb els canvis els funcionarà millor en mòbil.»
+
+De moment no hi ha cap botó: el detall baixa sol quan el dispositiu va lent. Queda pendent saber com va en mòbils reals.

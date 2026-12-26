@@ -126,6 +126,11 @@ const sessio = (x) => JSON.stringify(Object.assign({ nom: 'prova', at: 'a0', rt:
     L.killEnemy(e('bv', 'savata')); cal(G.kills === 1, 'savata: ' + G.kills); const m = G.enemies.filter((o) => o.type === 'mini'); cal(m.length === 2, 'no deixa la b i la v'); for (const o of m) L.killEnemy(o); cal(G.kills === 1, 'les lletres soltes compten');
     const b = L.makeBoss('follet', 900, 900, 10, false, 1); G.groups[1] = { name: 'x', max: 10, kind: 'follet' }; L.killEnemy(b); cal(G.kills === 1, 'el cap compta');
     for (const k of ['boutique', 'mozzarella']) cal(!(k in L.CORR), k + ' és al DIEC2'); });
+  await prova('cap patró fet directament d\'una imatge (faria lent tot el llenç)', () => { for (const f of fitxers) for (const m of fs.readFileSync(path.join(arrel, f), 'utf8').matchAll(/createPattern\(([^,]+),/g)) cal(m[1] === 'c', f + ': createPattern(' + m[1] + ')'); });
+  await prova('el detall baixa si els fotogrames triguen, i torna', () => { const f = obre(), G = jugar(f), L = f.L, P = L.PERF, D = L.DET, seg = (s, ms) => { for (let t = 0; t < s * 1000; t += ms) L.perfTick(2, ms); };
+    seg(5, 16.7); cal(D.n === 0, 'baixa sense motiu'); seg(2.2, 110); cal(D.n === 1, 'no baixa: ' + D.n); D.canvi = false; seg(2.2, 40); cal(D.n === 2 && D.canvi, 'no abaixa la resolució'); const dpr = L.DPR; L.resize(); cal(L.DPR < dpr);
+    const cap = P.cap; seg(2, 30); cal(P.cap === cap); seg(3, 30); cal(P.cap < cap, 'el límit d\'enemics no baixa'); seg(14, 16.7); cal(D.n === 1, 'no torna'); seg(14, 16.7); cal(D.n === 0); L.resize(); cal(L.DPR === dpr);
+    const c2 = P.cap; seg(12, 33.4); cal(D.n === 0 && P.cap === c2, 'un mòbil limitat a 30 imatges no ha de perdre res'); cal(G === L.G); });
   await prova('cap cop no treu més del 65% de la vida', () => { const f = obre(), G = jugar(f), L = f.L, p = G.p; p.maxHp = p.hp = 100; p.armor = 0; p.evade = 0;
     p.inv = 0; L.hurtPlayer(1e6); cal(p.hp === 35, 'cop enorme: queda ' + p.hp); p.inv = 0; L.hurtPlayer(10); cal(p.hp === 25, 'cop petit: queda ' + p.hp); p.inv = 0; p.armor = 4; L.hurtPlayer(10); cal(p.hp === 19, 'armadura: queda ' + p.hp); p.inv = 0; L.hurtPlayer(1e6); cal(p.hp < 0, 'dos cops forts han de poder matar'); });
   console.log('Elements sòlids');

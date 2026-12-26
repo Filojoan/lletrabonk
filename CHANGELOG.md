@@ -2,6 +2,12 @@
 
 ## [0.2.0-dev] · en desenvolupament
 
+**Fluïdesa i visibilitat (26-12-2026):** observació de l'autor (vegeu `docs/disseny.md`).
+- El joc anava lent a Chrome, Brave i Edge quan hi havia molts elements en pantalla, fins i tot en ordinadors potents. La causa era la manera de pintar el terra, i ja està corregida.
+- Els trets enemics es veuen sempre: van damunt de tot i tenen una vora blanca i fosca.
+- Els focs de la Flama del Canigó es tornen més transparents com més n'hi ha, i no es dibuixen més de 120 números de dany alhora.
+- Si un dispositiu va lent, el joc abaixa sol el detall dels gràfics abans de reduir el nombre d'enemics.
+
 **Segon i tercer prejudicis, el talp i la rata (26-12-2026):** idees i textos de l'autor (vegeu `docs/disseny.md`).
 - Al final del capítol II, un talp («Girar la llengua per “educació”»), amb tres atacs especials: «Ona sonora» (atordeix i desorienta), «Forat a terra» (surt de sota els peus del jugador) i «Arenes movedisses» (xuclen cap al centre).
 - Al final del capítol III, una rata («El català és una llengua minoritària»): «Tret de virus» (es repliquen i infecten), «Rapinyada» (un con davant la rata) i «La plaga» (una horda de rates que només deixa un forat).

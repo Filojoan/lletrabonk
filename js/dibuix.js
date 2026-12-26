@@ -2,7 +2,7 @@
 // © 2026 Joan González Sastre · PolyForm Noncommercial 1.0.0 (vegeu LICENSE.md)
 (function(L){
 'use strict';
-const {ART,BOSSK,BOSS_AT,CH_TIME,DASH_CD,ETYPES,FLAUTA,FOC_AX,FOC_D,FONT,HAZ_GEO,LSP,MART,OBJS,OBJ_SIGN,OBJ_W,PORTAL_GEO,PORTAL_W,PREJUDICIS,
+const {ART,DET,qualitat,BOSSK,BOSS_AT,CH_TIME,DASH_CD,ETYPES,FLAUTA,FOC_AX,FOC_D,FONT,HAZ_GEO,LSP,MART,OBJS,OBJ_SIGN,OBJ_W,PORTAL_GEO,PORTAL_W,PREJUDICIS,
   PREJ_REWARD,SPRITES,TAU,TERRA,TERRA_KEYS,TOMES,UI,VIT_LABEL,WART,WEAPONS,WEAPON_MAX,bossArt,bossTop,cardSprite,chapterInfo,clamp,ctx,SALA,drawBoss,drawSolids,drawSolidsDavant,
   enemySprite,fmt,fmt1,fmtTime,gemSprite,hash2,joy,loadTerra,martOk,nineSlice,otMul,overtime,pick,prejReward,rand,roman,rrect,setLS,solidsIn,tinted,vitState,wartOk,wdraw}=L;
 let {DPR,G,H,RS,W,ZOOM,isTouch,save,state}=L; // canvien durant la partida
@@ -10,10 +10,13 @@ let {DPR,G,H,RS,W,ZOOM,isTouch,save,state}=L; // canvien durant la partida
 // ================= DIBUIX =================
 let menuT=0,menuFixT=1.5;const menuWords=[];
 // Terra de l'època: un bloc de 1024 px que es repeteix (tria de l'autor, 23-12-2026). No porta cap vel a sobre.
-const floorCache={};let floorEra=-1;
+// Molt important: el patró es fa a partir d'una còpia en un llenç, mai directament de la imatge. Al Chromium (Chrome, Brave, Edge), un patró
+// fet d'una imatge treu el llenç de la targeta gràfica per sempre i tot el que es dibuixa després va molt més lent (mesurat, 26-12-2026).
+let floorKey='',floorPat=null,floorEra=-1;
 function floorPattern(era){if(era!==floorEra){floorEra=era;loadTerra(era);}
   const k=TERRA_KEYS[era],T=k&&TERRA[k];if(!T||!T.ok)return null;
-  return floorCache[k]||(floorCache[k]=ctx.createPattern(T.img,'repeat'));}
+  if(floorKey!==k){const c=document.createElement('canvas');c.width=T.img.width;c.height=T.img.height;c.getContext('2d').drawImage(T.img,0,0);floorPat=ctx.createPattern(c,'repeat');floorKey=k;}
+  return floorPat;}
 function drawPaper(cx,cy,hue,ox,oy,stain,era,veil){ // veil: vel de paper (0-1), només al fons dels menús
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle=`hsl(${hue},40%,97%)`;ctx.fillRect(0,0,W,H);
   ctx.setTransform(RS,0,0,RS,DPR*W/2-RS*cx+ox*DPR,DPR*H/2-RS*cy+oy*DPR);
@@ -152,6 +155,7 @@ function drawObj(o){
   wtext(o.kind==='armanova'?(WEAPONS[o.wid]||WEAPONS.dicc).name:O.name,x,y-42,12,col,800);
   if(near)wtext(o.kind==='ateneu'?`${O.desc} · ${fmt1(o.prog)}/5 s`:(O.good===false?'Toca\'l per veure el tracte':O.desc),x,y+40,12,'#1a1d2e',700);
 }
+const NUM_MAX=120,NUM_POCS=40; // números que es dibuixen alhora, amb tot el detall i amb menys (vegeu DET)
 function render(dt){
   if(state==='menu'||!G){drawMenuBg(dt);return;}
   pageCheck();const p=G.p;let ox=0,oy=0;if(G.shake>0&&state==='playing'&&!save.calm){ox=rand(-G.shake,G.shake);oy=rand(-G.shake,G.shake);}
@@ -190,11 +194,14 @@ function render(dt){
   if(mx.has('pi'))for(const r of G.roots)if(vis(r.x,r.y,r.r))orCercle(r.x,r.y,r.r*.9);
   if(mx.has('flama'))for(const z of G.zones)if(vis(z.x,z.y,z.r))orCercle(z.x,z.y,z.r);
   // zones de foc
-  if(wartOk('flama')){const A=WART.flama;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-    for(const z of G.zones){if(!vis(z.x,z.y,z.r))continue;const a=clamp(z.life/z.dur*3,0,1);
+  // com més focs propis hi ha a la pantalla, més transparents: no han de tapar els enemics, els seus trets ni les fogueres del Dimoni
+  let nz=0;for(const z of G.zones)if(vis(z.x,z.y,z.r))nz++;const za=clamp(1-(nz-3)*.07,.45,1);
+  if(wartOk('flama')){const A=WART.flama; // primer tots els cercles i després totes les muntanyes: es veu més net i és més ràpid
+    for(const z of G.zones){if(!vis(z.x,z.y,z.r))continue;const a=clamp(z.life/z.dur*3,0,1)*za;
       ctx.globalAlpha=a;ctx.fillStyle='rgba(255,138,31,.13)';ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,TAU);ctx.fill(); // fins on crema
-      ctx.strokeStyle='rgba(216,49,43,.28)';ctx.lineWidth=2;ctx.stroke();
-      const w=2*z.r*A.k,h=w*A.fh/A.fw,f=(Math.floor(G.t*8+z.x*.01)%4+4)%4;wdraw('flama',f,z.x-w*A.ax,z.y-h*A.ay,w,h);}
+      ctx.strokeStyle='rgba(216,49,43,.28)';ctx.lineWidth=2;ctx.stroke();}
+    for(const z of G.zones){if(!vis(z.x,z.y,z.r))continue;ctx.globalAlpha=clamp(z.life/z.dur*3,0,1)*za;
+      const w=2*z.r*A.k,h=w*A.fh/A.fw,f=(Math.floor(G.t*8+z.x*.01)%4+4)%4;qualitat(A.fw,w);wdraw('flama',f,z.x-w*A.ax,z.y-h*A.ay,w,h);}
     ctx.globalAlpha=1;}
   else for(const z of G.zones){if(!vis(z.x,z.y))continue;const a=clamp(z.life/z.dur,0,1);
     ctx.globalAlpha=.35*a+.1;ctx.fillStyle='#ff8a1f';ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,TAU);ctx.fill();
@@ -254,7 +261,7 @@ function render(dt){
         ctx.beginPath();ctx.moveTo(nx+4.5,ny-1);ctx.lineTo(nx+4.5,ny-16);ctx.quadraticCurveTo(nx+9,ny-13,nx+11,ny-8);ctx.stroke();}
       ctx.restore();}}
   // enemics morts (ratllats)
-  for(const d of G.deadFx){const k=d.t/d.dur,s=d.s;if(d.fig){ctx.globalAlpha=1-k;SALA[d.fig.bk].figura(d.fig);ctx.globalAlpha=1;continue;}
+  for(const d of G.deadFx){if(!vis(d.x,d.y,120))continue;const k=d.t/d.dur,s=d.s;if(d.fig){ctx.globalAlpha=1-k;SALA[d.fig.bk].figura(d.fig);ctx.globalAlpha=1;continue;}
     ctx.globalAlpha=1-k;ctx.drawImage(s.c,d.x-s.w/2,d.y-s.h/2-k*12,s.w,s.h);
     ctx.strokeStyle='#d8312b';ctx.lineWidth=3;ctx.beginPath();const lw=s.w*.8*Math.min(1,k*3);ctx.moveTo(d.x-s.w*.4,d.y-k*12);ctx.lineTo(d.x-s.w*.4+lw,d.y-k*12-3);ctx.stroke();ctx.globalAlpha=1;}
   // enemics
@@ -275,17 +282,6 @@ function render(dt){
     if(e.st==='tele'){ctx.fillStyle='#d8312b';ctx.font='900 18px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',e.x,e.y-s.h/2-10);}
     if(e.elite&&e.hp<e.maxHp){const bw=s.w*.7;ctx.fillStyle='rgba(26,29,46,.25)';ctx.fillRect(e.x-bw/2,e.y+s.h/2+2,bw,4);ctx.fillStyle='#d8312b';ctx.fillRect(e.x-bw/2,e.y+s.h/2+2,bw*clamp(e.hp/e.maxHp,0,1),4);}}
   for(const e of G.enemies)if(!e.dead&&e.boss&&SALA[e.bk]&&SALA[e.bk].fx)SALA[e.bk].fx(e); // atacs dels prejudicis
-  // projectils enemics
-  ctx.textAlign='center';ctx.textBaseline='middle';
-  {const glow=tinted('fx-orbe','#ff3b2f');ctx.font='bold 11px '+FONT;setLS(ctx,'0px');ctx.textAlign='center';ctx.textBaseline='middle';
-  const foc=martOk('foc')?MART.foc.img:null,ffw=foc?foc.width/2:0,ff=Math.floor(G.t*10)%2;
-  if(foc){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';}
-  for(const b of G.eprojs){if(!vis(b.x,b.y))continue;if(SALA.bales[b.kind]){SALA.bales[b.kind](b);continue;}
-    if(glow){const d=b.r*4.2;ctx.globalAlpha=.75;ctx.drawImage(glow,b.x-d/2,b.y-d/2,d,d);ctx.globalAlpha=1;}
-    if(foc){ // bola de foc: el centre de la bola, al punt del tret; la cua, enrere
-      const w=(2*b.r+2)/FOC_D,h=w*foc.height/ffw;ctx.save();ctx.translate(b.x,b.y);ctx.rotate(Math.atan2(b.vy,b.vx));
-      ctx.drawImage(foc,ff*ffw,0,ffw,foc.height,-w*FOC_AX,-h/2,w,h);ctx.restore();continue;}
-    ctx.fillStyle='#d8312b';ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,TAU);ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#1a1d2e';ctx.stroke();ctx.fillStyle='#fff';ctx.fillText('!',b.x,b.y+1);}}
   // ràfegues de vent
   if(mx.has('veles'))for(const g of G.gusts)orCercle(p.x,p.y,g.R,g.a-g.arc/2,g.a+g.arc/2);
   if(wartOk('veles')&&wartOk('veles-objecte')){const A=WART.veles,F=WART['veles-objecte'];ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
@@ -299,19 +295,21 @@ function render(dt){
     for(let i=0;i<4;i++){const rr=g.R*(.35+.2*i)*(.6+.4*k);ctx.beginPath();ctx.arc(p.x,p.y,rr,g.a-g.arc/2*(1-i*.12),g.a+g.arc/2*(1-i*.12));ctx.stroke();}ctx.globalAlpha=1;}
   // projectils propis
   const or=mx.size||G.ultFx?tinted('fx-orbe','#ffc828'):null;
-  for(const pr of G.projs){if(!vis(pr.x,pr.y))continue;ctx.save();ctx.translate(pr.x,pr.y);
-    if(or&&(pr.cop||mx.has(PROJ_W[pr.kind]))){const d=pr.r*5;ctx.drawImage(or,-d/2,-d/2,d,d);}
-    if(pr.kind==='book'&&wartOk('dicc')){ctx.rotate(pr.rot);const A=WART.dicc,k=pr.r/10,bw=22*k,bh=bw*A.fh/A.fw;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';wdraw('dicc',0,-bw/2,-bh/2,bw,bh);}
+  // primer tots els halos i després els trets, agrupats per arma: canviar d'imatge a cada dibuix és lent
+  const pv=G.projs.filter(pr=>vis(pr.x,pr.y));
+  if(or&&!DET.n){qualitat(or.width,or.width);for(const pr of pv)if(pr.cop||mx.has(PROJ_W[pr.kind])){const d=pr.r*5;ctx.drawImage(or,pr.x-d/2,pr.y-d/2,d,d);}}
+  for(const kd of new Set(pv.map(pr=>pr.kind)))for(const pr of pv){if(pr.kind!==kd)continue;ctx.save();ctx.translate(pr.x,pr.y);
+    if(pr.kind==='book'&&wartOk('dicc')){ctx.rotate(pr.rot);const A=WART.dicc,k=pr.r/10,bw=22*k,bh=bw*A.fh/A.fw;qualitat(A.fw,bw);wdraw('dicc',0,-bw/2,-bh/2,bw,bh);}
     else if(pr.kind==='book'){ctx.rotate(pr.rot);const s=pr.r/10;ctx.fillStyle='#1f3fbf';ctx.strokeStyle='#1a1d2e';ctx.lineWidth=1.5;ctx.fillRect(-9*s,-6.5*s,18*s,13*s);ctx.strokeRect(-9*s,-6.5*s,18*s,13*s);ctx.fillStyle='#fff';ctx.fillRect(-9*s,4*s,18*s,2.5*s);ctx.fillStyle='#ffe14d';ctx.fillRect(-2*s,-6.5*s,2.5*s,10*s);}
-    else if(pr.kind==='dove'&&wartOk('coloms')){ctx.rotate(Math.atan2(pr.vy,pr.vx));const A=WART.coloms,k=pr.r/11,w=22*k,h=w*A.fh/A.fw;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';wdraw('coloms',Math.sin(pr.flap)>0?0:1,-w/2,-h/2,w,h);}
+    else if(pr.kind==='dove'&&wartOk('coloms')){ctx.rotate(Math.atan2(pr.vy,pr.vx));const A=WART.coloms,k=pr.r/11,w=22*k,h=w*A.fh/A.fw;qualitat(A.fw,w);wdraw('coloms',Math.sin(pr.flap)>0?0:1,-w/2,-h/2,w,h);}
     else if(pr.kind==='dove'){ctx.rotate(Math.atan2(pr.vy,pr.vx));const f=Math.sin(pr.flap)*5;ctx.fillStyle='#fff';ctx.strokeStyle='#1a1d2e';ctx.lineWidth=1.5;
       ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(-4,-8-f);ctx.lineTo(-2,0);ctx.lineTo(-4,8+f);ctx.closePath();ctx.fill();ctx.stroke();ctx.beginPath();ctx.ellipse(1,0,8,4,0,0,TAU);ctx.fill();ctx.stroke();}
-    else if(pr.kind==='boom'&&wartOk('apos')){ctx.rotate(pr.spin);const A=WART.apos,k=pr.r/13,w=18*k,h=w*A.fh/A.fw;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';wdraw('apos',0,-w/2,-h/2,w,h);}
+    else if(pr.kind==='boom'&&wartOk('apos')){ctx.rotate(pr.spin);const A=WART.apos,k=pr.r/13,w=18*k,h=w*A.fh/A.fw;qualitat(A.fw,w);wdraw('apos',0,-w/2,-h/2,w,h);}
     else if(pr.kind==='boom'){ctx.rotate(pr.spin);ctx.fillStyle='#9c4a12';ctx.strokeStyle='#1a1d2e';ctx.lineWidth=2;const s=pr.r/13;
       ctx.beginPath();ctx.arc(0,-5*s,7*s,0,TAU);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(3*s,-1*s);ctx.quadraticCurveTo(4*s,10*s,-5*s,14*s);ctx.lineTo(-3*s,9*s);ctx.quadraticCurveTo(0,5*s,-4*s,0);ctx.closePath();ctx.fill();ctx.stroke();}
-    else if(pr.kind==='lance'&&wartOk('guio')){ctx.rotate(Math.atan2(pr.vy,pr.vx));const A=WART.guio,k=pr.r/10,w=56*k,h=w*A.fh/A.fw;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';wdraw('guio',0,-w/2,-h/2,w,h);}
+    else if(pr.kind==='lance'&&wartOk('guio')){ctx.rotate(Math.atan2(pr.vy,pr.vx));const A=WART.guio,k=pr.r/10,w=56*k,h=w*A.fh/A.fw;qualitat(A.fw,w);wdraw('guio',0,-w/2,-h/2,w,h);}
     else if(pr.kind==='lance'){ctx.rotate(Math.atan2(pr.vy,pr.vx));ctx.lineCap='round';ctx.strokeStyle='#1a1d2e';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-22,0);ctx.lineTo(22,0);ctx.stroke();ctx.strokeStyle='#ffe14d';ctx.lineWidth=3;ctx.stroke();}
-    else if(pr.kind==='accent'&&wartOk('accents')){const A=WART.accents,k=pr.r/9,w=12*k,h=w*A.fh/A.fw;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';wdraw('accents',pr.ch==='`'?0:1,-w/2,-h/2,w,h);} // no giren: així es distingeix l'obert del tancat
+    else if(pr.kind==='accent'&&wartOk('accents')){const A=WART.accents,k=pr.r/9,w=12*k,h=w*A.fh/A.fw;qualitat(A.fw,w);wdraw('accents',pr.ch==='`'?0:1,-w/2,-h/2,w,h);} // no giren: així es distingeix l'obert del tancat
     else{ctx.rotate(Math.atan2(pr.vy,pr.vx)+(pr.ch==='´'?-.6:.6));const L=9*pr.r/9;ctx.lineCap='round';ctx.strokeStyle='#1a1d2e';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-L,0);ctx.lineTo(L,0);ctx.stroke();ctx.strokeStyle='#2bb3e0';ctx.lineWidth=4;ctx.stroke();}
     ctx.restore();}
   // raigs de rima
@@ -364,11 +362,26 @@ function render(dt){
   if(G.ultFx&&G.ultFx.ona){const u=G.ultFx;ctx.strokeStyle=G.char.color;ctx.globalAlpha=clamp(1-u.r/u.max,0,1);ctx.lineWidth=14;ctx.beginPath();ctx.arc(u.x,u.y,u.r,0,TAU);ctx.stroke();
     ctx.strokeStyle='#ffe14d';ctx.lineWidth=5;ctx.beginPath();ctx.arc(u.x,u.y,Math.max(0,u.r-14),0,TAU);ctx.stroke();ctx.globalAlpha=1;}
   // partícules
-  for(const q of G.parts){ctx.globalAlpha=clamp(q.life/q.max,0,1);ctx.fillStyle=q.c;ctx.fillRect(q.x-q.s/2,q.y-q.s/2,q.s,q.s);}ctx.globalAlpha=1;
+  for(const q of G.parts){if(!vis(q.x,q.y))continue;ctx.globalAlpha=clamp(q.life/q.max,0,1);ctx.fillStyle=q.c;ctx.fillRect(q.x-q.s/2,q.y-q.s/2,q.s,q.s);}ctx.globalAlpha=1;
   // textos flotants
   ctx.textAlign='center';ctx.textBaseline='middle';
-  for(const f of G.floaters){ctx.globalAlpha=clamp(f.life/f.max*1.5,0,1);ctx.font=`${f.bold?'800 ':'700 '}${f.size}px ${FONT}`;setLS(ctx,LSP(f.size));ctx.lineWidth=3.5;ctx.strokeStyle='rgba(253,253,247,.95)';ctx.strokeText(f.text,f.x,f.y);ctx.fillStyle=f.c;ctx.fillText(f.text,f.x,f.y);}
+  let sobren=G.floaters.length-(DET.n?NUM_POCS:NUM_MAX); // amb massa números alhora no se'n llegeix cap: es deixen de dibuixar els de dany més antics
+  for(const f of G.floaters){if(sobren-->0&&!f.bold)continue;if(!vis(f.x,f.y))continue;ctx.globalAlpha=clamp(f.life/f.max*1.5,0,1);ctx.font=`${f.bold?'800 ':'700 '}${f.size}px ${FONT}`;setLS(ctx,LSP(f.size));ctx.lineWidth=3.5;ctx.strokeStyle='rgba(253,253,247,.95)';ctx.strokeText(f.text,f.x,f.y);ctx.fillStyle=f.c;ctx.fillText(f.text,f.x,f.y);}
   ctx.globalAlpha=1;
+  // projectils enemics: damunt de tot (trets propis, flames i números) i amb una vora blanca i fosca, perquè sempre es vegin
+  // (observació de l'autor, 26-12-2026). Les vores es fan totes en un sol traç, que és molt més ràpid.
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  {const glow=tinted('fx-orbe','#ff3b2f');ctx.font='bold 11px '+FONT;setLS(ctx,'0px');ctx.textAlign='center';ctx.textBaseline='middle';
+  const foc=martOk('foc')?MART.foc.img:null,ffw=foc?foc.width/2:0,ff=Math.floor(G.t*10)%2;
+  // els halos, tots junts i abans que els trets: canviar d'imatge a cada dibuix és lent
+  if(glow&&!DET.n){qualitat(glow.width,glow.width);ctx.globalAlpha=.75;for(const b of G.eprojs)if(!SALA.bales[b.kind]&&vis(b.x,b.y)){const d=b.r*4.2;ctx.drawImage(glow,b.x-d/2,b.y-d/2,d,d);}ctx.globalAlpha=1;}
+  ctx.beginPath();for(const b of G.eprojs)if(!SALA.bales[b.kind]&&vis(b.x,b.y)){ctx.moveTo(b.x+b.r+4,b.y);ctx.arc(b.x,b.y,b.r+4,0,TAU);}
+  ctx.fillStyle='rgba(122,0,40,.55)';ctx.fill();ctx.lineWidth=6;ctx.strokeStyle='#4a0018';ctx.stroke();ctx.lineWidth=2.5;ctx.strokeStyle='#fff';ctx.stroke();
+  for(const b of G.eprojs){if(!vis(b.x,b.y))continue;if(SALA.bales[b.kind]){SALA.bales[b.kind](b);continue;}
+    if(foc){ // bola de foc: el centre de la bola, al punt del tret; la cua, enrere
+      const w=(2*b.r+2)/FOC_D,h=w*foc.height/ffw;ctx.save();ctx.translate(b.x,b.y);ctx.rotate(Math.atan2(b.vy,b.vx));
+      qualitat(ffw,w);ctx.drawImage(foc,ff*ffw,0,ffw,foc.height,-w*FOC_AX,-h/2,w,h);ctx.restore();continue;}
+    ctx.fillStyle='#d8312b';ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,TAU);ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#1a1d2e';ctx.stroke();ctx.fillStyle='#fff';ctx.fillText('!',b.x,b.y+1);}}
   drawDanger();
   drawHUD();
   drawPageTurn(dt);
@@ -390,7 +403,7 @@ function pageCheck(){const key=G.chapter+(G.arena?'s':'');
 function drawPageTurn(dt){
   if(pageT<0||!pageC)return;pageT+=dt;const k=pageT/PAGE_DUR;if(k>=1){pageT=-1;pageC.width=pageC.height=1;return;}
   ctx.setTransform(DPR,0,0,DPR,0,0);const e=k*k*(3-2*k),x=W*(1-e),f=Math.min(W*.22,(W-x)*.5)+6; // x: plec del full; f: amplada del dors
-  ctx.drawImage(pageC,0,0,Math.max(1,x*DPR),pageC.height,0,0,x,H);
+  ctx.drawImage(pageC,0,0,Math.max(1,x/W*pageC.width),pageC.height,0,0,x,H);
   let g=ctx.createLinearGradient(x,0,x+40,0);g.addColorStop(0,'rgba(26,29,46,.35)');g.addColorStop(1,'rgba(26,29,46,0)');ctx.fillStyle=g;ctx.fillRect(x,0,40,H);
   g=ctx.createLinearGradient(x-f,0,x,0);g.addColorStop(0,'#e9e6d8');g.addColorStop(.7,'#fdfdf7');g.addColorStop(1,'#cfcbb9');ctx.fillStyle=g;ctx.fillRect(x-f,0,f,H);
   ctx.fillStyle='rgba(31,63,191,.16)';for(let y=34;y<H;y+=34)ctx.fillRect(x-f,y,f,1.2);

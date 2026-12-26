@@ -91,6 +91,8 @@ const OBJ_W={dicc:42,ateneu:44,rosa:36,mestre:40,font:40,traductor:26,calcs:38,a
 // segons la paraula. En píxels del fitxer: cap, amplada de cada cap; mid, columna que s'estira; py i ph, centre i alçada del panell.
 const OBJ_SIGN={retol:{cap:34,mid:78,py:33,ph:65},publi:{cap:24,mid:78,py:32,ph:63}};
 const FOC_AX=.729,FOC_D=.528; // centre de la bola (fracció de l'amplada del fotograma) i diàmetre de la bola / amplada
+// Qualitat de l'escalat: l'alta només quan la imatge s'encongeix a menys de la meitat; altrament no es nota i és molt més lenta.
+function qualitat(ample,desti){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality=desti*RS<ample*.5?'high':'low';}
 // Dibuixa el fotograma f d'un sprite d'arma amb la cantonada a (x,y) i mida w×h.
 function wdraw(id,f,x,y,w,h){const A=WART[id];ctx.drawImage(A.img,f*A.fw,0,A.fw,A.fh,x,y,w,h);}
 for(const k of OBJ_KEYS)loadImg('assets/mapa/obj-'+k+'.webp',MART,'obj-'+k); // sprites dels objectes del mapa
@@ -100,11 +102,14 @@ const cv=$('c'),ctx=cv.getContext('2d');
 const mctx=document.createElement('canvas').getContext('2d');
 const spriteCache=new Map();
 let W=1,H=1,DPR=1,ZOOM=1,RS=1;
+// Nivell de detall, que baixa sol si el joc va lent (perfTick, a partida.js): 0 complet; 1 sense halos als trets i amb menys números;
+// 2 també amb el llenç a menys resolució (RES_BAIXA). canvi: cal refer el llenç abans del fotograma següent.
+const DET={n:0,canvi:false},RES_BAIXA=.7;
 // Tàctil: ho és el dispositiu que té el dit com a entrada principal. Un portàtil amb pantalla tàctil comença com a ordinador
 // i, si s'hi juga amb el dit, passa a mode tàctil (vegeu «pointerdown»).
 let isTouch=window.matchMedia?matchMedia('(pointer:coarse)').matches:('ontouchstart' in window);
 function resize(){
-  set({DPR:Math.min(window.devicePixelRatio||1,2)});set({W:Math.max(1,window.innerWidth)});set({H:Math.max(1,window.innerHeight)});
+  set({DPR:Math.min(window.devicePixelRatio||1,2)*(DET.n>1?RES_BAIXA:1)});set({W:Math.max(1,window.innerWidth)});set({H:Math.max(1,window.innerHeight)});
   cv.width=Math.floor(W*DPR);cv.height=Math.floor(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';
   set({ZOOM:clamp(Math.min(W,H)/760,.6,1.15)});
   if(RS!==DPR*ZOOM){set({RS:DPR*ZOOM});spriteCache.clear();}
@@ -202,7 +207,7 @@ function gemSprite(ch,gold,big){
 
 // ----- connexió amb la resta de fitxers -----
 Object.assign(L,{SPRITES,PORTRAITS,ART,BOSS_SPRITES,BOSS_LOOK,BART,loadBossArt,WART,wartOk,TERRA_KEYS,TERRA,loadTerra,UI,MART,martOk,HAZ_GEO,PORTAL_W,PORTAL_GEO,OBJ_W,
-  OBJ_SIGN,FOC_AX,FOC_D,wdraw,cv,ctx,spriteCache,W,H,DPR,ZOOM,RS,isTouch,resize,LSP,setLS,rrect,tinted,nineSlice,cardSprite,enemySprite,bossArt,
+  OBJ_SIGN,FOC_AX,FOC_D,DET,qualitat,wdraw,cv,ctx,spriteCache,W,H,DPR,ZOOM,RS,isTouch,resize,LSP,setLS,rrect,tinted,nineSlice,cardSprite,enemySprite,bossArt,
   bossTop,drawBoss,bossDeadSprite,gemSprite});
 L.sync.push(()=>{({G,save,W,H,DPR,ZOOM,RS,isTouch}=L);});
 })(window.__lletrabonk);

@@ -2,7 +2,7 @@
 // © 2026 Joan González Sastre · PolyForm Noncommercial 1.0.0 (vegeu LICENSE.md)
 (function(L){
 'use strict';
-const {set,$,ALPHA,ARENA_H,ARENA_W,BASE_SLOTS,BOSSK,BOSS_AT,BOSS_MULT,CAP,CHARS,CH_TIME,CORR,CORR_KEYS,DEAL_MAX,ETYPES,FLAUTA,MAX_SLOTS,OBJS,OBJ_KEYS,
+const {set,$,ALPHA,ARENA_H,ARENA_W,BASE_SLOTS,BOSSK,BOSS_AT,BOSS_MULT,CAP,CHARS,CH_TIME,CORR,CORR_KEYS,DEAL_MAX,DET,ETYPES,FLAUTA,MAX_SLOTS,OBJS,OBJ_KEYS,
   PREJUDICIS,RARITIES,TARGETS,TAU,TOMES,TOME_MAX,WEAPONS,WEAPON_MAX,alentit,areaOf,bossAI,bossArt,bossDeadSprite,bossDown,chapterInfo,clamp,copVelocitat,enemySprite,esc,
   fmt,fmt1,fmtTime,SALA,infecta,infeccio,loadBosses,lv,makeBoss,mou,persist,pick,prejDe,prejReward,pushOut,rand,roman,sfx,spawnBoss,syncSave,tempsAturat,tomeDesc,trontolla,tryUlt,updateHazards,updateUlt,voreja}=L;
 let {H,W,ZOOM,isTouch,save}=L; // canvien durant la partida
@@ -16,16 +16,27 @@ const DASH_CD=2.2;
 // dels capítols alts, i el Dimoni ja al primer, maten d'un sol cop un jugador amb tota la vida.
 const COP_MAX=.65;
 const MAX_GEMS=360,MAX_PROJ=480,MAX_PART=320,MAX_EPROJ=600,MAX_HAZ=40;
-// Límit d'enemics adaptatiu: puja si el dispositiu va sobrat i baixa si es satura.
-const PERF={cap:isTouch?240:340,min:160,max:isTouch?420:650,acc:0,n:0,t:0};
+// Rendiment: cada segon es mira quant dura cada fotograma. El càlcul (workMs) no ho diu tot: la major part de la feina de pintar es fa
+// després, fora del codi, i només es nota en la durada total (frameMs). Xifres de Claude, 26-12-2026.
+// 1. Si el joc va lent, primer baixa el detall (DET, a art.js), que no canvia cap regla; si amb això no n'hi ha prou, el límit d'enemics.
+// 2. Si va sobrat, el límit d'enemics puja, i el detall torna al cap d'una estona.
+// 3. Si baixar el detall no serveix de res (per exemple, un mòbil que en estalvi de bateria només fa 30 imatges per segon), el torna a pujar.
+const PERF={cap:isTouch?240:340,min:160,max:isTouch?420:650,acc:0,n:0,t:0,lents:0,bons:0,espera:12,abans:0,bloc:0,seg:0,pujat:-99};
+const LENT=24,FLUID=18.5; // ms per fotograma: menys de 42 imatges per segon és lent; més de 54, fluid
 const enCap=()=>PERF.cap;
+function detall(n){if(DET.n===n)return;const r=DET.n>1||n>1;DET.n=n;PERF.lents=PERF.bons=0;if(r)DET.canvi=true;}
 function perfTick(workMs,frameMs){
-  if(state!=='playing'||!G||frameMs>120)return;
-  PERF.acc+=workMs;PERF.n++;PERF.t+=frameMs;
-  if(PERF.t>=1000){const avg=PERF.acc/PERF.n;
-    if(avg<7&&G.enemies.length>=PERF.cap*.85)PERF.cap=Math.min(PERF.max,PERF.cap+40);
-    else if(avg>12)PERF.cap=Math.max(PERF.min,PERF.cap-50);
-    PERF.acc=0;PERF.n=0;PERF.t=0;}
+  if(state!=='playing'||!G||!(frameMs<500))return;
+  PERF.acc+=workMs;PERF.n++;PERF.t+=frameMs;if(PERF.t<1000)return;
+  const avg=PERF.acc/PERF.n,fot=PERF.t/PERF.n,lent=fot>LENT;PERF.acc=0;PERF.n=0;PERF.t=0;PERF.seg++;
+  PERF.lents=lent?PERF.lents+1:0;PERF.bons=fot<FLUID?PERF.bons+1:0;PERF.bloc=Math.max(0,PERF.bloc-1);
+  let prou=false; // ja té el detall mínim i continua lent
+  if(lent&&!PERF.bloc){
+    if(DET.n<2){if(PERF.lents>=2){if(DET.n===0){PERF.abans=fot;if(PERF.seg-PERF.pujat<15)PERF.espera=Math.min(120,PERF.espera*2);}detall(DET.n+1);}}
+    else if(PERF.lents>=3){if(fot>PERF.abans*.9){detall(0);PERF.bloc=300;}else prou=true;}
+  }else if(DET.n&&PERF.bons>=PERF.espera){detall(DET.n-1);PERF.pujat=PERF.seg;}
+  if(avg<7&&!lent&&!DET.n&&G.enemies.length>=PERF.cap*.85)PERF.cap=Math.min(PERF.max,PERF.cap+40);
+  else if(avg>12||prou)PERF.cap=Math.max(PERF.min,PERF.cap-50);
 }
 const xpNeed=l=>Math.floor(5+4*l+.55*l*l);
 const overtime=()=>Math.max(0,G.ct-CH_TIME);
