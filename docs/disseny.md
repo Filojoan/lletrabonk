@@ -973,3 +973,9 @@ L'autor va copiar la llista de canvis que Claude li havia proposat per al text d
 - Els retocs de redacció («té un paper», «la funció social», la frase reordenada i «compta amb» sense repetició) queden **acceptats**.
 - Els dos exemples que s'havien tret tornen al text, corregits: «el mohawk» en lloc de «el tomahawk», i «el jiddisch a l’àrea siberiana de Birobidjan» en lloc de «l’hebreu a l’àrea siberiana d’Ula Ude».
 - Els noms «L'EDUCACIÓ» i «LA MINORIA» continuen sent provisionals.
+
+## 2026-12-26 (nit) · Noms del segon i del tercer prejudici
+
+Decisió de l'autor: «M'agrada més el nom de "El Gir" per al talp. I "Minoria?", amb el símbol ?, per a la RATA.»
+
+Substitueixen els noms provisionals de Claude («L'EDUCACIÓ» i «LA MINORIA»). Al joc s'escriuen en majúscules, com «LA UTILITAT»: «EL GIR» i «MINORIA?».

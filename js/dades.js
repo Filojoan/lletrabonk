@@ -99,13 +99,13 @@ Object.assign(PREJUDICIS[0],{name:'LA UTILITAT',frase:"Hi ha llengües més úti
 ].join('\n\n')});
 // Segon i tercer prejudicis (idees de l'autor, 26-12-2026): un talp i una rata. Els textos són de l'autor: el del talp, resumit per Claude
 // a petició seva; el de la rata, amb retocs de Claude acceptats per l'autor (vegeu docs/disseny.md). No els canviïs sense consultar-l'hi.
-Object.assign(PREJUDICIS[1],{name:"L'EDUCACIÓ",col:'#34406a',frase:'Girar la llengua per “educació”',cap:'talp',text:[
+Object.assign(PREJUDICIS[1],{name:'EL GIR',col:'#34406a',frase:'Girar la llengua per “educació”',cap:'talp',text:[
   "Aquest prejudici té l’origen a la Revolució francesa. Aleshores, a França, devers la meitat de la població parlava altres llengües: bretó, cors, alemany, occità, català, basc... Totes, excepte la de la República, eren denigrades amb termes pejoratius («patois», en deien, i encara molts en diuen).",
   "Al francès se li atribuïen qualitats positives: era la llengua de la Il·lustració, del progrés, de la ciència i de la Revolució. A les altres, qualitats negatives: eren les llengües del passat, de la ignorància, del feudalisme i de la superstició. Així, parlar francès passava a ser cosa de persones ben educades.",
   "El model lingüístic de l’Estat espanyol es va anar construint com una còpia del francès. Per això hom va considerar que feia de bona educació parlar en castellà, especialment amb algú que utilitzava aquesta llengua. En aquesta pauta de comportament es basa la desigualtat del model lingüístic de l’Estat, i constitueix un element actiu en la minorització de la llengua catalana.",
   "Per tant, pensar que necessàriament hem de respondre en castellà si ens hi parlen, siguin quines siguin les circumstàncies, constitueix un prejudici lingüístic, basat en consideracions de caire estrictament polític. Se supera fàcilment: basta practicar el bilingüisme actiu. Quan et parlin en castellà, contesta tranquil·lament en català. Veuràs que generalment t’entenen sense cap problema. I ajudaràs els no catalanoparlants a incorporar-se a la nostra comunitat lingüística."
 ].join('\n\n')});
-Object.assign(PREJUDICIS[2],{name:'LA MINORIA',col:'#4a5a1c',frase:'El català és una llengua minoritària',cap:'rata',text:[
+Object.assign(PREJUDICIS[2],{name:'MINORIA?',col:'#4a5a1c',frase:'El català és una llengua minoritària',cap:'rata',text:[
   "Les llengües minoritàries són les llengües pròpies de les minories lingüístiques, és a dir, les llengües que han quedat residualitzades dins el seu propi territori històric i les llengües dels grups humans desplaçats d’un lloc a un altre que han estat en condicions de mantenir la llengua a través del temps. Dins el primer grup hi podríem incloure, per exemple, les llengües de les poblacions autòctones de l’Amèrica del Nord: el navaho, el xeroqui, el mohawk, etc. I, en el segon, el jiddisch a l’àrea siberiana de Birobidjan, l’italià a Croàcia o l’alemany a certes comunitats americanes.",
   "El català no està en una situació comparable amb cap d’aquestes. És la llengua territorial d’un espai que va entre Salses i Guardamar, de nord a sud, i entre Fraga i l’Alguer, d’oest a est. Té més de nou milions de parlants, és la llengua de treball de més de quinze universitats i compta amb mitjans de comunicació propis i amb sistemes educatius... No s’assembla gens ni mica al que entenem per llengües minoritàries.",
   "La idea que el català és una llengua minoritària la volen promoure, per minar la nostra autoestima col·lectiva, aquells que no accepten el procés de normalització del català. Saben que la psicologia social té un paper molt important a l’hora de mantenir i desenvolupar la funció social d’una llengua (o de no fer-ho).",
@@ -113,8 +113,8 @@ Object.assign(PREJUDICIS[2],{name:'LA MINORIA',col:'#4a5a1c',frase:'El català �
 ].join('\n\n')});
 const prejDe=ch=>PREJUDICIS[(ch-1)%PREJUDICIS.length];
 BOSSK.aranya={name:'LA UTILITAT',col:'#4a3b2a',speed:78};
-BOSSK.talp={name:"L'EDUCACIÓ",col:'#34406a',speed:66};
-BOSSK.rata={name:'LA MINORIA',col:'#4a5a1c',speed:92};
+BOSSK.talp={name:'EL GIR',col:'#34406a',speed:66};
+BOSSK.rata={name:'MINORIA?',col:'#4a5a1c',speed:92};
 BOSSK.prej={name:'EL PREJUDICI',col:'#4a3b2a',speed:60};
 // Tinta segons el temps (decisió de l'autor): fins a 1:00 → 1000; fins a 2:00 → 300; més → 100.
 // Es compten els segons sencers que mostra el rellotge (1:00,9 encara és «1:00»).
