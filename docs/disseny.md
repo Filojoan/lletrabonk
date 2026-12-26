@@ -965,3 +965,11 @@ Amb el jugador simulat, que no és una persona (9 autors, 36 partides, amb algun
 | Hi moren | 0 | 0 | 0 |
 
 El simulador esquiva els avisos molt millor que una persona: la vida perduda real serà més alta, sobretot amb la rata.
+
+## 2026-12-26 (vespre) · Text de la rata, revisat
+
+L'autor va copiar la llista de canvis que Claude li havia proposat per al text de la rata i va respondre: «Fes aquests canvis i aplica els textos.»
+
+- Els retocs de redacció («té un paper», «la funció social», la frase reordenada i «compta amb» sense repetició) queden **acceptats**.
+- Els dos exemples que s'havien tret tornen al text, corregits: «el mohawk» en lloc de «el tomahawk», i «el jiddisch a l’àrea siberiana de Birobidjan» en lloc de «l’hebreu a l’àrea siberiana d’Ula Ude».
+- Els noms «L'EDUCACIÓ» i «LA MINORIA» continuen sent provisionals.
