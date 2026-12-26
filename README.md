@@ -25,7 +25,7 @@ Cal la carpeta sencera: `index.html` necessita al costat les carpetes `js/` (el 
 ## Què hi ha en aquesta versió
 
 - **Capítols de 6 minuts** amb tres caps (1:30, 3:20 i el gran cap als 5:00) i un portal al capítol següent.
-- **Sala del prejudici** entre capítol i capítol: un cap que representa un prejudici lingüístic. Com més de pressa el vencis, més tinta (1000, 300 o 100). El primer és «La utilitat» («Hi ha llengües més útils que d'altres»), en forma d'aranya.
+- **Sala del prejudici** entre capítol i capítol: un cap que representa un prejudici lingüístic. Com més de pressa el vencis, més tinta (1000, 300 o 100). El primer és «La utilitat» («Hi ha llengües més útils que d'altres»), en forma d'aranya; el segon, «Girar la llengua per “educació”», un talp; i el tercer, «El català és una llengua minoritària», una rata.
 - **Lletra llegible** per a persones amb dislèxia (Atkinson Hyperlegible Next) i informació de la partida agrupada al centre de la pantalla.
 - **Temps afegit**: si et quedes quan s'acaba el rellotge, els enemics creixen de manera exponencial, però l'experiència i la tinta també.
 - **Vitalitat de la llengua** (0–100): llengua viva, estable, malmesa o en perill, amb efectes sobre la partida i sobre la tinta final.

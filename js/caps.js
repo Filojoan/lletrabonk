@@ -5,7 +5,7 @@
 const {BOSSK,BOSS_LOOK,BOSS_MULT,CH_TIME,FOLK,TAU,bossTop,loadBossArt,persist,prejDe,pushOut,pick,rand,roman,sfx,syncSave}=L;
 let {save}=L; // canvien durant la partida
 let G; // canvien durant la partida
-let ARENA_TYPES,MAXR,MAX_EPROJ,MAX_HAZ,addFloater,addPart,aranyaAI,arenaWin,banner,chMul,dmgScale,dropGem,enCap,hpScale,hurtPlayer,spawnEnemy; // d'altres fitxers, disponibles quan tot s'ha carregat
+let ARENA_TYPES,MAXR,MAX_EPROJ,MAX_HAZ,addFloater,SALA,addPart,arenaWin,banner,chMul,dmgScale,dropGem,enCap,hpScale,hurtPlayer,spawnEnemy; // d'altres fitxers, disponibles quan tot s'ha carregat
 
 // Flauta del Follet (idea de l'autor, 21-12-2026): mentre toca, les paraules properes corren cap a ell.
 // cada/dura: segons entre tocades i durada (follet gran); cadaP/duraP: el mateix per als follets petits;
@@ -47,6 +47,7 @@ function bossAI(e,dt,dx,dy,d){
     if(e.slam.t<=0){const R=e.slam.r;e.slam=null;G.shake=14;sfx('boss');const px=G.p.x-e.x,py=G.p.y-e.y;
       if(px*px+py*py<R*R)hurtPlayer(e.dmg*1.5);ering(e,P2?20:14,150,.5);for(let i=0;i<14;i++)addPart(e.x+rand(-R,R)*.7,e.y+rand(-R,R)*.7,BOSSK[e.bk].col);}
     return true;}
+  if(SALA[e.bk])return SALA[e.bk].ai(e,dt,dx,dy,d); // caps dels prejudicis (js/prejudicis.js, js/talp.js, js/rata.js)
   switch(e.bk){
     case 'follet': // salta a prop del jugador, toca la flauta i, a la meitat de la vida, es multiplica
       if(e.flute){ // toca la flauta: s'atura i atreu les paraules (vegeu updateEnemies)
@@ -81,7 +82,6 @@ function bossAI(e,dt,dx,dy,d){
     case 'gegant': // lent; cops de peu en cercle
       e.t1-=dt;if(e.t1<=0){e.t1=P2?2.8:4;e.slam={t:1,r:190};return true;}
       return false;
-    case 'aranya':return aranyaAI(e,dt,dx,dy,d); // prejudici «La utilitat» (js/prejudicis.js)
     case 'prej':{ // cap provisional dels prejudicis: tres fases (patrons de Claude, pendents de revisió de l'autor)
       const ph=e.hp<e.maxHp/3?3:(e.hp<e.maxHp*2/3?2:1);
       if(ph!==e.ph){e.ph=ph;e.speed*=1.15;addFloater(e.x,e.y-e.r-24,'FASE '+ph,e.col,22,1.4,true);sfx('boss');G.shake=10;}
@@ -108,7 +108,7 @@ function updateHazards(dt){
   for(const h of G.hazards){if(h.dead)continue;
     if(h.arm>0){h.arm-=dt;continue;}
     h.life-=dt;if(h.life<=0){h.dead=true;continue;}
-    if(h.kind==='tela')continue; // teranyina: no fa mal, alenteix (vegeu playerSpeed)
+    if(SALA.zones[h.kind]){const z=SALA.zones[h.kind];if(z.pas)z.pas(h,dt);continue;} // àrees dels prejudicis
     h.tick-=dt;if(h.tick<=0){const dx=p.x-h.x,dy=p.y-h.y;if(dx*dx+dy*dy<h.r*h.r){hurtPlayer(h.dmg);h.tick=.4;}}}
 }
 function bossDown(e){
@@ -130,6 +130,6 @@ function bossDown(e){
 
 // ----- connexió amb la resta de fitxers -----
 Object.assign(L,{loadBosses,FLAUTA,makeBoss,spawnBoss,eshoot,bossAI,updateHazards,bossDown});
-L.link.push(()=>{({ARENA_TYPES,MAXR,MAX_EPROJ,MAX_HAZ,addFloater,addPart,aranyaAI,arenaWin,banner,chMul,dmgScale,dropGem,enCap,hpScale,hurtPlayer,spawnEnemy}=L);});
+L.link.push(()=>{({ARENA_TYPES,MAXR,MAX_EPROJ,MAX_HAZ,addFloater,SALA,addPart,arenaWin,banner,chMul,dmgScale,dropGem,enCap,hpScale,hurtPlayer,spawnEnemy}=L);});
 L.sync.push(()=>{({G,save}=L);});
 })(window.__lletrabonk);

@@ -4,7 +4,7 @@
 'use strict';
 const {set,$,ALPHA,ARENA_H,ARENA_W,BASE_SLOTS,BOSSK,BOSS_AT,BOSS_MULT,CAP,CHARS,CH_TIME,CORR,CORR_KEYS,DEAL_MAX,ETYPES,FLAUTA,MAX_SLOTS,OBJS,OBJ_KEYS,
   PREJUDICIS,RARITIES,TARGETS,TAU,TOMES,TOME_MAX,WEAPONS,WEAPON_MAX,alentit,areaOf,bossAI,bossArt,bossDeadSprite,bossDown,chapterInfo,clamp,copVelocitat,enemySprite,esc,
-  fmt,fmt1,fmtTime,iniciaAranya,loadBosses,lv,makeBoss,mou,persist,pick,prejDe,prejReward,pushOut,rand,roman,sfx,spawnBoss,syncSave,tempsAturat,tomeDesc,tryUlt,updateHazards,updateUlt,voreja}=L;
+  fmt,fmt1,fmtTime,SALA,infecta,infeccio,loadBosses,lv,makeBoss,mou,persist,pick,prejDe,prejReward,pushOut,rand,roman,sfx,spawnBoss,syncSave,tempsAturat,tomeDesc,trontolla,tryUlt,updateHazards,updateUlt,voreja}=L;
 let {H,W,ZOOM,isTouch,save}=L; // canvien durant la partida
 let lbUsed; // canvien durant la partida
 let backToPlay,gameOver,netFita,openChoice,openLevelUp,openPick,setHud,showScreen; // d'altres fitxers, disponibles quan tot s'ha carregat
@@ -45,7 +45,7 @@ function newRun(charId){
   const p={x:0,y:0,r:17,face:0,moving:false,inv:1,dashT:0,dashCd:0,dashDx:1,dashDy:0,
     maxHp:C.hp+10*lv('vida'),dmg:1+(b.dmg||0)+.05*lv('dany'),speedMul:1+(b.speed||0)+.03*lv('vel'),
     magnetBase:130,magnetMul:1+(b.magnet||0)+.08*lv('iman'),xpMul:1+(b.xp||0)+.05*lv('xp'),regen:.2*lv('regen')+(b.regen||0),haste:1+(b.haste||0),area:1+(b.area||0),
-    armor:b.armor||0,crit:.05+(b.crit||0),luck:0,extraProj:0,ultGain:1+.06*lv('ult'),evade:0,dur:1+(b.dur||0),fortune:0,curse:0,bounce:0};
+    armor:b.armor||0,crit:.05+(b.crit||0),luck:0,extraProj:0,ultGain:1+.06*lv('ult'),evade:0,dur:1+(b.dur||0),fortune:0,curse:0,bounce:0,atur:0,infec:0}; // atur: aturdit o desorientat (talp); infec: infectat (rata)
   p.hp=p.maxHp;
   set({G:{t:0,ct:0,p,char:C,chapter:1,enemies:[],projs:[],eprojs:[],gems:[],zones:[],chests:[],parts:[],floaters:[],slashes:[],deadFx:[],gusts:[],roots:[],bolts:[],objs:[],
     weapons:[],tomes:{},tomeLog:[],level:1,xp:0,xpNeed:xpNeed(1),pending:0,kills:0,dealt:0,spawnAcc:0,nextElite:45,nextObj:10,
@@ -160,12 +160,12 @@ function updateEnemies(dt){
     if(!e.boss){query(e.x,e.y,e.r,o=>{if(o===e)return;const sx=e.x-o.x,sy=e.y-o.y,rr=(e.r+o.r)*.8,d2=sx*sx+sy*sy;
       if(d2<rr*rr&&d2>.01){const dd=Math.sqrt(d2),push=(rr-dd)*.22;e.x+=sx/dd*push;e.y+=sy/dd*push;}});
       voreja(e,peus(e),ux,uy,pas);}
-    if(d<e.r*.85+p.r){const env=e.boss&&e.charge&&e.charge.phase==='go'?1.5:1;hurtPlayer(e.dmg*env,e.cop&&e.cop*env);}
+    if(!e.sota&&d<e.r*.85+p.r){const env=e.boss&&e.charge&&e.charge.phase==='go'?1.5:1;hurtPlayer(e.dmg*env,e.cop&&e.cop*env);}
   }
 }
 function hitEnemy(e,base,o){
-  if(e.dead)return;const p=G.p;let d=base*p.dmg;const crit=Math.random()<p.crit;if(crit)d*=2;if(e.beh==='armor'&&!e.boss)d*=.5;
-  if(e.minHp>0&&e.hp-d<e.minHp){d=Math.max(0,e.hp-e.minHp);if(d<=0){e.flash=.07;return;}} // capoll de l'aranya (js/prejudicis.js)
+  if(e.dead||e.sota)return;const p=G.p;let d=base*p.dmg;const crit=Math.random()<p.crit;if(crit)d*=2;if(e.beh==='armor'&&!e.boss)d*=.5;
+  if(e.minHp>0&&e.hp-d<e.minHp){d=Math.max(0,e.hp-e.minHp);if(d<=0){e.flash=.07;return;}} // capoll, cuirassa o miasma (js/prejudicis.js)
   e.hp-=d;e.flash=.07;G.dealt+=d;
   if(o&&o.kb&&(o.kx||o.ky)&&!e.boss){const l=Math.hypot(o.kx,o.ky)||1,k=o.kb*(e.elite?.35:1);e.kx+=o.kx/l*k;e.ky+=o.ky/l*k;}
   const lim=o&&o.quiet?18:45;
@@ -180,7 +180,7 @@ function killEnemy(e){
   if(e.dead)return;e.dead=true;
   if(!G.ultFx)G.ult=Math.min(100,G.ult+(e.elite?6:.7)*G.p.ultGain);
   G.tintaAcc+=.25*chMul()*otMul();
-  if(G.deadFx.length<70){const ba=e.boss&&bossArt(e);G.deadFx.push(!ba&&e.bk==='aranya'?{s:enemySprite(e,false),fig:e,x:e.x,y:e.y,t:0,dur:.6,dead:false}:ba?{s:bossDeadSprite(e,ba),x:e.x,y:e.y,t:0,dur:.6,dead:false}:{s:enemySprite(e,false),x:e.x,y:e.y,t:0,dur:.35,dead:false});}
+  if(G.deadFx.length<70){const ba=e.boss&&bossArt(e);G.deadFx.push(!ba&&SALA[e.bk]&&SALA[e.bk].figura?{s:enemySprite(e,false),fig:e,x:e.x,y:e.y,t:0,dur:.6,dead:false}:ba?{s:bossDeadSprite(e,ba),x:e.x,y:e.y,t:0,dur:.6,dead:false}:{s:enemySprite(e,false),x:e.x,y:e.y,t:0,dur:.35,dead:false});}
   const col=e.boss?(e.col||BOSSK[e.bk].col):ETYPES[e.type].color;
   for(let i=0;i<(e.boss?40:5);i++)addPart(e.x,e.y,col);
   if(e.boss){bossDown(e);return;}
@@ -236,7 +236,7 @@ function updateProjs(dt){
 function updateEProjs(dt){
   const p=G.p;
   for(const b of G.eprojs){if(b.dead)continue;b.life-=dt;if(b.life<=0){b.dead=true;continue;}b.x+=b.vx*dt;b.y+=b.vy*dt;
-    const dx=b.x-p.x,dy=b.y-p.y,rr=b.r+p.r*.8;if(dx*dx+dy*dy<rr*rr&&p.inv<=0){hurtPlayer(b.dmg,b.cap);b.dead=true;}}
+    const dx=b.x-p.x,dy=b.y-p.y,rr=b.r+p.r*.8;if(dx*dx+dy*dy<rr*rr&&p.inv<=0){const v=p.hp;hurtPlayer(b.dmg,b.cap);b.dead=true;if(b.infecta&&p.hp<v)infecta();}}
 }
 function updateZones(dt){
   for(const z of G.zones){if(z.dead)continue;z.life-=dt;if(z.life<=0){z.dead=true;continue;}if(z.cop)continue;z.tick-=dt;
@@ -442,14 +442,15 @@ function enterArena(){
   // Al capítol I, × 130: a la sala totes les armes van contra un sol cap i el dany és més del doble (mesurat amb el jugador simulat,
   // 25-12-2026). Així, vèncer-lo en menys d'un minut demana jugar bé.
   const ff=G.finalFight,base=700*BOSS_MULT[2]*hpScale();
-  const c1=G.chapter===1,hp=ff?clamp(ff.hp/ff.t*(c1?130:60),ff.hp*(c1?1.4:.6),ff.hp*(c1?7:2.5)):base;
+  // Capítols II i III (talp i rata, 26-12-2026): × 85 i × 68, també mesurat.
+  const [vs,v0,v1]=[[130,1.4,7],[85,.85,3.5],[68,.7,2.9]][G.chapter-1]||[60,.6,2.5],hp=ff?clamp(ff.hp/ff.t*vs,ff.hp*v0,ff.hp*v1):base;
   const P=prejDe(G.chapter),pi=PREJUDICIS.indexOf(P),kind=P.cap||'prej';
   clearField();G.portal=null;G.portalBlock=false;G.groups={};G.ultFx=null;G.follet=null;
-  p.x=0;p.y=200;p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.5);p.inv=2;
+  p.x=0;p.y=200;p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.5);p.inv=2;p.atur=p.infec=0;
   G.portals++;syncSave();save.portals++;persist();
   const group=++G.bossGroup;G.groups[group]={name:P.name,max:hp,final:true,kind,col:P.col};
   const e=makeBoss(kind,0,-200,hp,true,group,P.name);
-  Object.assign(e,{prej:true,col:P.col,ph:1,t1:2,t2:4,t3:0,t4:6,t5:3});if(kind==='aranya')iniciaAranya(e);
+  Object.assign(e,{prej:true,col:P.col,ph:1,t1:2,t2:4,t3:0,t4:6,t5:3});if(SALA[kind])SALA[kind].inicia(e);
   G.ct=0;G.arena={pi,t:0,w:ARENA_W,h:ARENA_H,tier:prejReward(0),flash:0,won:false,reward:0};
   if(xpLeft>0)addXP(xpLeft);
   banner(P.name,P.frase?'«'+P.frase+'»':"Prejudici lingüístic · venç-lo en menys d'un minut i guanyaràs 1000 de tinta",P.col,3.4);sfx('portal');G.shake=10;
@@ -498,7 +499,7 @@ function nextChapter(){
   const xpLeft=gemsLeft();
   G.chapter++;G.ct=0;G.arena=null;G.enemies=[];G.eprojs=[];G.projs=[];G.gems=[];G.zones=[];G.chests=[];G.objs=[];G.roots=[];G.gusts=[];G.bolts=[];G.deadFx=[];G.slashes=[];G.hazards=[];
   G.portal=null;G.portalBlock=false;G.bossIdx=0;G.bossOfIdx=[];G.bossWarned=false;G.groups={};G.finalDown=false;G.otAnnounced=false;G.spawnAcc=0;G.nextElite=45;G.nextObj=8;G.ultFx=null;G.finalFight=null;
-  p.x=0;p.y=0;p.inv=2;
+  p.x=0;p.y=0;p.inv=2;p.atur=p.infec=0;
   if(xpLeft>0)addXP(xpLeft);
   banner('Capítol '+roman(G.chapter),chapterInfo(G.chapter).name,'#1f3fbf',3.2);sfx('portal');
   netFita();
@@ -530,7 +531,9 @@ function update(dt){
   if(keys.has('KeyW')||keys.has('ArrowUp'))my-=1;if(keys.has('KeyS')||keys.has('ArrowDown'))my+=1;
   if(joy.active){mx+=joy.dx;my+=joy.dy;}
   const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml;}
-  p.moving=ml>.08;if(p.moving)p.face=Math.atan2(my,mx);
+  if(p.atur>0){if(p.atur>1)set({wantDash:false});[mx,my]=trontolla(mx,my,dt);} // ona sonora del talp
+  if(p.infec>0)infeccio(dt); // virus de la rata
+  p.moving=ml>.08&&(mx!==0||my!==0);if(p.moving)p.face=Math.atan2(my,mx);
   p.dashCd=Math.max(0,p.dashCd-dt);
   if(wantDash){set({wantDash:false});if(p.dashCd<=0){const a=p.moving?Math.atan2(my,mx):p.face;p.dashDx=Math.cos(a);p.dashDy=Math.sin(a);p.dashT=.18;p.dashCd=DASH_CD;p.inv=Math.max(p.inv,.25);sfx('dash');}}
   const sp=playerSpeed(),spc=sp*alentit(); // spc: caminant; les teranyines de l'aranya no alenteixen l'esquivada
@@ -555,7 +558,7 @@ function update(dt){
 
 // ----- connexió amb la resta de fitxers -----
 Object.assign(L,{state,G,DASH_CD,MAX_EPROJ,MAX_HAZ,PERF,enCap,perfTick,overtime,otMul,chMul,vitState,VIT_LABEL,hpScale,dmgScale,newRun,addWeapon,MAXR,
-  query,nearestEnemies,spawnEnemy,hitEnemy,killEnemy,hurtPlayer,addProj,dropGem,rollRarity,tomeMax,applyTome,availableTomes,removeTome,upgradable,FILLERS,
+  query,nearestEnemies,spawnEnemy,hitEnemy,killEnemy,hurtPlayer,playerSpeed,addProj,dropGem,rollRarity,tomeMax,applyTome,availableTomes,removeTome,upgradable,FILLERS,
   fillOut,openChest,spawnObject,toggleFollet,closeFollet,ARENA_TYPES,enterArena,arenaWin,prejContinue,nextChapter,addPart,addFloater,banner,keys,
   wantDash,wantUlt,joy,update});
 L.link.push(()=>{({backToPlay,gameOver,netFita,openChoice,openLevelUp,openPick,setHud,showScreen}=L);});

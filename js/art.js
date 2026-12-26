@@ -18,17 +18,21 @@ for(const id in PORTRAITS){if(!ART[id])ART[id]={ok:false};const im=new Image();i
 // El Follet té dues versions: la gran (fase 1) i la petita (quan es multiplica a la fase 2).
 const BOSS_SPRITES={"follet":{"fw":200,"fh":260,"body":256,"frames":8,"cx":0.454},"follet-petit":{"fw":151,"fh":163,"body":160,"frames":8,"cx":0.514},
   "bruixa":{"fw":291,"fh":292,"body":288,"frames":8,"cx":0.512},"dimoni":{"fw":284,"fh":292,"body":288,"frames":8,"cx":0.494},"ciclop":{"fw":278,"fh":292,"body":288,"frames":8,"cx":0.495},"gegant":{"fw":290,"fh":292,"body":288,"frames":8,"cx":0.476},
-  "mopia":{"fw":318,"fh":293,"body":288,"frames":8,"cx":0.49},"aranya":{"fw":334,"fh":307,"body":288,"frames":8,"cx":0.502}};
+  "mopia":{"fw":318,"fh":293,"body":288,"frames":8,"cx":0.49},"aranya":{"fw":334,"fh":307,"body":288,"frames":8,"cx":0.502},
+  "talp":{"fw":356,"fh":337,"body":288,"frames":8,"cx":0.454},"rata":{"fw":336,"fh":317,"body":288,"frames":8,"cx":0.497}};
 // Mida al joc de cada aspecte de cap: h = alçada del cos en px (l'autor fa 58), r = radi de col·lisió (com a màxim MAXR-4),
 // fly = px que s'enlaira mentre camina (la bruixa camina volant amb l'escombra). Els grans caps (dimoni, gegant) són els més grans.
 // Xifres de Claude, pendents de revisió de l'autor (l'autor va demanar que el Follet fos com a mínim el doble del protagonista).
 const BOSS_LOOK={follet:{art:'follet',h:128,r:50},'follet-petit':{art:'follet-petit',h:76,r:30},
   bruixa:{art:'bruixa',h:128,r:46,fly:16},ciclop:{art:'ciclop',h:136,r:50},dimoni:{art:'dimoni',h:150,r:56},gegant:{art:'gegant',h:160,r:56},
   mopia:{art:'mopia',h:128,r:46},
+  talp:{art:'talp',h:150,r:54},rata:{art:'rata',h:150,r:54}, // caps de la sala
   aranya:{art:'aranya',h:160,r:54}}; // cap de la sala; si el sprite no carrega, la dibuixa drawAranya (js/prejudicis.js)
 const BART={};
 // Sprites dels atacs de cada cap (assets/mapa/<clau>.webp), que es carreguen amb ell.
-const BOSS_FX={dimoni:['foguera'],bruixa:['bassal'],aranya:['aranya-tela','aranya-bolla','aranya-flama','aranya-fil','aranya-lligams','aranya-capoll']};
+const BOSS_FX={dimoni:['foguera'],bruixa:['bassal'],aranya:['aranya-tela','aranya-bolla','aranya-flama','aranya-fil','aranya-lligams','aranya-capoll'],
+  talp:['talp-ona','talp-estrelles','talp-munt','talp-forat','talp-erupcio','talp-arenes','talp-terros','talp-cuirassa'],
+  rata:['rata-virus','rata-infeccio','rata-rapinyada','rata-petita','rata-miasma']};
 // Els sprites dels caps són els fitxers més grossos: es carreguen quan s'acosta el seu capítol (loadBosses, a caps.js).
 // Si un no ha arribat a temps o no hi ha connexió, el cap es dibuixa com a targeta i es torna a intentar més endavant.
 function loadBossArt(kind){for(const id of kind==='follet'?['follet','follet-petit']:[kind])if(BOSS_SPRITES[id]&&!(BART[id]&&(BART[id].ok||BART[id].wait))){
@@ -160,6 +164,7 @@ function bossWhite(A){
   return A.white||null;
 }
 function bossFrame(e,b){
+  if(e.esp&&e.esp.k==='quiet')return 4+Math.floor(G.t*3)%2; // el talp, quan acaba de sortir de terra
   if(e.hurtT>0)return 6;
   if(e.tele||e.flute||e.atkT>0||e.charge||e.slam)return 7;
   if(e.rootT>0)return 4+Math.floor(G.t*2)%2;

@@ -7,6 +7,38 @@ let {isTouch,save}=L; // canvien durant la partida
 let G; // canvien durant la partida
 let MAX_HAZ,addFloater,addPart,hurtPlayer; // d'altres fitxers, disponibles quan tot s'ha carregat
 
+// ================= CAPS DE LA SALA: PART COMUNA =================
+// Cada cap hi posa: inicia(e), ai(e,…), i, si cal, fons(A) (decoració de la sala), cos(e,ba) (dibuix propi del cos; true si l'ha fet),
+// fx(e) (per sobre dels enemics), sobre(e) (per sobre del jugador) i figura(e) (dibuix de reserva). zones: àrees a terra
+// (pas i dibuix, segons h.kind); bales: dibuix dels trets (segons b.kind). C són les xifres del cap (ARANYA, TALP, RATA).
+const SALA={zones:{},bales:{}};
+function iniciaPrej(e,C,especials){
+  Object.assign(e,{ph:1,t1:2.2,t2:3.5,t3:5,t4:4,esp:null,cua:especials.slice(),darrer:'',vists:0,minHp:e.maxHp*C.terra[0],cop:C.mal.cos,sota:false});
+}
+function crit(e,txt,sub){ // damunt el jugador, on sempre es veu: el nom de l'atac i, les primeres vegades, què s'ha de fer
+  addFloater(G.p.x,G.p.y-90,txt,'#b3261e',23,1.7,true);if(sub&&e.vists<3)addFloater(G.p.x,G.p.y-64,sub,'#1f3fbf',18,2,true);
+}
+// El primer cop, els atacs surten en l'ordre de la llista; després, barrejats i sense repetir el darrer
+function seguentEspecial(e,especials){
+  if(!e.cua.length){e.cua=especials.slice().sort(()=>Math.random()-.5);if(e.cua[0]===e.darrer)e.cua.push(e.cua.shift());}
+  return e.darrer=e.cua.shift();
+}
+function acabaEspecial(e,C){ // un atac especial acabat: la protecció cedeix fins al llindar següent
+  e.esp=null;e.vists++;e.minHp=e.vists<3?e.maxHp*C.terra[e.vists]:0;e.t2=C.pausa[e.ph-1];e.t1=Math.max(e.t1,.8);e.t3=Math.max(e.t3,1.5);
+}
+function fasePrej(e){ // tres fases, segons la vida que queda
+  const ph=e.hp<e.maxHp/3?3:(e.hp<e.maxHp*2/3?2:1);
+  if(ph>e.ph){e.ph=ph;e.speed*=1.15;addFloater(e.x,e.y+bossTop(e)+30,'FASE '+ph,'#b3261e',22,1.4,true);sfx('boss');G.shake=10;}
+  return ph;
+}
+// Capoll, cuirassa o miasma: es veu mentre la vida no li pot baixar més (e.minHp)
+function drawProteccio(e,k,w,col){
+  if(!(e.minHp>0&&e.hp<=e.minHp*1.0001))return;const im=imatge(k);
+  if(im){const h=w*im.height/im.width;ctx.drawImage(im,e.x-w/2,e.y+BOSS_LOOK[e.bk].h/2+10-h,w,h);return;}
+  ctx.save();ctx.translate(e.x,e.y);for(const [q,c] of [[5,TINTA],[2.5,col]]){ctx.lineWidth=q;ctx.strokeStyle=c;for(let i=0;i<4;i++){ctx.beginPath();ctx.ellipse(0,0,e.r*1.5,e.r*(.35+.28*i),i*.8+G.t*.6,0,TAU);ctx.stroke();}}ctx.restore();
+}
+function imatge(k){if(!martOk(k))return null;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';return MART[k].img;}
+
 // ================= L'ARANYA · LA UTILITAT =================
 // Idea de l'autor (25-12-2026): el prejudici «Hi ha llengües més útils que d'altres» és una aranya amb tres atacs especials:
 // «No ets útil», «Teranyina lingüística» i «Fil d'aranya», i bolles de teranyina entre l'un i l'altre.
@@ -29,18 +61,10 @@ const SEDA='#e9ecf5',TINTA='#1a1d2e';
 // El jugador és dins d'una teranyina? (la fa servir playerSpeed; l'esquivada no s'alenteix)
 function enTela(){for(const h of G.hazards)if(h.kind==='tela'&&!h.dead&&h.arm<=0){const dx=G.p.x-h.x,dy=G.p.y-h.y;if(dx*dx+dy*dy<h.r*h.r)return true;}return false;}
 const alentit=()=>G.arena&&enTela()?ARANYA.tela.mul:1;
-function iniciaAranya(e){
-  Object.assign(e,{ph:1,t1:2.2,t2:3.5,t3:5,t4:4,esp:null,cua:ESPECIALS.slice(),darrer:'',vists:0,minHp:e.maxHp*ARANYA.terra[0],cop:ARANYA.mal.cos});
-}
-function crit(e,txt,sub){ // damunt el jugador, on sempre es veu: el nom de l'atac i, les primeres vegades, què s'ha de fer
-  addFloater(G.p.x,G.p.y-90,txt,'#b3261e',23,1.7,true);if(sub&&e.vists<3)addFloater(G.p.x,G.p.y-64,sub,'#1f3fbf',18,2,true);
-}
-function acaba(e){ // un atac especial acabat: el capoll cedeix fins al llindar següent
-  e.esp=null;e.vists++;e.minHp=e.vists<3?e.maxHp*ARANYA.terra[e.vists]:0;e.t2=ARANYA.pausa[e.ph-1];e.t1=Math.max(e.t1,.8);e.t3=Math.max(e.t3,1.5);
-}
+const iniciaAranya=e=>iniciaPrej(e,ARANYA,ESPECIALS);
+const acaba=e=>acabaEspecial(e,ARANYA);
 function comenca(e){
-  if(!e.cua.length){e.cua=ESPECIALS.slice().sort(()=>Math.random()-.5);if(e.cua[0]===e.darrer)e.cua.push(e.cua.shift());}
-  const k=e.darrer=e.cua.shift(),p=G.p,A=G.arena;e.esp={k,t:0};
+  const k=seguentEspecial(e,ESPECIALS),p=G.p,A=G.arena;e.esp={k,t:0};
   if(k==='anell'){Object.assign(e.esp,{x:p.x,y:p.y,r:ARANYA.anell.r,avis:Math.max(ARANYA.anell.avis,p.dashCd-.4),fet:false,ences:false});crit(e,'No ets útil!',isTouch?'Esquiva per travessar el foc!':'Esquiva (Maj) per travessar el foc!');sfx('evil');}
   else if(k==='tela'){const T=ARANYA.tela,n=T.n[e.ph-1],a0=rand(0,TAU);crit(e,'Teranyina lingüística!','No et quedis dins les teranyines!');sfx('seda');
     let hi=0;for(const h of G.hazards)if(h.kind==='tela'&&!h.dead)hi++;
@@ -80,8 +104,7 @@ function mouEspecial(e,dt,dx,dy,d){ // un pas de l'atac especial en marxa; l'ara
 }
 // retorna true si l'aranya controla el seu propi moviment aquest fotograma
 function aranyaAI(e,dt,dx,dy,d){
-  const ph=e.hp<e.maxHp/3?3:(e.hp<e.maxHp*2/3?2:1);
-  if(ph>e.ph){e.ph=ph;e.speed*=1.15;addFloater(e.x,e.y+bossTop(e)+30,'FASE '+ph,'#b3261e',22,1.4,true);sfx('boss');G.shake=10;}
+  const ph=fasePrej(e);
   if(e.esp){mouEspecial(e,dt,dx,dy,d);return true;}
   e.t2-=dt;if(e.minHp>0&&e.hp<=e.minHp)e.t2=Math.min(e.t2,.3); // dins el capoll: l'atac especial que falta surt de seguida
   if(e.t2<=0){comenca(e);return true;}
@@ -95,7 +118,6 @@ function aranyaAI(e,dt,dx,dy,d){
 // ----- dibuix -----
 // Imatges de l'autor (assets/mapa/aranya-*.webp). Si una no carrega, cada atac es dibuixa amb codi.
 const BOLLA_AX=.755,BOLLA_D=.49; // centre de la bolla i el seu diàmetre, en fraccions de l'amplada del fotograma
-function imatge(k){if(!martOk('aranya-'+k))return null;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';return MART['aranya-'+k].img;}
 // Teranyina rodona de radi r centrada a (x,y): radis i cercles que s'enfonsen entre radi i radi. Traç fosc a sota perquè es vegi sobre qualsevol terra.
 function xarxa(x,y,r,rot,a0,a1){const tot=a1===undefined,n=tot?10:4,da=tot?TAU/n:(a1-a0)/n,ini=tot?rot:a0;
   ctx.beginPath();
@@ -108,16 +130,16 @@ function drawTela(h){
   ctx.save();
   if(h.arm>0){ctx.strokeStyle=TINTA;ctx.lineWidth=5;ctx.globalAlpha=.55;ctx.setLineDash([8,6]);ctx.beginPath();ctx.arc(h.x,h.y,h.r*(1-Math.min(1,h.arm)*.3),0,TAU);ctx.stroke();ctx.globalAlpha=1;ctx.strokeStyle=SEDA;ctx.lineWidth=3;ctx.stroke();}
   else{ctx.globalAlpha=clamp(h.life/.7,0,1)*clamp((h.max-h.life)/.15,0,1);ctx.fillStyle='rgba(215,220,236,.3)';ctx.beginPath();ctx.arc(h.x,h.y,h.r,0,TAU);ctx.fill();
-    const im=imatge('tela');if(im){ctx.translate(h.x,h.y);ctx.rotate(h.ph);ctx.drawImage(im,-h.r,-h.r,2*h.r,2*h.r);}else xarxa(h.x,h.y,h.r,h.ph);}
+    const im=imatge('aranya-tela');if(im){ctx.translate(h.x,h.y);ctx.rotate(h.ph);ctx.drawImage(im,-h.r,-h.r,2*h.r,2*h.r);}else xarxa(h.x,h.y,h.r,h.ph);}
   ctx.restore();
 }
 // Teranyines a les quatre cantonades de la sala (només decoració)
-function drawCau(A){const w=A.w/2,h=A.h/2,im=imatge('tela');ctx.save();ctx.globalAlpha=.75;
+function drawCau(A){const w=A.w/2,h=A.h/2,im=imatge('aranya-tela');ctx.save();ctx.globalAlpha=.75;
   if(im){ctx.beginPath();ctx.rect(-w,-h,A.w,A.h);ctx.clip();for(const [x,y] of [[-w,-h],[w,-h],[w,h],[-w,h]])ctx.drawImage(im,x-230,y-230,460,460);ctx.restore();return;}
   for(const [x,y,a] of [[-w,-h,0],[w,-h,Math.PI/2],[w,h,Math.PI],[-w,h,-Math.PI/2]])xarxa(x,y,230,0,a,a+Math.PI/2);ctx.restore();}
 function drawBolla(b){ // bolla de seda: cabdell amb fils i cua
   ctx.save();ctx.translate(b.x,b.y);ctx.rotate(Math.atan2(b.vy,b.vx));
-  const im=imatge('bolla');if(im){const fw=im.width/2,w=2*b.r/BOLLA_D,h=w*im.height/fw;ctx.drawImage(im,Math.floor(G.t*9)%2*fw,0,fw,im.height,-w*BOLLA_AX,-h/2,w,h);ctx.restore();return;}
+  const im=imatge('aranya-bolla');if(im){const fw=im.width/2,w=2*b.r/BOLLA_D,h=w*im.height/fw;ctx.drawImage(im,Math.floor(G.t*9)%2*fw,0,fw,im.height,-w*BOLLA_AX,-h/2,w,h);ctx.restore();return;}
   for(const [w,c] of [[5,TINTA],[2.2,SEDA]]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();for(const s of [-1,0,1]){ctx.moveTo(-b.r*.6,s*4);ctx.quadraticCurveTo(-b.r*1.4,s*7+Math.sin(G.t*14+s)*2,-b.r*2.1,s*5);}ctx.stroke();}
   ctx.rotate(G.t*7);ctx.fillStyle='#fff';ctx.strokeStyle=TINTA;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(0,0,b.r,0,TAU);ctx.fill();ctx.stroke();
   ctx.strokeStyle='#8f97b3';ctx.lineWidth=1.5;ctx.beginPath();for(const a of [0,1.05,2.1]){ctx.moveTo(Math.cos(a)*b.r*.85,Math.sin(a)*b.r*.85);ctx.quadraticCurveTo(Math.cos(a+1.57)*b.r*.5,Math.sin(a+1.57)*b.r*.5,-Math.cos(a)*b.r*.85,-Math.sin(a)*b.r*.85);}ctx.stroke();
@@ -131,7 +153,7 @@ function drawAnell(S){
   const r=Math.max(1,S.r);if(S.fet)ctx.globalAlpha=.4;
   ctx.lineWidth=2*N.gruix;ctx.strokeStyle='rgba(142,27,27,.55)';ctx.beginPath();ctx.arc(S.x,S.y,r,0,TAU);ctx.stroke();
   ctx.lineWidth=N.gruix;ctx.strokeStyle='#ff8a1f';ctx.beginPath();ctx.arc(S.x,S.y,r,0,TAU);ctx.stroke();ctx.lineWidth=4;ctx.strokeStyle='#ffe14d';ctx.beginPath();ctx.arc(S.x,S.y,r,0,TAU);ctx.stroke();
-  const fl=imatge('flama');
+  const fl=imatge('aranya-flama');
   if(fl){const fw=fl.width/4,n=Math.max(6,Math.round(r*TAU/27)),fs=[]; // primer les del darrere (dalt) i després les del davant
     for(let i=0;i<n;i++){const a=i*TAU/n;fs.push([S.x+Math.cos(a)*r,S.y+Math.sin(a)*r,i]);}
     fs.sort((a,b)=>a[1]-b[1]);for(const [x,y,i] of fs){const w=38,h=w*fl.height/fw;ctx.drawImage(fl,(Math.floor(G.t*10)+i*3)%4*fw,0,fw,fl.height,x-w/2,y+N.gruix*.8-h,w,h);}
@@ -148,7 +170,7 @@ function drawFil(e){
   if(S.k==='avis'){ctx.setLineDash([10,9]);const k=clamp(S.t/ARANYA.fil.avis,0,1);for(const [w,c] of [[6,'rgba(26,29,46,.6)'],[3,SEDA]]){ctx.lineWidth=w;ctx.strokeStyle=c;ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.lineTo(e.x+dx*k,e.y+dy*k);ctx.stroke();}ctx.restore();return;}
   const ten=clamp(d/(S.L||1),0,1),tr=save.calm||S.k!=='lligat'?0:Math.sin(G.t*40)*3*ten,nx=-dy/d,ny=dx/d,sag=(1-ten)*34+tr;
   if(S.k==='lligat'){ctx.setLineDash([14,10]);for(const [w,c] of [[6,'rgba(26,29,46,.45)'],[3,'#7ee29b']]){ctx.lineWidth=w;ctx.strokeStyle=c;ctx.beginPath();ctx.arc(e.x,e.y,S.L,0,TAU);ctx.stroke();}ctx.setLineDash([]);} // fora d'aquest cercle, el fil es trenca
-  const im=imatge('fil');
+  const im=imatge('aranya-fil');
   if(im){ // la corda es repeteix de cap a cap; com més tibada, més prima i més tremola
     const g=16-5*ten,tros=im.width*g/im.height;ctx.translate(e.x,e.y);ctx.rotate(Math.atan2(dy,dx));
     for(let x=0;x<d;x+=tros){const l=Math.min(tros,d-x);ctx.drawImage(im,0,0,im.width*l/tros,im.height,x,-g/2+tr*.6,l+.5,g);}
@@ -159,16 +181,14 @@ function drawFil(e){
 // El jugador lligat i el temps que li queda: per sobre del jugador
 function drawLligams(e){
   const S=e.esp,p=G.p;if(!S||(S.k!=='lligat'&&S.k!=='estira'))return;ctx.save();
-  const im=imatge('lligams');if(im){const w=52,h=w*im.height/im.width;ctx.drawImage(im,p.x-w/2,p.y-10-h/2,w,h);}
+  const im=imatge('aranya-lligams');if(im){const w=52,h=w*im.height/im.width;ctx.drawImage(im,p.x-w/2,p.y-10-h/2,w,h);}
   else for(const [w,c] of [[5,TINTA],[2.5,'#fff']]){ctx.lineWidth=w;ctx.strokeStyle=c;for(const q of [-9,0,9]){ctx.beginPath();ctx.ellipse(p.x,p.y+q,p.r+3,6,0,0,TAU);ctx.stroke();}}
   if(S.k==='lligat'){ctx.lineWidth=6;ctx.strokeStyle=TINTA;ctx.beginPath();ctx.arc(p.x,p.y-66,11,0,TAU);ctx.stroke();ctx.lineWidth=4;ctx.strokeStyle='#d8312b';ctx.beginPath();ctx.arc(p.x,p.y-66,11,-Math.PI/2,-Math.PI/2+TAU*(1-S.t/ARANYA.fil.temps));ctx.stroke();} // temps que queda
   ctx.restore();
 }
 // Avisos i atacs en marxa, per sobre dels enemics i per sota del jugador
 function drawAranyaFx(e){
-  if(e.minHp>0&&e.hp<=e.minHp*1.0001){const im=imatge('capoll');
-    if(im){const w=240,h=w*im.height/im.width;ctx.drawImage(im,e.x-w/2,e.y+BOSS_LOOK.aranya.h/2+10-h,w,h);}
-    else{ctx.save();ctx.translate(e.x,e.y);for(const [w,c] of [[5,TINTA],[2.5,'#fff']]){ctx.lineWidth=w;ctx.strokeStyle=c;for(let i=0;i<4;i++){ctx.beginPath();ctx.ellipse(0,0,e.r*1.5,e.r*(.35+.28*i),i*.8+G.t*.6,0,TAU);ctx.stroke();}}ctx.restore();}} // capoll
+  drawProteccio(e,'aranya-capoll',240,'#fff');
   const S=e.esp;if(!S)return;if(S.k==='anell')drawAnell(S);else if(S.k==='avis'||S.k==='lligat'||S.k==='estira')drawFil(e);
 }
 // Aranya dibuixada amb codi: només si no carrega el sprite de l'autor (assets/caps/aranya.webp).
@@ -190,7 +210,10 @@ function drawAranya(e){
 }
 
 // ----- connexió amb la resta de fitxers -----
-Object.assign(L,{ARANYA,iniciaAranya,aranyaAI,alentit,drawTela,drawCau,drawBolla,drawAranya,drawAranyaFx,drawLligams});
+SALA.aranya={inicia:iniciaAranya,ai:aranyaAI,fons:drawCau,fx:drawAranyaFx,sobre:drawLligams,figura:drawAranya};
+SALA.zones.tela={dibuix:drawTela}; // no fa mal: alenteix (vegeu alentit)
+SALA.bales.seda=drawBolla;
+Object.assign(L,{SALA,ARANYA,alentit,iniciaPrej,crit,seguentEspecial,acabaEspecial,fasePrej,drawProteccio,imatge});
 L.link.push(()=>{({MAX_HAZ,addFloater,addPart,hurtPlayer}=L);});
 L.sync.push(()=>{({G,isTouch,save}=L);});
 })(window.__lletrabonk);

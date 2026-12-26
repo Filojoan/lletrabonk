@@ -2,6 +2,11 @@
 
 ## [0.2.0-dev] · en desenvolupament
 
+**Segon i tercer prejudicis, el talp i la rata (26-12-2026):** idees i textos de l'autor (vegeu `docs/disseny.md`).
+- Al final del capítol II, un talp («Girar la llengua per “educació”»), amb tres atacs especials: «Ona sonora» (atordeix i desorienta), «Forat a terra» (surt de sota els peus del jugador) i «Arenes movedisses» (xuclen cap al centre).
+- Al final del capítol III, una rata («El català és una llengua minoritària»): «Tret de virus» (es repliquen i infecten), «Rapinyada» (un con davant la rata) i «La plaga» (una horda de rates que només deixa un forat).
+- En vèncer-los, el joc mostra l'explicació de l'autor. Tots els gràfics són imatges de l'autor.
+
 **Primer prejudici, «La utilitat» (25-12-2026):** idea de l'autor (vegeu `docs/disseny.md`).
 - El prejudici «Hi ha llengües més útils que d'altres» és una aranya, al final del capítol I, amb tres atacs especials: «No ets útil» (anell de foc que s'ha de travessar esquivant), «Teranyina lingüística» (teranyines que alenteixen) i «Fil d'aranya» (un fil que es trenca corrent). Entremig, llança bolles de teranyina.
 - En vèncer-la, el joc mostra l'explicació escrita per l'autor. També es pot rellegir a la pantalla «Prejudicis».

@@ -39,6 +39,10 @@ const SFX={
   boss:[.5,()=>tone(110,50,.6,'sawtooth',.07)],
   buy:[.08,()=>tone(660,990,.1,'triangle',.05)],
   seda:[.12,()=>tone(620,1500,.16,'triangle',.035)],
+  rugit:[.4,()=>{tone(180,70,.7,'sawtooth',.06);tone(270,95,.6,'square',.02);}],
+  terra:[.2,()=>tone(95,38,.35,'square',.045)],
+  virus:[.15,()=>tone(300,720,.14,'sine',.04)],
+  plaga:[.5,()=>arp([1500,1750,1400,1900,1600,2000],'square',.014,.06)],
   flauta:[.5,()=>arp([1047,1175,1319,1568,1319],'sine',.05,.09)]
 };
 function sfx(n){

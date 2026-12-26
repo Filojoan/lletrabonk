@@ -876,3 +876,92 @@ Amb el jugador simulat, que no és una persona (sala del capítol I, partides se
 | Veuen els tres atacs especials | — | 100% (29 de 29) |
 | Vida perduda, valor del mig | 15% | 40% |
 | Hi moren | 0 de 25 | 0 de 29 |
+
+## 2026-12-26 · Criatures del segon i del tercer prejudici: el talp i la rata
+
+Paraules de l'autor:
+
+- «Segon prejudici: UN TALP. Animal que no hi veu, o hi veu molt poc.»
+  - «Ona sonora: aturdeix el jugador i queda desorientat durant 1 o 2 segons (decideix-ho).»
+  - «Forat a terra: el talp desapareix, es fica dins terra i apareix en una àrea sota els peus del jugador.»
+  - «Pensa un atac més. (potser unes arenes movedisses)...»
+- «Tercer prejudici: UNA RATA. Animal amb malalties, tòxic i repulsiu.»
+  - «Dispar de virus (pensa com podria ser)»
+  - «Rapinyada en àrea de con frontal.»
+  - «Pensa qualque atac més que sigui més perillós.»
+- «Planifica els prompts dels animals que representen els prejudicis. Planifica els prompts dels atacs dels prejudicis. Jo prepararé els textos.»
+
+### Propostes de Claude, pendents de revisió de l'autor
+
+(Programades el mateix dia: vegeu l'entrada següent.) Els prompts són a `docs/prompts-prejudicis.md`, apartats 3 a 7.
+
+- **Dibuix del talp:** pèl gris blavós, urpes enormes, ulleres de ferro amb els vidres negres i esquerdats, i pàgines en blanc clavades a les urpes.
+- **Dibuix de la rata:** pèl gris verdós, bonys plens de verd tòxic, dents grogues i pàgines rosegades. Sense roba ni trets humans, perquè representi el prejudici i no cap grup de parlants.
+- **Ona sonora:** 1,5 s en total (0,5 s aturdit i 1 s desorientat, amb els passos desviats). Es travessa esquivant. Mentre dura, el talp no comença cap altre atac.
+- **Forat a terra:** un munt de terra persegueix el jugador, s'atura, avisa 0,9 s i el talp surt de cop. Després queda uns instants quiet.
+- **Arenes movedisses** (suggeriment de l'autor): xuclen cap al centre, a diferència de les teranyines, que només alenteixen.
+- **Tret de virus:** un virus gros i lent que al cap d'1 s es divideix en tres de petits; infecta 3 s i lleva vida a poc a poc, sense arribar a matar.
+- **Rapinyada:** el con avisa 0,7 s.
+- **La plaga** (idea de Claude, a petició de l'autor): una horda de rates petites travessa la sala i només deixa un forat, que sempre surt on s'hi pot arribar caminant. Una fila, dues o tres segons la fase.
+- **Atacs normals:** terrossos (talp) i virus petits que no infecten (rata).
+- **Veure sempre els tres atacs**, com amb l'aranya: una cuirassa de terra (talp) i un anell de miasma (rata) fan la funció del capoll.
+
+## 2026-12-26 (tarda) · El talp i la rata, al joc
+
+Paraules de l'autor:
+
+- «Implementa els assets dels dos prejudicis nous, el talp i la rata.»
+- «El text del TALP. L'has de resumir una mica perquè te'l donaré llarg. Fes una proposta si penses que és massa extens.»
+- «El text de la RATA. Valora si s'entén prou bé.»
+
+### Text original de l'autor per al talp
+
+> Girar la llengua per "educació".
+>
+> Aquest prejudici té l’origen a la Revolució francesa. Quan es fa la revolució, a França hi havia devers la meitat de la població que parlava altres llengües (bretó, cors, alemany, occità, català, basc...). Les diferents llengües de França –excepte la de la República, que de seguida va quedar ben clar que era una de sola- eren denigrades amb termes pejoratius (“patois”, en deien, i encara molts en diuen). Mentre al francès se li atribuïen qualitats positives (era la llengua de la Il·lustració, de la llum, del progrés, de la ciència, i, per descomptat, de la Revolució i de la República), a les altres llengües se’ls atribuïen qualitats negatives (eren, paral·lelament, les llengües del passat, del retard, de la ignorància, del feudalisme, de l’abús antidemocràtic, de la superstició, etc). Totes les llengües, per tant, passaven a estar fortament connotades. En aquest context de forta connotació lingüística, parlar francès passava a ser cosa de persones ben educades. El model lingüístic de l’Estat espanyol es va anar construint com una còpia del francès. A l’Espanya pretesament liberal s’imposà el jacobinisme lingüístic, de manera que parlar una determinada llengua també va passar a estar connotat. I, per tant, hom va considerar que feia de bona educació parlar en castellà, especialment si hom parlava amb algú que utilitzava aquesta llengua. En aquesta pauta de comportament lingüístic es basa la desigualtat existent al model lingüístic propi de l’Estat espanyol i constitueix un element actiu en la minorització de la llengua catalana (i de les altres llengües existents al regne d’Espanya que l’Estat no considera com a oficials del propi estat). Per tant, pensar que necessàriament hem de respondre en castellà si ens hi parlen, siguin quines siguin les circumstàncies, constitueix un prejudici lingüístic, basat en consideracions de caire estrictament polític. Se supera fàcilment: basta practicar el bilingüisme actiu. Quan et parlin en castellà, contesta tranquil·lament en català. Veuràs que generalment t’entenen sense cap problema. I ajudaràs els no catalanoparlants a incorporar-se a la nostra comunitat lingüística.
+
+### Text original de l'autor per a la rata
+
+> El català és una llengua minoritària.
+>
+> Les llengües minoritàries són les llengües pròpies de les minories lingüístiques, és a dir, les llengües que han quedat residualitzades dins el seu propi territori històric i les llengües dels grups humans desplaçats d’un lloc a un altre que han estat en condicions de mantenir la llengua a través del temps. Dins el primer grup hi podríem incloure, per exemple, les llengües de les poblacions autòctones de l’Amèrica del Nord: el navaho, el xeroqui, el tomahawk, etc. I, en el segon, l’hebreu a l’àrea siberiana d’Ula Ude, l’italià a Croàcia o l’alemany a certes comunitats americanes. El català no està en una situació comparable amb cap d’aquestes. És la llengua territorial d’un espai que va entre Salses i Guardamar, de nord a sud, i entre Fraga i l’Alguer, d’oest a est. Compta amb més de nou milions de parlants, és la llengua de treball de més de quinze universitats, compta amb mitjans de comunicació propis i amb sistemes educatius... No s’assembla gens ni mica al que entenem per llengües minoritàries. La idea que el català és una llengua minoritària la volen promoure aquells que no accepten el procés de normalització del català per minar la nostra autoestima col·lectiva. Saben que la psicologia social juga un paper molt important a l’hora de mantenir i desenvolupar el paper social d’una llengua (o de no fer-ho). Per tant, aquesta consideració formaria part de la guerra psicològica a què estam sotmesos des de fa tres segles i que ha anat mutant d’acord amb els canvis socials i tecnològics.
+
+### Què n'ha fet Claude (pendent de revisió de l'autor)
+
+- **Talp:** resumit a dues terceres parts (224 paraules de 331), amb les paraules de l'autor i en quatre paràgrafs, com el de l'aranya. El darrer paràgraf, el del consell, és sencer.
+- **Rata:** el text s'entén bé i no s'ha resumit. Canvis:
+  - s'han tret dos exemples dubtosos: el «tomahawk», que és una destral i no una llengua (potser «mohawk»), i «l'hebreu a l'àrea siberiana d'Ula Ude» (la regió autònoma jueva de Sibèria és Birobidjan, i la llengua que s'hi associa és el jiddisch);
+  - «juga un paper» i «el paper social» passen a «té un paper» i «la funció social»;
+  - «per minar la nostra autoestima col·lectiva» va davant, perquè no sembli que és la normalització la que la mina;
+  - «compta amb… compta amb» sense repetició.
+- **Noms provisionals:** «L'EDUCACIÓ» (talp) i «LA MINORIA» (rata), fets com «LA UTILITAT». Les frases són els títols de l'autor.
+
+### Com s'ha programat
+
+Decisions de programació de Claude, **pendents de revisió de l'autor**. Codi: `js/talp.js` i `js/rata.js`; la part comuna amb l'aranya, a `js/prejudicis.js`.
+
+- **On surten:** el talp, al final del capítol II; la rata, al final del III (i als XII, XIII, XXII…).
+- **Ona sonora:** el talp crida 0,9 s i l'ona creix a 430 px/s. Lleva un 10% de vida i deixa el jugador 0,5 s aturdit i 1 s desorientat. Si el jugador acaba d'esquivar, l'ona espera que torni a tenir l'esquivada. Esquivar a prop de l'ona sempre compta, en qualsevol direcció.
+- **Forat a terra:** 1,8 s de persecució com a màxim, avís de 0,9 s i un cercle de 105 px; lleva un 22%. Davall terra, el talp no rep mal de les armes. En sortir, queda 1,6 s quiet.
+- **Arenes movedisses:** un clot sota el jugador i 2, 3 o 4 més, segons la fase; duren 8 s i mai no es toquen. Se'n surt caminant. Al centre lleven un 18% i el clot es tanca.
+- **Tret de virus:** 1, 2 o 3 virus grossos segons la fase; cada un es divideix en tres al cap d'1 s. Els que infecten brillen. Cop del gros, 12%; dels petits, 7%; infecció, 2% per segon durant 3 s, i mai no mata.
+- **Rapinyada:** la rata corre fins a prop, avisa 0,7 s i esgarrapa un con de 190 px; lleva un 20%. Des de la fase 2, dues seguides.
+- **La plaga:** 1, 2 o 3 files segons la fase; avisa 1,5 s i pinta de verd el camí segur; lleva un 25%. Des de la fase 2, la rata també escup virus mentre passen.
+- **Atacs normals:** ventalls de 3 o 5 terrossos (talp) i virus petits que apunten cap on va el jugador (rata).
+- **Vida:** el dany per segon fet al gran cap × 85 (talp) i × 68 (rata).
+- **Rapinyada, dibuix:** la imatge té tres urpades en diagonal; el joc la gira.
+
+### Què s'ha mesurat
+
+Amb el jugador simulat, que no és una persona (9 autors, 36 partides, amb algunes millores de la Biblioteca; no veu la meitat dels trets):
+
+| | Aranya | Talp | Rata |
+|---|---|---|---|
+| Sales jugades | 22 | 20 | 17 |
+| Durada, valor del mig | 57 s | 53 s | 60 s |
+| La vencen en 1:00 o menys | 59% | 80% | 59% |
+| Veuen els tres atacs especials | 100% | 100% | 100% |
+| Vida perduda, valor del mig | 64% | 28% | 14% |
+| Hi moren | 0 | 0 | 0 |
+
+El simulador esquiva els avisos molt millor que una persona: la vida perduda real serà més alta, sobretot amb la rata.
